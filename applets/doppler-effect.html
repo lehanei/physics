@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doppler Effect Applet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, classroom-ready, calm lab instrument
+   IDEA: a ripple tank with its control panel bolted alongside
+   PICTURE: live wavefronts; bunched blue ahead, stretched red behind, λ brackets measured on the drawing
+   COLOUR and TYPE: deep tank navy, cyan for approaching, coral for receding; Manrope + Inter
+   LAYOUT: one screen: tank + side controls, compact readouts beneath; guide and questions in a floating panel */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f9,#08141d);--ink:light-dark(#0b1d2a,#e6eef3);--mut:light-dark(#4b5f6c,#9db0bc);--card:light-dark(#fff,#0f2230);--line:light-dark(#d5dfe5,#1f3646);--tank:#0a1c29;--ap:#38c6ff;--re:#ff7a59;--acc:#ffd166}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(24px,3vw,32px);font-weight:800;margin:0}h2{font-size:24px}h3{font-size:16px}
+.band{padding:clamp(14px,2vw,24px) max(3vw,14px);max-width:1400px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.top .btns{gap:8px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.fig{position:relative;height:clamp(280px,calc(100vh - 290px),520px);border-radius:14px;overflow:hidden;background:var(--tank)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;top:8px;font:600 13px Inter;padding:3px 9px;border-radius:20px;background:#0a1c29cc}
+.tag.l{left:8px;color:var(--re)}.tag.r{right:8px;color:var(--ap)}
+.status{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);color:#cfe0ea;font-size:13px;background:#0a1c29cc;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px}
+.side hr{border:0;border-top:1px solid var(--line);margin:0}
+label{font-weight:600;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
+label output{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:400}
+input[type=range]{width:100%;height:36px;accent-color:#1592c9;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:600 15px Inter;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:#1592c9;color:#fff;border-color:#1592c9}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent}
+.seg button[aria-pressed=true]{background:#1592c9;color:#fff}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.card.re{border-left:4px solid var(--re)}.card.ap{border-left:4px solid var(--ap)}
+.card h3{font-size:14px;margin-bottom:4px;color:var(--mut)}
+.nums{display:flex;flex-wrap:wrap;gap:2px 22px}
+.num b{font:800 20px Manrope;font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:6px}
+.num span{font-size:13px;color:var(--mut)}
+.sub{font-size:13px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mut);margin:0}
+.eq{display:inline-flex;align-items:center;gap:.4em;font:700 24px Manrope;margin:6px 0 12px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.two .card{padding:16px 18px}
+ul,ol{padding-left:1.3em;margin:.4em 0}li{margin:.3em 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+.ans{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.mk{float:right;color:var(--mut);font-size:14px;white-space:nowrap;margin-left:8px}
+/* floating guided panel */
+.pop{position:fixed;left:20px;bottom:20px;width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #0006;z-index:10}
+.pop[hidden]{display:none}
+.ph{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line);cursor:move;touch-action:none;user-select:none}
+.ph .seg{flex:1;padding:2px}.ph .seg button{min-height:36px;font-size:14px}
+.x{min-height:36px;min-width:36px;padding:0;font-size:20px;border:0;background:transparent}
+.pb{overflow:auto;padding:14px 16px;flex:1}
+.pb .q p,.pb .step p{margin:.35em 0}
+.pb details{margin:10px 0 0;padding:10px 12px}
+.pf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
+.pf span{font-size:13px;color:var(--mut)}
+.page{display:none}.page.on{display:block}
+.specwrap{position:relative;height:132px;margin-top:10px;border-radius:12px;overflow:hidden;background:#05101a}
+.specwrap>canvas{position:absolute;inset:0;width:100%;height:100%}
+body.spec .fig{height:clamp(240px,calc(100vh - 432px),420px)}
+body.graph .fig{height:clamp(240px,calc(100vh - 450px),420px)}
+#lightOpts,#soundOpts{display:grid;gap:8px}#lightOpts[hidden]{display:none}
+.tog[aria-pressed=true]{background:#1592c9;color:#fff;border-color:#1592c9}
+@media(max-width:900px){.app{grid-template-columns:1fr}.fig,body.spec .fig{height:clamp(260px,55vw,420px)}}
+@media(max-width:600px){.tag{display:none}.read{grid-template-columns:1fr}.pop{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}}
+</style>
+</head>
+<body>
+<main class="band">
+<div class="top"><h1>The Doppler effect</h1>
+<div class="btns"><button id="openG">Student guide</button><button id="openQ">Exam questions</button></div></div>
+
+<div class="app">
+<div>
+<div class="fig" id="fig"><canvas id="cv"></canvas>
+<span class="tag l" id="tagB">Observer B · source receding</span><span class="tag r" id="tagA">Observer A · source approaching</span>
+<span class="status" id="status">Source stationary</span></div>
+<div class="specwrap" id="specWrap" hidden><canvas id="spec"></canvas></div>
+<div class="specwrap" id="graphWrap" hidden style="height:150px"><canvas id="graph"></canvas></div>
+<div class="read">
+<div class="card re"><h3 id="hR">Receding side (behind the source)</h3>
+<div class="nums"><div class="num"><b id="lr"></b><span>λ′</span></div><div class="num"><b id="fr"></b><span>f′</span></div></div>
+<div class="sub" id="sr"></div></div>
+<div class="card ap"><h3 id="hA">Approaching side (in front of the source)</h3>
+<div class="nums"><div class="num"><b id="la"></b><span>λ′</span></div><div class="num"><b id="fa"></b><span>f′</span></div></div>
+<div class="sub" id="sa"></div></div>
+</div>
+</div>
+
+<aside class="side" aria-label="Controls">
+<div class="seg" role="group" aria-label="Wave type"><button id="mSound" aria-pressed="true">Sound</button><button id="mLight" aria-pressed="false">Light</button></div>
+<div class="seg" role="group" aria-label="Source motion"><button id="mvLine" aria-pressed="true">Straight line</button><button id="mvOrbit" aria-pressed="false">On a string</button></div>
+<div id="soundOpts" hidden><button class="tog" id="graphBtn" aria-pressed="false" style="width:100%">Show f′–time graph</button></div>
+<div id="lightOpts" hidden><button class="tog" id="specBtn" aria-pressed="false">Show hydrogen spectrum</button></div>
+<div><label for="f">Emitted frequency, f <output id="fo"></output></label><input id="f" type="range" min="100" max="500" step="10" value="200"></div>
+<div><label for="u">Source speed, u <output id="uo"></output></label><input id="u" type="range" min="0" max="300" step="5" value="100"></div>
+<div class="grid2"><button class="go" id="rel">Release</button><button id="pau">Pause</button><button id="rst">Reset</button><button class="go" id="pass">Run pass-by</button></div>
+<hr>
+<div class="grid2" id="audio"><button id="pF">Play f</button><button id="pA">Play approach</button><button id="pB" style="grid-column:span 2">Play receding</button></div>
+<p class="small" id="anote">Tones use the slider values. Run pass-by sends the source past a listener with sound, slowed down to about 6 s.</p>
+<p class="small" id="note"></p>
+</aside>
+</div>
+</main>
+
+<section class="band" style="padding-top:8px">
+<h2>The equation</h2>
+<div class="eq"><span class="fr"><span>f′</span><span>f</span></span> = <span class="fr"><span>c</span><span>c ± u</span></span></div>
+<p>f′ is the observed frequency, f the emitted frequency, c the speed of the wave and u the speed of the source. Use <b>c − u</b> when the source moves towards the observer and <b>c + u</b> when it moves away.</p>
+<p>The same equation applies to light, with c = 3.00 × 10⁸ m s⁻¹. An approaching source is <b>blue-shifted</b> (shorter wavelength, higher frequency); a receding source is <b>red-shifted</b>.</p>
+<div class="two">
+<div class="card"><h3>Read it as a definition</h3>
+<p>The ratio of the observed frequency to the emitted frequency is equal to the ratio of the wave speed to the relative speed of the wave and source.</p>
+<h3>Units</h3>
+<p>Right-hand side: m s⁻¹ ÷ m s⁻¹, so the ratio has no units. That means f′ comes out in the same unit as f, Hz.</p></div>
+<div class="card"><h3>What f′ depends on, and how</h3>
+<ul>
+<li><b>Approaching:</b> as u gets bigger, c − u gets smaller. It is below the line, so the ratio gets bigger and f′ gets bigger.</li>
+<li><b>Receding:</b> as u gets bigger, c + u gets bigger. It is below the line, so f′ gets smaller.</li>
+<li>u = 0: the ratio is c/c = 1, so f′ = f. No shift.</li>
+<li>u = c: c − u = 0, so the equation breaks down. The fronts pile up into a shock wave; if u > c the source outruns its own sound (sonic boom).</li>
+<li>f is multiplied by the ratio, so f′ ∝ f: double the emitted frequency and the observed frequency doubles.</li>
+</ul></div>
+</div>
+<details><summary>Why the wavelength changes</summary>
+<div class="ans"><p>The source emits one wavefront every period, T = 1/f. In that time the front moves out a distance cT = λ, but the source follows it a distance uT before emitting the next front.</p>
+<ul><li>In front: the gap is shortened, λ′ = cT − uT = (c − u)/f</li>
+<li>Behind: the gap is stretched, λ′ = cT + uT = (c + u)/f</li></ul>
+<p>The wave still travels at c, so the observer gets f′ = c/λ′ = c f/(c ∓ u), which is the Doppler equation. The source changes the wavelength; the observer hears the frequency that goes with it.</p></div></details>
+</section>
+
+<div class="pop" id="pop" hidden role="dialog" aria-label="Guide and questions">
+<div class="ph" id="ph"><div class="seg" role="group"><button id="tG" aria-pressed="true">Guide</button><button id="tQ" aria-pressed="false">Questions</button></div><button class="x" id="pX" aria-label="Close">×</button></div>
+<div class="pb"><div id="gPages"><div class="page step" data-set="{m:'sound',f:200,u:100}"><h3>1. Stationary source</h3><p>Before releasing, look at the fronts. Are they evenly spaced on both sides? Check that λ = c/f using the readouts.</p><button class="go setup">Set this up</button></div>
+<div class="page step" data-set="{m:'sound',f:400,u:100}"><h3>2. Change f</h3><p>Double the frequency to 400 Hz. What happens to the wavelength? State the relationship between λ and f in words.</p><button class="go setup">Set this up</button></div>
+<div class="page step" data-set="{m:'sound',f:200,u:100}"><h3>3. Predict, then check</h3><p>With f = 200 Hz and u = 100 m s⁻¹, use f′/f = c/(c ± u) to calculate f′ on each side. Then press Release and compare with the readouts.</p><button class="go setup">Set this up</button></div>
+<div class="page step" data-set="{m:'sound',f:200,u:100,go:'rel'}"><h3>4. Compare the sides</h3><p>Watch the observer dots flash. Which one flashes more often? Which side has the shorter λ′?</p><button class="go setup">Set this up</button></div>
+<div class="page step" data-set="{m:'sound',f:200,u:250,go:'rel'}"><h3>5. Increase u</h3><p>Try u = 250 m s⁻¹. Describe what happens to the fronts in front of the source. What would happen to c − u, and to f′, if u reached c? Then try u = 340 m s⁻¹ (= c) and 450 m s⁻¹, and run the pass-by at 450 m s⁻¹. What do you hear, and when?</p><button class="go setup">Set this up</button></div>
+<div class="page step" data-set="{m:'sound',f:400,u:150,go:'pass'}"><h3>6. Pass-by</h3><p>Listen to the pass-by and watch the “You hear” label. When exactly does the pitch drop? Explain why an ambulance siren drops in pitch as it passes you.</p><button class="go setup">Set this up</button></div>
+<div class="page step" data-set="{m:'sound',f:400,u:100,mo:'orbit',graph:true,go:'rel'}"><h3>7. Buzzer on a string</h3><p>This is the lab demonstration of the Doppler effect: a buzzer whirled in a circle on a string. Listen at A: the pitch rises and falls once every turn. Where is the speaker when A hears the highest pitch? The lowest? Where is it when A hears the true frequency f? On the f′–time graph, why is f′max further above f than f′min is below it? Use f′/f = c/(c ± u).</p><button class="go setup">Set this up</button></div>
+<div class="page step" data-set="{m:'light',f:550,u:10,go:'rel'}"><h3>8. Light</h3><p>Green light (about 550 nm) at 0.10c, then try 0.20c. Which way does the colour shift on each side? Explain why light from a receding galaxy is described as red-shifted.</p><button class="go setup">Set this up</button></div>
+<div class="page step" data-set="{m:'light',f:550,u:5,spec:true,go:'rel'}"><h3>9. Hydrogen spectrum</h3><p>The strip under the tank shows the four visible hydrogen lines. The star moves at 0.05c. Which way do the lines move for observer A? For observer B? Which line moves furthest in nm? Use λ′ = λ(c ± u)/c to explain why.</p><button class="go setup">Set this up</button></div>
+<div class="page step" data-set="{m:'light',f:550,u:5,spec:true,mo:'orbit',go:'rel'}"><h3>10. Orbiting star: Doppler broadening</h3><p>The star now orbits in front of the telescope at A. Watch the “A now” row: the lines swing to the blue as the star comes towards A, and to the red as it moves away. The long-exposure row adds up the light over many orbits. Each line is spread out between its blue and red limits. This spreading is <b>Doppler broadening</b>. Where in the orbit is the shift zero?</p><button class="go setup">Set this up</button></div>
+</div><div id="qPages" hidden><p class="small">Take c = 340 m s⁻¹ for the speed of sound in air.</p><div class="page q"><p><b>1.</b> (i) What is meant by the Doppler effect? <span class="mk">(6)</span></p>
+<p>(ii) A car sounds its horn, of frequency 450 Hz, as it approaches a stationary observer at 25 m s⁻¹. Calculate the frequency heard by the observer. <span class="mk">(9)</span></p>
+<p>(iii) Calculate the frequency heard after the car has passed. By how much does the frequency drop? <span class="mk">(9)</span></p>
+<details><summary>Show answer</summary><div class="ans">
+<p>(i) The apparent change in frequency of a wave due to relative motion between the source and the observer.</p>
+<p>(ii) f′/f = c/(c − u) = 340/315 = 1.079 → f′ = 1.079 × 450 = <b>485.7 Hz</b></p>
+<p>(iii) f′/f = 340/365 = 0.932 → f′ = <b>419.2 Hz</b>. Drop = 485.7 − 419.2 = <b>66.5 Hz</b></p></div></details></div>
+<div class="page q"><p><b>2.</b> A train whistle of frequency 600 Hz moves at 30 m s⁻¹. Calculate the wavelength of the sound (i) in front of the train, (ii) behind the train. <span class="mk">(12)</span></p>
+<details><summary>Show answer</summary><div class="ans">
+<p>(i) λ′ = (c − u)/f = 310/600 = <b>0.517 m</b></p>
+<p>(ii) λ′ = (c + u)/f = 370/600 = <b>0.617 m</b></p>
+<p class="small">Check: f′ = c/λ′ = 340/0.517 = 658 Hz, the same as 600 × 340/310.</p></div></details></div>
+<div class="page q"><p><b>3.</b> A stationary observer hears the siren of a passing police car as 520 Hz while it approaches and 480 Hz while it moves away. Calculate (i) the speed of the car, (ii) the frequency of the siren. <span class="mk">(15)</span></p>
+<details><summary>Show answer</summary><div class="ans">
+<p>Divide the two equations: 520/480 = (c + u)/(c − u)</p>
+<p>520(c − u) = 480(c + u) → 40c = 1000u → u = c/25 = <b>13.6 m s⁻¹</b></p>
+<p>f = 480 × (c + u)/c = 480 × 353.6/340 = <b>499.2 Hz</b></p></div></details></div>
+<div class="page q"><p><b>4.</b> Light from a distant galaxy shows a red shift. (i) Explain what is meant by red shift. (ii) What does it tell us about the motion of the galaxy? (iii) Give one other application of the Doppler effect. <span class="mk">(12)</span></p>
+<details><summary>Show answer</summary><div class="ans">
+<p>(i) The observed wavelengths of the spectral lines are longer (lower frequency) than those measured from the same source in the lab: shifted towards the red end of the spectrum.</p>
+<p>(ii) The galaxy is moving away from Earth.</p>
+<p>(iii) Any one: police speed (radar) traps; measuring blood flow speed with ultrasound; speed of a star’s rotation; weather radar.</p></div></details></div>
+<div class="page q"><p><b>5.</b> Describe a laboratory experiment to demonstrate the Doppler effect. <span class="mk">(9)</span></p>
+<details><summary>Show answer</summary><div class="ans">
+<p>Attach a battery-powered buzzer to a string and whirl it in a horizontal circle. A stationary listener hears the pitch rise as the buzzer moves towards them and fall as it moves away.</p></div></details></div>
+<div class="page q"><p><b>6.</b> Using the equation f′/f = c/(c − u), explain why the frequency heard from an approaching source increases as the source speeds up. <span class="mk">(6)</span></p>
+<details><summary>Show answer</summary><div class="ans">
+<p>As u gets bigger, c − u gets smaller. c − u is below the line, so the ratio c/(c − u) gets bigger. f′ is f multiplied by this ratio, so f′ gets bigger.</p></div></details></div>
+<div class="page q"><p><b>7.</b> A hydrogen spectral line has a wavelength of 656.3 nm when measured in the laboratory. In light from a distant galaxy the same line is measured at 662.9 nm. (i) Is the galaxy approaching or receding? Explain. (ii) Calculate the speed of the galaxy. (c = 3.00 × 10⁸ m s⁻¹) <span class="mk">(12)</span></p>
+<details><summary>Show answer</summary><div class="ans">
+<p>(i) Receding: the observed wavelength is longer (red shift).</p>
+<p>(ii) f′/f = c/(c + u) and f = c/λ, so λ′/λ = (c + u)/c</p>
+<p>662.9/656.3 = (3.00 × 10⁸ + u)/3.00 × 10⁸ → u = 3.00 × 10⁸ × 6.6/656.3 = <b>3.0 × 10⁶ m s⁻¹</b></p></div></details></div>
+</div></div>
+<div class="pf"><button id="pPrev">Previous</button><span id="pCount"></span><button class="go" id="pNext">Next</button></div>
+</div>
+<script>
+{
+const CD=340, SLOW=0.01, WORLD=40, START=12, END=37, OBS_A=39, OBS_B=1, CL=3e8;
+const $=id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d'), fig=$('fig');
+const fIn=$('f'), uIn=$('u');
+let mode='sound';
+let showGraph=false,gdata=[],wv=null,orbit=false,orbitOn=false,showSpec=false,ys=0,tStart=0;
+const OCX=17,R=4,PH0=0,hist=new Float32Array(452),HLINES=[[656.3,'Hα'],[486.1,'Hβ'],[434.0,'Hγ'],[410.2,'Hδ']];
+let actx=null,tBoom=-1,passMode=false,passEnd=false,slow=SLOW,tMove=0,tEnd=0,T0=0,nodes=[],flashP=0;
+const PS=1,PE=39,PX=20,PY=3;
+let W=0,H=0,dpr=1, fronts=[], t=0, xs=START, moving=false, paused=false, nextEmit=0, uNow=0, flashA=0, flashB=0, last=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sci=(v,d=2)=>{if(!v)return '0';let e=Math.floor(Math.log10(Math.abs(v)));let m=v/10**e;if(+Math.abs(m).toFixed(d)>=10){m/=10;e++}return m.toFixed(d)+' × 10'+String(e).replace(/./g,c=>sup[c])};
+
+// real-world values
+const light=()=>mode==='light';
+const cR=()=>light()?CL:340;
+const fR=()=>light()?+fIn.value*1e12:+fIn.value;
+const uR=()=>light()?+uIn.value/100*CL:+uIn.value;
+// display (simulation) values: geometry keeps the true u/c ratio
+const fD=()=>light()?100+(+fIn.value-400)/350*400:+fIn.value;
+const uD=()=>uR()/cR()*CD;
+const lamScale=()=>(cR()/fR())/(CD/fD()); // display metres -> real metres
+
+const fmtL=l=>light()?(l*1e9).toFixed(0)+' nm':l.toFixed(3)+' m';
+const fmtF=f=>light()?sci(f)+' Hz':f.toFixed(1)+' Hz';
+const fmtU=u=>light()?(u/CL).toFixed(2)+'c':u+' m s⁻¹';
+
+function wlRGB(nm){
+  if(nm<380||nm>780) return null;
+  let r=0,g=0,b=0;
+  if(nm<440){r=(440-nm)/60;b=1}else if(nm<490){g=(nm-440)/50;b=1}else if(nm<510){g=1;b=(510-nm)/20}
+  else if(nm<580){r=(nm-510)/70;g=1}else if(nm<645){r=1;g=(645-nm)/65}else r=1;
+  const k=nm<420?.3+.7*(nm-380)/40:nm>700?.3+.7*(780-nm)/80:1;
+  return [r,g,b].map(v=>Math.round(255*Math.pow(v*k,.8)));
+}
+const band=nm=>nm<380?'UV':nm>780?'IR':'';
+function col(nm,a){const c=wlRGB(nm);return c?`rgba(${c[0]},${c[1]},${c[2]},${a})`:`rgba(150,160,170,${a*.6})`}
+
+function posAt(tt){const p=PH0+(uNow/R)*Math.max(0,tt-tStart);return [OCX+R*Math.cos(p),R*Math.sin(p)]}
+function velAt(tt){if(!orbitOn||tt<tStart)return [0,0];const p=PH0+(uNow/R)*(tt-tStart);return [-uNow*Math.sin(p),uNow*Math.cos(p)]}
+function homePos(){return orbit?[OCX+R*Math.cos(PH0),R*Math.sin(PH0)]:[START,0]}
+// speed of the star towards A (as a fraction of c) for the light arriving at A now
+function betaA(){
+  if(!orbitOn) return 0;
+  const d=te=>{const p=posAt(te);return Math.hypot(OBS_A-p[0],p[1])}, g=te=>CD*(t-te)-d(te);
+  let a=t-60/CD,b=t; for(let i=0;i<40;i++){const m=(a+b)/2; g(m)>0?a=m:b=m}
+  const te=(a+b)/2; if(te<tStart) return 0;
+  const p=posAt(te),v=velAt(te),r=d(te); return (v[0]*(OBS_A-p[0])+v[1]*(-p[1]))/r/CD;
+}
+function histAdd(l,w){const x=l-350;if(x<0||x>=450)return;const i=Math.floor(x),f=x-i;hist[i]+=w*(1-f);hist[i+1]+=w*f}
+function resize(){const nar=W<600;dpr=devicePixelRatio||1;W=fig.clientWidth;H=fig.clientHeight;setTags();cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+const ro=new ResizeObserver(resize); ro.observe(fig);
+
+function readouts(){
+  const c=cR(), f=fR();
+  $('hR').textContent=orbit?(light()?'Receding from A (maximum red shift)':'Moving away from A (lowest f′)'):'Receding side (behind the source)';
+  $('hA').textContent=orbit?(light()?'Approaching A (maximum blue shift)':'Moving towards A (highest f′)'):'Approaching side (in front of the source)';
+  $('fo').textContent=light()?sci(f)+' Hz ('+(c/f*1e9).toFixed(0)+' nm)':f+' Hz';
+  $('uo').textContent=light()?fmtU(uR())+' = '+sci(uR(),1)+' m s⁻¹':uR()+' m s⁻¹'+(uR()===CD?' (= c)':uR()>CD?' ('+(uR()/CD).toFixed(2)+'c)':'');
+  $('pA').disabled=!light()&&uR()>=CD;
+  const uu=uNow?uR():0;
+  const lr=(c+uu)/f, la=(c-uu)/f, fr=c*f/(c+uu), fa=c*f/(c-uu);
+  $('lr').textContent=fmtL(lr)+(light()&&band(lr*1e9)?' ('+band(lr*1e9)+')':'');
+  $('la').textContent=fmtL(la)+(light()&&band(la*1e9)?' ('+band(la*1e9)+')':'');
+  $('fr').textContent=fmtF(fr); $('fa').textContent=fmtF(fa);
+  const cs=light()?sci(c):String(c), fs=light()?sci(f):String(f), us=light()?sci(uu):String(uu);
+  if(!uu){const s='Source stationary: f′ = f, λ = c/f = '+cs+'/'+fs+' = '+fmtL(c/f);$('sr').textContent=s;$('sa').textContent=s}
+  else{
+    const rr=c/(c+uu), ra=c/(c-uu);
+    $('sr').textContent='f′/f = c/(c + u) = '+cs+'/('+cs+' + '+us+') = '+rr.toFixed(3)+' → f′ = '+rr.toFixed(3)+' × '+fs+' = '+fmtF(fr);
+    $('sa').textContent='f′/f = c/(c − u) = '+cs+'/('+cs+' − '+us+') = '+ra.toFixed(3)+' → f′ = '+ra.toFixed(3)+' × '+fs+' = '+fmtF(fa);
+    if(!light()&&uu>=c){
+      $('la').textContent='—'; $('fa').textContent='—';
+      $('sa').textContent=uu===c?'u = c, so c − u = 0 and f′/f = c/0. The equation breaks down: the wavefronts pile up into a shock wave at the front of the source.'
+        :'u > c, so c − u is negative. The source outruns its own waves, so nothing reaches an observer ahead before the source does. A shock wave (sonic boom) follows it. The equation does not apply.';
+    }
+  }
+}
+
+function setTags(){const n=W&&W<600,L=light();
+  if(orbit){$('tagA').textContent=L?(n?'A · telescope':'Observer A (telescope)'):(n?'A · listener':'Observer A (listener)');$('tagB').hidden=true;return}
+  $('tagA').textContent=n?(L?'A · blue shift':'A · approaching'):(L?'Observer A · approaching (blue shift)':'Observer A · source approaching');
+  $('tagB').textContent=n?(L?'B · red shift':'B · receding'):(L?'Observer B · receding (red shift)':'Observer B · source receding');}
+function setMotion(m){orbit=m==='orbit';setTimeout(panels);if(!light()){uIn.max=orbit?300:510;if(+uIn.value>uIn.max)uIn.value=uIn.max}$('mvLine').setAttribute('aria-pressed',!orbit);$('mvOrbit').setAttribute('aria-pressed',orbit);reset()}
+function setSpec(on){showSpec=on&&light();panels()}
+function setGraph(on){showGraph=on;panels()}
+function panels(){
+  const sp=showSpec&&light(), gr=showGraph&&!light()&&orbit;
+  $('specBtn').setAttribute('aria-pressed',sp);$('specBtn').textContent=sp?'Hide hydrogen spectrum':'Show hydrogen spectrum';
+  $('graphBtn').setAttribute('aria-pressed',gr);$('graphBtn').textContent=gr?'Hide f′–time graph':'Show f′–time graph';
+  $('specWrap').hidden=!sp; $('graphWrap').hidden=!gr; $('soundOpts').hidden=light()||!orbit;
+  document.body.classList.toggle('spec',sp); document.body.classList.toggle('graph',gr);
+}
+function setMode(m){
+  mode=m; $('mSound').setAttribute('aria-pressed',m==='sound'); $('mLight').setAttribute('aria-pressed',m==='light');
+  if(light()){Object.assign(fIn,{min:400,max:750,step:5});fIn.value=550;Object.assign(uIn,{min:0,max:20,step:1});uIn.value=10;
+    $('note').textContent='c = 3.00 × 10⁸ m s⁻¹. Wavefronts are coloured by their real wavelength (grey = UV or IR). Spacing is not to scale. The equation is accurate when u is much less than c.';
+    setTags();}
+  else{Object.assign(fIn,{min:100,max:500,step:10});fIn.value=200;Object.assign(uIn,{min:0,max:510,step:5});uIn.value=100;
+    $('note').textContent='Speed of sound c = 340 m s⁻¹. Animation is slowed down 100 times so the wavefronts can be seen.';
+    setTags();}
+  $('audio').hidden=light(); $('anote').hidden=light(); $('lightOpts').hidden=!light();
+  orbit=false;$('mvLine').setAttribute('aria-pressed',true);$('mvOrbit').setAttribute('aria-pressed',false);$('mvOrbit').textContent=light()?'Orbit':'On a string';
+  setSpec(showSpec);
+  $('pau').disabled=false; reset();
+}
+
+function reset(){stopAudio();whirlAudio(false);tBoom=-1;passMode=false;passEnd=false;slow=SLOW;$('tagA').hidden=false;$('tagB').hidden=false;$('pass').disabled=light();$('pass').hidden=light();fIn.disabled=false;fronts=[];gdata=[];t=0;[xs,ys]=homePos();orbitOn=false;hist.fill(0);moving=false;paused=false;uNow=0;nextEmit=0;uIn.disabled=false;$('rel').disabled=false;$('pau').textContent='Pause';$('status').textContent=light()?'Star at rest':'Source stationary';setTags();readouts();draw()}
+
+function step(dt){
+  const T=1/fD(), end=t+dt, c=cR(), f=fR(), uu=uNow?uR():0;
+  while(!passEnd&&nextEmit<=end){
+    let ex,ey,bx,by;
+    if(orbitOn){[ex,ey]=posAt(nextEmit);const v=velAt(nextEmit);bx=v[0]/CD;by=v[1]/CD}else{ex=xs+uNow*(nextEmit-t);ey=ys;bx=uNow/CD;by=0}
+    fronts.push({x:ex,y:ey,t0:nextEmit,mv:uNow>0,bx,by,l0:c/f*1e9,la:(c-uu)/f*1e9,lb:(c+uu)/f*1e9});
+    nextEmit+=T;
+  }
+  const prev=t; t=end; if(orbitOn){[xs,ys]=posAt(t);const b=betaA();for(const [l0] of HLINES)histAdd(l0*(1-b),dt)}else xs+=uNow*dt;
+  for(const fr of fronts){
+    const r0=CD*(prev-fr.t0), r1=CD*(t-fr.t0), dA=Math.hypot(OBS_A-fr.x,fr.y), dB=Math.hypot(fr.x-OBS_B,fr.y);
+    if(r0<dA&&r1>=dA) flashA=1;
+    if(r0<dB&&r1>=dB) flashB=1;
+    const dP=Math.hypot(PX-fr.x,PY); if(passMode&&r0<dP&&r1>=dP) flashP=1;
+  }
+  fronts=fronts.filter(fr=>CD*(t-fr.t0)<WORLD*1.6);
+  if(passMode){if(!passEnd&&xs>=PE){xs=PE;uNow=0;passEnd=true} if(t>=tEnd+.01){paused=true;$('status').textContent='Pass-by complete. Press Reset or run it again';$('pass').disabled=false}}
+  else if(moving&&!orbitOn&&xs>=END){xs=END;paused=true;$('status').textContent='Source reached the end. Readouts frozen. Press Reset';$('pau').disabled=true}
+}
+
+function bracket(x1,x2,y,c,label){
+  const s=W/WORLD, a=x1*s, b=x2*s;
+  ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(a,y-6);ctx.lineTo(a,y+6);ctx.moveTo(b,y-6);ctx.lineTo(b,y+6);ctx.moveTo(a,y);ctx.lineTo(b,y);ctx.stroke();
+  ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';
+  if(!label)return;
+  const ls=[].concat(label), tw=Math.max(...ls.map(l=>ctx.measureText(l).width))+12; let tx=(a+b)/2; tx=Math.max(tw/2+4,Math.min(W-tw/2-4,tx));
+  const top=y-12-18*ls.length; ctx.fillStyle='#0a1c29e6';ctx.fillRect(tx-tw/2,top,tw,18*ls.length+4);ctx.fillStyle=c;
+  ls.forEach((l,i)=>ctx.fillText(l,tx,top+15+18*i));
+}
+
+function draw(){
+  if(!W) return;
+  const s=W/WORLD, cy=H*0.56, L=light();
+  ctx.fillStyle='#0a1c29';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#ffffff14';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();
+  ctx.lineWidth=2;
+  for(const fr of fronts){
+    const r=CD*(t-fr.t0)*s, x=fr.x*s, y=cy+fr.y*s; if(r<=0) continue;
+    const a=Math.max(.25,1-r/(W*1.3));
+    if(L){const n=fr.mv?32:1;for(let k=0;k<n;k++){const a0=k/n*2*Math.PI,a1=(k+1)/n*2*Math.PI,m=(a0+a1)/2;
+        ctx.strokeStyle=col(fr.l0*(1-(fr.bx*Math.cos(m)+fr.by*Math.sin(m))),a);ctx.beginPath();ctx.arc(x,y,r,a0,a1+.02);ctx.stroke()}}
+    else if(orbit&&fr.mv){const n=32,B=Math.hypot(fr.bx,fr.by)||1;for(let k=0;k<n;k++){const a0=k/n*2*Math.PI,a1=(k+1)/n*2*Math.PI,m=(a0+a1)/2,q=(fr.bx*Math.cos(m)+fr.by*Math.sin(m))/B;
+        const c1=q>0?[56,198,255]:[255,122,89],c0=[220,235,245],w=Math.abs(q);ctx.strokeStyle=`rgba(${c0.map((v,i)=>Math.round(v+(c1[i]-v)*w)).join(',')},${a})`;
+        ctx.beginPath();ctx.arc(x,y,r,a0,a1+.02);ctx.stroke()}}
+    else{
+      ctx.strokeStyle=fr.mv?`rgba(56,198,255,${a})`:`rgba(220,235,245,${a*.8})`;ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,Math.PI/2);ctx.stroke();
+      ctx.strokeStyle=fr.mv?`rgba(255,122,89,${a})`:`rgba(220,235,245,${a*.8})`;ctx.beginPath();ctx.arc(x,y,r,Math.PI/2,Math.PI*1.5);ctx.stroke();}
+  }
+  const mv=fronts.some(f=>f.mv);
+  // steady readings, anchored either side of the source
+  if(!orbit){const uu=mv?uR():0, c=cR(), f=fR(), la=(c-uu)/f, lb=(c+uu)/f;
+   const txt=l=>['λ′ = '+fmtL(l)+(L&&band(l*1e9)?' '+band(l*1e9):''),'f′ = '+fmtF(c/l)];
+   const cA=L?(wlRGB(la*1e9)?col(la*1e9,1):'#aab4bc'):mv?'#38c6ff':'#dcebf5';
+   const cB=L?(wlRGB(lb*1e9)?col(lb*1e9,1):'#aab4bc'):mv?'#ff7a59':'#dcebf5';
+   const sxp=xs*s, y=Math.max(W<600?14:44,cy-H*.34);
+   ctx.font='700 14px Inter,sans-serif';
+   const box=(lines,colr,right)=>{const w=Math.max(...lines.map(l=>ctx.measureText(l).width))+16, h=18*lines.length+8;
+     let x=right?sxp+30:sxp-30-w; x=Math.max(4,Math.min(W-w-4,x));
+     ctx.fillStyle='#0a1c29e6';ctx.fillRect(x,y,w,h);ctx.strokeStyle=colr;ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
+     ctx.fillStyle=colr;ctx.textAlign='left';lines.forEach((l,i)=>ctx.fillText(l,x+8,y+19+18*i));};
+   box(txt(lb),cB,false); box(!L&&uu>=c?['u ≥ c: no waves','ahead of the source']:txt(la),cA,true);}
+  else{const b=betaA(), l=cR()/fR()*(1-b), lines=['Observer A now','λ′ = '+fmtL(l),'f′ = '+fmtF(cR()/l),
+      Math.abs(b)>5e-4?(L?'star':'speaker')+(b>0?' moving towards A at ':' moving away from A at ')+(L?Math.abs(b).toFixed(3)+'c':(Math.abs(b)*CD).toFixed(0)+' m s⁻¹'):'no motion towards or away from A'];
+    ctx.font='700 14px Inter,sans-serif';const w=Math.max(...lines.map(q=>ctx.measureText(q).width))+16,h=18*lines.length+8,x=W-w-8,y=W<600?8:40,cc=L?(wlRGB(l*1e9)?col(l*1e9,1):'#aab4bc'):b>5e-4?'#38c6ff':b<-5e-4?'#ff7a59':'#dcebf5';
+    ctx.fillStyle='#0a1c29e6';ctx.fillRect(x,y,w,h);ctx.strokeStyle=cc;ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
+    ctx.fillStyle=cc;ctx.textAlign='left';lines.forEach((q,i)=>ctx.fillText(q,x+8,y+19+18*i));
+    ctx.save();ctx.setLineDash([4,6]);ctx.strokeStyle='#ffffff40';ctx.lineWidth=1;ctx.beginPath();ctx.arc(OCX*s,cy,R*s,0,2*Math.PI);ctx.stroke();ctx.restore();}
+  if(!L&&!orbit&&uNow>=CD){const a=Math.asin(CD/uNow), sx0=xs*s, len=W*1.5;
+    ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(sx0-Math.cos(a)*len,cy-Math.sin(a)*len);ctx.lineTo(sx0,cy);ctx.lineTo(sx0-Math.cos(a)*len,cy+Math.sin(a)*len);ctx.stroke();ctx.restore();
+    ctx.font='600 13px Inter,sans-serif';ctx.fillStyle='#ffffff';ctx.textAlign='right';
+    const ly=cy+H*.36; ctx.fillText('shock wave',Math.max(80,sx0-(ly-cy)/Math.tan(a)-8),ly);}
+  const obs=(x,c,fl)=>{ctx.fillStyle=c;ctx.globalAlpha=.35+.65*fl;ctx.beginPath();ctx.arc(x*s,cy,7+5*fl,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1};
+  if(!passMode){obs(OBS_A,'#38c6ff',flashA); if(!orbit)obs(OBS_B,'#ff7a59',flashB)}
+  else{
+    const px=PX*s, py=cy+PY*s; let h=heardAt(t);
+    ctx.fillStyle='#ffffff';ctx.globalAlpha=.5+.5*flashP;ctx.beginPath();ctx.arc(px,py,8+5*flashP,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    const boom=tBoom>=0&&t>=tBoom&&t-tBoom<.8*slow;
+    const txt=boom?'BOOM! The shock wave reaches you':h.length?'You hear '+h.map(x=>x.f.toFixed(0)+' Hz').join(' and '):(passEnd&&t>tEnd?'Silence: last wavefront has passed':'Silence: no wavefront has reached you yet');
+    h=h[0];
+    ctx.font='600 14px Inter,sans-serif';const tw=ctx.measureText(txt).width+14;let tx=Math.max(tw/2+4,Math.min(W-tw/2-4,px));
+    ctx.fillStyle='#0a1c29e6';ctx.fillRect(tx-tw/2,py+16,tw,22);
+    const hc=boom?'#ffd166':!h?'#cfe0ea':h.f>+fIn.value+.5?'#38c6ff':h.f<+fIn.value-.5?'#ff7a59':'#ffffff';
+    ctx.fillStyle=hc;ctx.textAlign='center';ctx.fillText(txt,tx,py+32);
+  }
+  const sx=xs*s, sy=cy+ys*s;
+  if(L){const tn=(wlRGB(cR()/fR()*1e9)||[200,200,200]).join(',');
+    const gr=ctx.createRadialGradient(sx,sy,0,sx,sy,28);gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,`rgba(${tn},.85)`);gr.addColorStop(1,`rgba(${tn},0)`);
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(sx,sy,28,0,2*Math.PI);ctx.fill();
+    ctx.strokeStyle='#ffffffd0';ctx.lineWidth=1.5;ctx.beginPath();
+    for(let k=0;k<8;k++){const an=k*Math.PI/4,L2=k%2?11:22;ctx.moveTo(sx,sy);ctx.lineTo(sx+Math.cos(an)*L2,sy+Math.sin(an)*L2)}ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx,sy,5,0,2*Math.PI);ctx.fill();}
+  else{
+    if(orbit){const px=OCX*s;ctx.strokeStyle='#cfe0ea';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px,cy);ctx.lineTo(sx,sy);ctx.stroke();
+      ctx.fillStyle='#cfe0ea';ctx.beginPath();ctx.arc(px,cy,5,0,2*Math.PI);ctx.fill();ctx.font='600 12px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('hand',px,cy+20);}
+    const [vx,vy]=orbitOn?velAt(t):[1,0];speaker(sx,sy,vx,vy);}
+  if(uNow>0){
+    const [vx,vy]=orbitOn?velAt(t):[uNow,0], m=Math.hypot(vx,vy)||1, ux=vx/m, uy=vy/m;
+    const off=orbitOn?0:24, a0x=sx+ux*16, a0y=sy+uy*16+off, len=orbitOn?36:18+uNow/6, ex=a0x+ux*len, ey=a0y+uy*len;
+    ctx.strokeStyle='#ffd166';ctx.fillStyle='#ffd166';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a0x,a0y);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ex+ux*8,ey+uy*8);ctx.lineTo(ex-uy*5,ey+ux*5);ctx.lineTo(ex+uy*5,ey-ux*5);ctx.fill();
+    ctx.font='600 13px Inter,sans-serif';ctx.textAlign='left';ctx.fillText((orbitOn?'v':'u')+' = '+fmtU(uR()),orbitOn?sx+20:sx+12,orbitOn?sy+(sy<cy?-20:30):cy+46)}
+  if(showSpec&&L) drawSpec();
+}
+
+const sc=$('spec'), sg=sc.getContext('2d'); let SW=0,SH=0;
+const sro=new ResizeObserver(()=>{const d=devicePixelRatio||1;SW=sc.clientWidth;SH=sc.clientHeight;sc.width=SW*d;sc.height=SH*d;sg.setTransform(d,0,0,d,0,0)}); sro.observe($('specWrap'));
+function speaker(x,y,vx,vy){
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(vy,vx)||0);ctx.translate(3,0);
+  ctx.fillStyle='#ffd166';ctx.strokeStyle='#0a1c29';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.rect(-15,-7,10,14);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(8,-15);ctx.lineTo(8,15);ctx.lineTo(-5,7);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.restore();
+}
+// continuous sound heard at A while the speaker whirls (pitch follows the animation)
+function whirlAudio(on){
+  if(wv){try{wv.o.forEach(o=>o.stop())}catch(e){} wv=null}
+  if(!on||light()) return;
+  try{actx=actx||new AudioContext(); if(actx.state==='suspended')actx.resume();
+    const saw=actx.createOscillator(), tri=actx.createOscillator(), lp=actx.createBiquadFilter(), gn=actx.createGain(), mix=actx.createGain();
+    saw.type='sawtooth'; tri.type='triangle'; lp.type='lowpass'; lp.frequency.value=1400; mix.gain.value=.5; gn.gain.value=0;
+    saw.frequency.value=tri.frequency.value=+fIn.value;
+    saw.connect(mix).connect(lp); tri.connect(lp); lp.connect(gn).connect(actx.destination); saw.start(); tri.start();
+    wv={o:[saw,tri],gn};
+  }catch(e){}
+}
+function whirlUpdate(){
+  if(!wv||!actx) return;
+  const b=betaA(), f=+fIn.value/(1-b), now=actx.currentTime;
+  for(const o of wv.o) o.frequency.setTargetAtTime(f,now,.015);
+  wv.gn.gain.setTargetAtTime(.16,now,.05);
+}
+function drawSpec(){
+  if(!SW) return;
+  const g=sg, n=SW<600, LW=n?92:150, x0=LW, x1=SW-12, X=l=>x0+(l-350)/450*(x1-x0);
+  g.fillStyle='#05101a';g.fillRect(0,0,SW,SH);
+  g.font='12px Inter,sans-serif';g.fillStyle='#9db0bc';g.textAlign='left';g.fillText('Hydrogen lines, λ / nm',8,14);g.textAlign='center';
+  for(let l=400;l<=800;l+=100) g.fillText(l,X(l),14);
+  const uu=uNow&&!orbit?uR():0, bt=uu/cR(), top=22, rh=(SH-top-4)/3;
+  const rows=orbit?[['Lab (at rest)',1],['A now',1-betaA()],[n?'Long exposure':'Long exposure (adds up)','hist']]
+                  :[['Lab (at rest)',1],[n?'A · approaching':'A · approaching (blue)',1-bt],[n?'B · receding':'B · receding (red)',1+bt]];
+  rows.forEach(([lab,fac],i)=>{
+    const y=top+i*rh, h=rh-5;
+    g.fillStyle='#0c1a24';g.fillRect(x0,y,x1-x0,h);
+    for(let l=380;l<780;l+=4){g.fillStyle=col(l,.13);g.fillRect(X(l),y,X(l+4)-X(l)+.5,h)}
+    g.fillStyle='#cfe0ea';g.textAlign='left';g.font='600 12px Inter,sans-serif';g.fillText(lab,8,y+h/2+4);
+    if(fac!==1){g.strokeStyle='#ffffff55';g.lineWidth=1;g.setLineDash([3,3]);for(const [l0] of HLINES){g.beginPath();g.moveTo(X(l0)+.5,y);g.lineTo(X(l0)+.5,y+h);g.stroke()}g.setLineDash([])}
+    if(fac==='hist'){let mx=0;for(const v of hist)mx=Math.max(mx,v);
+      if(mx>0)for(let k=0;k<451;k++){const v=hist[k]/mx;if(v<.02)continue;g.fillStyle=col(350+k,Math.min(1,.15+v));g.fillRect(X(350+k),y,X(351+k)-X(350+k)+.6,h)}}
+    else for(const [l0,nm] of HLINES){const l=l0*fac;g.fillStyle=wlRGB(l)?col(l,1):'#e6eef3';g.fillRect(X(l)-1.5,y,3,h);
+      if(i===0&&!n){g.fillStyle='#cfe0ea';g.font='11px Inter,sans-serif';g.textAlign='left';g.fillText(nm,X(l)+4,y+11)}}
+  });
+}
+const gc=$('graph'), gg=gc.getContext('2d'); let GW=0,GH=0;
+const gro=new ResizeObserver(()=>{const d=devicePixelRatio||1;GW=gc.clientWidth;GH=gc.clientHeight;gc.width=GW*d;gc.height=GH*d;gg.setTransform(d,0,0,d,0,0)}); gro.observe($('graphWrap'));
+function niceStep(x){const p=10**Math.floor(Math.log10(x)),m=x/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function drawGraph(){
+  if(!GW) return;
+  const g=gg, f=+fIn.value, u=orbitOn?uNow:+uIn.value, fmax=f*CD/(CD-u), fmin=f*CD/(CD+u);
+  const L=58, Rm=GW<600?12:118, T=12, B=26, x0=L, x1=GW-Rm, y0=GH-B, y1=T;
+  const lo=fmin-(fmax-fmin)*.12, hi=fmax+(fmax-fmin)*.12, Y=v=>y0-(v-lo)/(hi-lo||1)*(y0-y1);
+  const P=2*Math.PI*R/(u||1), span=3*P, tn=gdata.length?gdata[gdata.length-1][0]:0, ta=Math.max(0,tn-span), X=v=>x0+(v-ta)/span*(x1-x0);
+  g.fillStyle='#05101a';g.fillRect(0,0,GW,GH);
+  g.strokeStyle='#ffffff30';g.lineWidth=1;g.beginPath();g.moveTo(x0,y1);g.lineTo(x0,y0);g.lineTo(x1,y0);g.stroke();
+  g.font='12px Inter,sans-serif';g.fillStyle='#9db0bc';
+  g.save();g.translate(14,(y0+y1)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('f′ / Hz',0,0);g.restore();
+  g.textAlign='right';g.fillText('t / s',x1,GH-6);
+  const st=niceStep(span/5);g.textAlign='center';
+  for(let v=Math.ceil(ta/st)*st;v<=ta+span+1e-9;v+=st){const x=X(v);g.fillStyle='#9db0bc';g.fillText(+v.toFixed(3),x,y0+15);g.strokeStyle='#ffffff14';g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()}
+  const ref=(v,c,lab)=>{const y=Y(v);g.setLineDash([5,5]);g.strokeStyle=c;g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();g.setLineDash([]);
+    g.fillStyle=c;g.textAlign='right';g.fillText(v.toFixed(0),x0-6,y+4);if(GW>=600){g.textAlign='left';g.fillText(lab,x1+6,y+4)}};
+  ref(fmax,'#38c6ff','f′max = fc/(c − u)'); ref(f,'#dcebf5','f (emitted)'); ref(fmin,'#ff7a59','f′min = fc/(c + u)');
+  if(!gdata.length){g.fillStyle='#cfe0ea';g.textAlign='center';g.fillText('Press Release to start the graph',(x0+x1)/2,(y0+y1)/2-8);return}
+  g.strokeStyle='#ffd166';g.lineWidth=2.2;g.beginPath();
+  gdata.forEach(([tt,v],i)=>{if(tt<ta)return;const x=X(tt),y=Y(v);i&&gdata[i-1][0]>=ta?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+}
+function loop(ts){
+  if(last===null) last=ts;
+  const dt=Math.min(.05,(ts-last)/1000); last=ts;
+  if(!paused){
+    let sim=dt*slow*(passMode?1:(reduce?.5:1));
+    if(passMode&&actx&&nodes.length){const tg=(actx.currentTime-T0)*slow; sim=Math.max(0,tg-t)}
+    if(sim>0) for(let i=0;i<8;i++) step(sim/8);
+  }
+  flashP*=.88; if(orbitOn&&!paused) whirlUpdate();
+  if(orbitOn&&!light()&&!paused){gdata.push([t-tStart,+fIn.value/(1-betaA())]);const P=2*Math.PI*R/uNow;while(gdata.length&&gdata[0][0]<t-tStart-3.2*P)gdata.shift()}
+  if(showGraph&&orbit&&!light()) drawGraph();
+  flashA*=.88;flashB*=.88;
+  draw(); requestAnimationFrame(loop);
+}
+
+$('rel').onclick=()=>{uNow=uD();if(!uNow)return;moving=true;uIn.disabled=true;$('rel').disabled=true;
+  if(orbit){orbitOn=true;tStart=t;slow=(2*Math.PI*R/uNow)/(light()?8:3);hist.fill(0);$('status').textContent=(light()?'Star orbiting at ':'Speaker whirling at ')+fmtU(uR())+(light()?'':', slowed down');whirlAudio(true)}
+  else $('status').textContent=(light()?'Star':'Source')+' moving right at '+fmtU(uR());
+  readouts()};
+$('mvLine').onclick=()=>setMotion('line'); $('mvOrbit').onclick=()=>setMotion('orbit'); $('specBtn').onclick=()=>setSpec(!showSpec); $('graphBtn').onclick=()=>setGraph(!showGraph);
+$('pau').onclick=()=>{paused=!paused;$('pau').textContent=paused?'Resume':'Pause';if(orbitOn)whirlAudio(!paused)};
+$('rst').onclick=()=>{$('pau').disabled=false;reset()};
+function tone(f,at,dur){try{actx=actx||new AudioContext();if(actx.state==='suspended')actx.resume();const t0=actx.currentTime+at,o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.18,t0+.04);g.gain.setValueAtTime(.18,t0+dur-.06);g.gain.linearRampToValueAtTime(0,t0+dur);o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+dur+.02)}catch(e){}}
+const fA=()=>CD*+fIn.value/(CD-+uIn.value), fB=()=>CD*+fIn.value/(CD+ +uIn.value);
+$('pF').onclick=()=>tone(+fIn.value,0,.9); $('pA').onclick=()=>tone(fA(),0,.9); $('pB').onclick=()=>tone(fB(),0,.9);
+// observed frequency and loudness at the listener at sim time tau (retarded time)
+function heardAt(tau){
+  const u=+uIn.value, f=+fIn.value, sx=te=>PS+u*Math.min(te,tMove), dist=te=>Math.hypot(PX-sx(te),PY);
+  const g=te=>CD*(tau-te)-dist(te);
+  const hi=Math.min(tau,tMove), out=[]; if(hi<=0) return out;
+  const N=240; let pa=0,pg=g(0);
+  for(let i=1;i<=N;i++){const b0=hi*i/N, gb=g(b0);
+    if((pg>=0)!==(gb>=0)){let a=pa,b=b0,ga=pg;for(let k=0;k<40;k++){const m=(a+b)/2,gm=g(m);(gm>=0)===(ga>=0)?(a=m,ga=gm):b=m}
+      const te=(a+b)/2, r=dist(te), cos=(PX-sx(te))/r;
+      out.push({f:Math.min(4000,Math.abs(f*CD/(CD-u*cos))), g:Math.min(.32,.32*Math.pow(PY/r,.9))});}
+    pa=b0;pg=gb;}
+  return out;
+}
+function stopAudio(){for(const n of nodes){try{n.stop()}catch(e){}}nodes=[]}
+function runPass(){
+  if(light())return; if(orbit)setMotion('line'); const u=+uIn.value; if(!u)return;
+  reset(); fig.scrollIntoView({behavior:'smooth',block:'nearest'}); passMode=true; xs=PS; uNow=u; moving=true;
+  tBoom=-1; tMove=(PE-PS)/u; tEnd=tMove+Math.hypot(PX-PE,PY)/CD; slow=tMove/6;
+  uIn.disabled=true; fIn.disabled=true; $('rel').disabled=true; $('pau').disabled=true; $('pass').disabled=true;
+  $('tagA').hidden=true; $('tagB').hidden=true;
+  $('status').textContent='Pass-by at '+u+' m s⁻¹'+(u>CD?' (supersonic)':u===CD?' (= c)':'')+', slowed down'; readouts();
+  try{
+    actx=actx||new AudioContext(); if(actx.state==='suspended')actx.resume();
+    T0=actx.currentTime+.15; const D=tEnd/slow, N=300;
+    const voice=()=>{const saw=actx.createOscillator(), tri=actx.createOscillator(), lp=actx.createBiquadFilter(), gn=actx.createGain(), mix=actx.createGain();
+      saw.type='sawtooth'; tri.type='triangle'; lp.type='lowpass'; lp.frequency.value=1400; mix.gain.value=.5;
+      saw.connect(mix).connect(lp); tri.connect(lp); lp.connect(gn).connect(actx.destination); gn.gain.setValueAtTime(0,T0);
+      return {o:[saw,tri],gn,first:true}};
+    const vs=[voice(),voice()]; let prevN=0;
+    for(let i=0;i<=N;i++){
+      const T=D*i/N, hs=heardAt(T*slow), at=T0+T;
+      if(u>CD&&prevN===0&&hs.length&&tBoom<0) tBoom=T*slow;
+      prevN=hs.length;
+      vs.forEach((v,j)=>{const h=hs[j];
+        if(h){for(const o of v.o){v.first?o.frequency.setValueAtTime(h.f,at):o.frequency.linearRampToValueAtTime(h.f,at)} v.first=false}
+        v.gn.gain.linearRampToValueAtTime(h?h.g:0,at);});
+    }
+    for(const v of vs){v.gn.gain.linearRampToValueAtTime(0,T0+D+.05);for(const o of v.o){o.start(T0);o.stop(T0+D+.1)}}
+    nodes=vs.flatMap(v=>v.o);
+    if(tBoom>=0){const len=Math.floor(actx.sampleRate*.7), buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<len;i++){const x=i/actx.sampleRate; d[i]=(Math.random()*2-1)*Math.exp(-x*7)+Math.sin(2*Math.PI*45*x)*Math.exp(-x*5)*.8}
+      const src=actx.createBufferSource(), lpb=actx.createBiquadFilter(), gb=actx.createGain();
+      src.buffer=buf; lpb.type='lowpass'; lpb.frequency.value=380; gb.gain.value=.9;
+      src.connect(lpb).connect(gb).connect(actx.destination); src.start(T0+tBoom/slow); nodes.push(src);}
+  }catch(e){}
+}
+$('pass').onclick=runPass;
+$('mSound').onclick=()=>setMode('sound'); $('mLight').onclick=()=>setMode('light');
+fIn.oninput=readouts; uIn.oninput=readouts;
+
+// guided pop-out panel
+const pop=$('pop'); let tab='g', idx={g:0,q:0};
+function pages(){return [...$(tab==='g'?'gPages':'qPages').querySelectorAll('.page')]}
+function show(){
+  $('gPages').hidden=tab!=='g'; $('qPages').hidden=tab!=='q';
+  $('tG').setAttribute('aria-pressed',tab==='g'); $('tQ').setAttribute('aria-pressed',tab==='q');
+  const p=pages(); p.forEach((el,i)=>el.classList.toggle('on',i===idx[tab]));
+  $('pCount').textContent=(tab==='g'?'Step ':'Question ')+(idx[tab]+1)+' of '+p.length;
+  $('pPrev').disabled=idx[tab]===0; $('pNext').disabled=idx[tab]===p.length-1;
+  pop.querySelector('.pb').scrollTop=0;
+}
+function openPop(t){tab=t;pop.hidden=false;show()}
+$('openG').onclick=()=>openPop('g'); $('openQ').onclick=()=>openPop('q');
+$('tG').onclick=()=>{tab='g';show()}; $('tQ').onclick=()=>{tab='q';show()};
+$('pX').onclick=()=>{pop.hidden=true};
+$('pPrev').onclick=()=>{idx[tab]--;show()}; $('pNext').onclick=()=>{idx[tab]++;show()};
+for(const b of document.querySelectorAll('.setup')) b.onclick=()=>{
+  const c=Function('return '+b.parentElement.dataset.set)();
+  setMode(c.m); setMotion(c.mo||'line'); if(c.m==='light')setSpec(!!c.spec); else setGraph(!!c.graph); fIn.value=c.f; uIn.value=c.u; readouts();
+  if(c.go==='rel') $('rel').click(); if(c.go==='pass') runPass();
+};
+// drag the panel by its header
+{let dx=0,dy=0,drag=false;
+ $('ph').addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=600)return;drag=true;const r=pop.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;$('ph').setPointerCapture(e.pointerId)});
+ $('ph').addEventListener('pointermove',e=>{if(!drag)return;const r=pop.getBoundingClientRect();
+   pop.style.left=Math.max(4,Math.min(innerWidth-r.width-4,e.clientX-dx))+'px';pop.style.top=Math.max(4,Math.min(innerHeight-r.height-4,e.clientY-dy))+'px';pop.style.bottom='auto'});
+ $('ph').addEventListener('pointerup',()=>{drag=false});}
+setMode('sound'); requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
