@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Domestic electricity applet</title>
+<meta name="claude:search" content="An interactive physics applet on domestic electricity in seven tabbed scenes: high-voltage transmission with a step-by-step I²R power-loss calculation, house wiring with live, neutral and earth bars, an earthed kettle with a live-to-body fault and electric shock, live, neutral and earth ring circuits, how an MCB trips magnetically and thermally, how an RCD current transformer senses imbalance, how a neon phase tester works, and why metal pipes, taps and water tanks are bonded to earth. Animated wires show current flow. A Leaving Certificate physics teaching aid.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121518);--ink:light-dark(#15191d,#eef1f4);--mut:light-dark(#59626b,#9ba4ad);--card:light-dark(#f1f3f5,#1c2126);--line:light-dark(#d5dade,#2e353c);--y:#ffd21f;--r:#e5231b;--L:#9a5527;--N:#2563eb;--E:#2f9e44;--metal:light-dark(#c3cbd2,#6f7a84);--wire:light-dark(#7a828a,#8d969f);--skin:#e3ae88}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+svg{display:block;width:100%;height:auto;color:var(--ink)}
+svg text{fill:currentColor;font:13px Archivo,sans-serif}
+.fl{fill:none;stroke:#ffc400;stroke-width:5;stroke-linecap:round;stroke-dasharray:.1 16;animation:mv 1s linear infinite;pointer-events:none}
+.fl.hot{stroke:var(--r)}
+@keyframes mv{to{stroke-dashoffset:-16.1}}
+.shock{animation:shk .06s linear infinite}@keyframes shk{50%{transform:translate(4px,-3px)}}
+.flick{animation:fk .14s steps(2) infinite}@keyframes fk{50%{opacity:.15}}
+.flick2{animation:fk2 .14s steps(2) infinite}@keyframes fk2{0%{opacity:0}50%{opacity:1}}
+.boom{animation:boom .7s ease-out forwards}@keyframes boom{0%{transform:scale(0);opacity:1}35%{transform:scale(1.25);opacity:1}100%{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--y);color:#111}
+header .wrap{padding-block:26px 18px}
+header h1{font-size:clamp(32px,5vw,50px)}
+header p{margin:8px 0 0;max-width:70ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:#111;color:var(--y);border-color:#111}
+:root[data-theme=dark] nav a[aria-current=page]{background:var(--y);color:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav a[aria-current=page]{background:var(--y);color:#111}}
+</style>
+<header><div class="wrap">
+<h1>Domestic electricity</h1>
+<p>From the power station to the plug: why we transmit at high voltage, how a house is wired, and how fuses, MCBs, RCDs and the earth wire keep people safe.</p>
+</div></header>
+<nav aria-label="Scenes"><div class="wrap">
+<a href="#transmission">1 Transmission</a><a href="#house">2 House wiring</a><a href="#kettle">3 Earthing &amp; faults</a><a href="#ring">4 Ring circuit</a><a href="#mcb">5 MCB</a><a href="#rcd">6 RCD</a><a href="#tester">7 Phase tester</a><a href="#bonding">8 Bonding</a>
+</div></nav>
+
+<style>
+main .wrap{padding-block:22px 48px}
+.scene{display:none;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:22px;align-items:start}
+.scene.on{display:grid}
+@media(max-width:880px){.scene.on{grid-template-columns:minmax(0,1fr)}}
+.scene h2{font-size:clamp(26px,3.4vw,38px);grid-column:1/-1}
+.fig{background:var(--card);border-radius:14px;padding:10px}
+.pan{display:grid;gap:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.ctl button{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl button.warn{border-color:var(--r);color:var(--r)}
+button:focus-visible,input:focus-visible,nav a:focus-visible{outline:3px solid var(--N);outline-offset:2px}
+label{font-weight:600;display:block}
+input[type=range]{width:100%;height:44px;accent-color:#111}
+.ro{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;border-top:1px solid var(--line);padding-top:10px}
+.ro b{font-variant-numeric:tabular-nums;text-align:right}
+.big{font-size:24px;font-weight:800;line-height:1.2}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar span{transition:width .3s}
+.eq{border-left:4px solid var(--y);padding:4px 0 4px 12px;font-size:15px}
+.eq p{margin:0 0 6px}
+.eq h3,.calc h3{margin:0 0 6px;font-size:15px}
+.msg{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:5.5em;font-size:15px}
+.msg.bad{border-color:var(--r)}
+.note{font-size:13px;color:var(--mut)}
+i{font-family:"Times New Roman",serif;font-size:1.08em}
+.calc{background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;font-variant-numeric:tabular-nums}
+.calc p{margin:0 0 4px}.calc .ans{font-weight:800}
+.grid{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
+</style>
+<main><div class="wrap">
+
+<!-- 1 TRANSMISSION -->
+<section class="scene" id="transmission">
+<h2>Why the grid uses very high voltage</h2>
+<div class="fig">
+<svg viewBox="0 0 900 330" role="img" aria-label="Power station, step-up transformer, transmission line, step-down transformer and house">
+<g fill="#4b5560"><rect x="30" y="150" width="110" height="120" rx="4"/><rect x="52" y="92" width="22" height="58"/></g>
+<g fill="var(--metal)" opacity=".7"><circle cx="66" cy="78" r="10"/><circle cx="80" cy="62" r="13"/><circle cx="98" cy="46" r="15"/></g>
+<text x="85" y="292" text-anchor="middle" font-weight="600">Power station</text><text x="85" y="310" text-anchor="middle">P = 1 MW at 4 kV</text>
+<path d="M140 185 H170 M140 235 H170" stroke="var(--wire)" stroke-width="4"/>
+<g fill="none" stroke="currentColor" stroke-width="3"><rect x="170" y="165" width="60" height="80" rx="4"/><path d="M178 175 q10 5 0 10 q10 5 0 10 q10 5 0 10 q10 5 0 10 q10 5 0 10 q10 5 0 10" stroke="var(--L)"/><path d="M222 172 q-8 3 0 6 q-8 3 0 6 q-8 3 0 6 q-8 3 0 6 q-8 3 0 6 q-8 3 0 6 q-8 3 0 6 q-8 3 0 6 q-8 3 0 6 q-8 3 0 6 q-8 3 0 6" stroke="var(--L)"/></g>
+<text x="200" y="155" text-anchor="middle" font-weight="600">Step-up</text><text id="t1n" x="200" y="265" text-anchor="middle" font-weight="800">×1</text>
+<g fill="none" stroke="var(--mut)" stroke-width="2"><path d="M312 310 L330 100 L348 310 M318 240 H342 M323 170 H337 M310 110 H350 M310 140 H350"/><path d="M542 310 L560 100 L578 310 M548 240 H572 M553 170 H567 M540 110 H580 M540 140 H580"/></g>
+<g id="heat" fill="none" stroke="var(--r)" stroke-width="3" opacity="0"><path d="M372 96 q6 -9 12 0 t12 0 t12 0"/><path d="M420 90 q6 -9 12 0 t12 0 t12 0"/><path d="M470 96 q6 -9 12 0 t12 0 t12 0"/><path d="M500 84 q6 -9 12 0 t12 0 t12 0"/><path d="M400 156 q6 9 12 0 t12 0 t12 0"/><path d="M465 156 q6 9 12 0 t12 0 t12 0"/></g>
+<path id="g1a" d="M230 185 L270 110 H620 L660 185 M660 235 L620 140 H270 L230 235" fill="none" stroke="#ff7b00" stroke-width="16" opacity="0"/>
+<path id="w1a" data-f="f1a" d="M230 185 L270 110 H620 L660 185" fill="none" stroke="var(--wire)" stroke-width="5"/>
+<path id="w1b" data-f="f1b" d="M660 235 L620 140 H270 L230 235" fill="none" stroke="var(--wire)" stroke-width="5"/>
+<text x="445" y="190" text-anchor="middle">Transmission line, total resistance <tspan font-weight="800">R = 12 Ω</tspan></text>
+<text id="t1I" x="445" y="214" text-anchor="middle" font-weight="800" font-size="18"></text>
+<g fill="none" stroke="currentColor" stroke-width="3"><rect x="660" y="165" width="60" height="80" rx="4"/><path d="M668 172 q8 3 0 6 q8 3 0 6 q8 3 0 6 q8 3 0 6 q8 3 0 6 q8 3 0 6 q8 3 0 6 q8 3 0 6 q8 3 0 6 q8 3 0 6 q8 3 0 6" stroke="var(--L)"/><path d="M712 180 q-10 5 0 10 q-10 5 0 10 q-10 5 0 10" stroke="var(--L)"/></g>
+<text x="690" y="155" text-anchor="middle" font-weight="600">Step-down</text><text x="690" y="265" text-anchor="middle">to 230 V</text>
+<path d="M720 200 H780 M720 235 H780" stroke="var(--wire)" stroke-width="4"/>
+<path d="M768 192 L830 140 L892 192 Z" fill="var(--r)"/><rect x="780" y="190" width="100" height="85" fill="var(--metal)"/><rect id="win" x="800" y="210" width="26" height="24" fill="#555"/><rect id="win2" x="846" y="210" width="22" height="24" fill="#555"/>
+<text x="830" y="296" text-anchor="middle" font-weight="600">Homes receive</text><text id="t1H" x="830" y="314" text-anchor="middle" font-weight="800"></text>
+</svg>
+</div>
+<div class="pan">
+<div><label for="s1">Step-up transformer turns ratio: <span id="v1">×1</span></label><input id="s1" type="range" min="0" max="8" step="1" value="0"></div>
+<div class="calc" id="c1" aria-live="polite"></div>
+<div><div class="bar" aria-hidden="true"><span id="b1H" style="background:#111"></span><span id="b1L" style="background:var(--r)"></span></div><p class="note" style="margin:4px 0 0">Black: power reaching homes. Red: power lost as heat in the line.</p></div>
+<div class="grid"><canvas id="cv1" width="100" height="100" aria-label="Grid of 10,000 squares showing the loss compared with no step-up"></canvas><div><div class="big" id="r1R"></div><p class="note" style="margin:6px 0 0">10,000 squares = the loss with no step-up. Red squares = the loss now.</p></div></div>
+<div class="eq"><h3>Reading the equations</h3>
+<p><i>P</i> = <i>VI</i>: the power is fixed, so <i>I</i> = <i>P</i>/<i>V</i>. <i>V</i> is below the line, so as <i>V</i> gets bigger, <i>I</i> gets smaller: <i>I</i> ∝ 1/<i>V</i>.</p>
+<p><i>P</i> = <i>I</i>²<i>R</i>: <i>I</i> is above the line and squared, so <i>P</i><sub>loss</sub> ∝ <i>I</i>². Cut <i>I</i> to 1/10 and the loss drops to 1/100. Cut it to 1/100 and the loss drops to 1/10,000.</p>
+<p>Units: V × A = J C⁻¹ × C s⁻¹ = J s⁻¹ = W. Power is energy per unit time.</p>
+<p class="note">Transformers only work with AC, which is why the grid is AC. A step-down transformer near the house brings the voltage back to 230 V.</p></div>
+</div>
+</section>
+
+<!-- 2 HOUSE -->
+<section class="scene" id="house">
+<h2>Into the house: live out, neutral back</h2>
+<div class="fig">
+<svg viewBox="0 0 900 565" role="img" aria-label="Supply through main fuse and meter to live, neutral and earth bars, feeding lighting, shower and kitchen ring circuits, with an earth spike">
+<text x="4" y="168" font-weight="600">Supply 230 V</text>
+<text x="4" y="220" style="fill:var(--L);font-weight:800">L</text><text x="4" y="276" style="fill:var(--N);font-weight:800">N</text>
+<path data-f="f2sL" d="M0 225 H270" fill="none" stroke="var(--L)" stroke-width="5"/>
+<path data-f="f2sN" d="M395 470 V472 a8 8 0 0 1 0 16 V505 H236 V255 H0" fill="none" stroke="var(--N)" stroke-width="5"/>
+<rect x="56" y="212" width="62" height="26" rx="5" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><path d="M64 225 H110" stroke="#333" stroke-width="2"/><text x="87" y="204" text-anchor="middle" font-size="12">60 A fuse</text>
+<rect x="138" y="200" width="84" height="76" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text x="180" y="292" text-anchor="middle" font-weight="600">Meter</text><rect x="150" y="235" width="60" height="26" rx="3" fill="#1d2a22"/><text id="t2kw" x="180" y="253" text-anchor="middle" style="fill:#7dff9a;font-weight:600">0.0 kW</text>
+<path d="M140 225 H220 M140 255 H220" stroke="var(--line)" stroke-width="1"/>
+<text x="350" y="22" text-anchor="middle" font-weight="600">Distribution board</text>
+<rect x="250" y="30" width="200" height="460" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<rect x="266" y="60" width="10" height="410" fill="var(--L)"/><rect x="391" y="60" width="8" height="410" fill="var(--N)"/><rect x="421" y="60" width="8" height="410" fill="var(--E)"/>
+<text x="271" y="52" text-anchor="middle" style="fill:var(--L);font-weight:800">L bar</text><text x="395" y="52" text-anchor="middle" style="fill:var(--N);font-weight:800">N</text><text x="425" y="52" text-anchor="middle" style="fill:var(--E);font-weight:800">E</text>
+<g font-weight="600"><rect x="282" y="66" width="56" height="30" rx="4" fill="#111"/><text x="310" y="86" text-anchor="middle" style="fill:#fff">10 A</text><rect x="282" y="186" width="56" height="30" rx="4" fill="#111"/><text x="310" y="206" text-anchor="middle" style="fill:#fff">40 A</text><rect x="282" y="316" width="56" height="34" rx="4" fill="#111"/><text x="310" y="338" text-anchor="middle" style="fill:#fff">32 A</text></g>
+<text x="310" y="112" text-anchor="middle" font-size="12">MCB</text><text x="310" y="232" text-anchor="middle" font-size="12">MCB</text><text x="310" y="366" text-anchor="middle" font-size="12">MCB</text>
+<!-- lighting -->
+<text x="470" y="64" font-weight="600">Lighting: live and neutral only, no earth</text>
+<path data-f="f2lL" d="M338 80 H385 a10 10 0 0 1 20 0 H415 a10 10 0 0 1 20 0 H800" fill="none" stroke="var(--L)" stroke-width="4"/>
+<path data-f="f2lN" d="M800 150 H435 a10 10 0 0 0 -20 0 H399" fill="none" stroke="var(--N)" stroke-width="4"/>
+<path data-f="f2r1" d="M560 80 V150" fill="none" stroke="currentColor" stroke-width="2"/><path data-f="f2r2" d="M680 80 V150" fill="none" stroke="currentColor" stroke-width="2"/><path data-f="f2r3" d="M800 80 V150" fill="none" stroke="currentColor" stroke-width="2"/>
+<g stroke="currentColor" stroke-width="2"><circle id="bl1" cx="560" cy="115" r="15" fill="var(--bg)"/><circle id="bl2" cx="680" cy="115" r="15" fill="var(--bg)"/><circle id="bl3" cx="800" cy="115" r="15" fill="var(--bg)"/></g>
+<!-- shower -->
+<text x="470" y="182" font-weight="600">Shower: radial circuit</text>
+<path data-f="f2hL" d="M338 200 H385 a10 10 0 0 1 20 0 H415 a10 10 0 0 1 20 0 H772 V225" fill="none" stroke="var(--L)" stroke-width="6"/>
+<path data-f="f2hN" d="M772 225 V250 H435 a10 10 0 0 0 -20 0 H399" fill="none" stroke="var(--N)" stroke-width="6"/>
+<path d="M429 274 H805 V262" fill="none" stroke="var(--E)" stroke-width="5"/><path d="M429 274 H805 V262" fill="none" stroke="var(--y)" stroke-width="5" stroke-dasharray="6 10"/>
+<rect x="752" y="188" width="98" height="74" rx="8" fill="var(--bg)" fill-opacity=".85" stroke="currentColor" stroke-width="2"/><path d="M772 200 l8 4 l-16 6 l16 6 l-16 6 l16 6 l-8 4 V250" fill="none" stroke="#d9480f" stroke-width="2.5"/>
+<text x="818" y="222" text-anchor="middle" font-weight="600">Shower</text><text x="818" y="240" text-anchor="middle">9 kW</text>
+<g id="drops" fill="var(--N)" opacity="0"><circle cx="864" cy="215" r="3"/><circle cx="876" cy="228" r="3"/><circle cx="866" cy="242" r="3"/><circle cx="880" cy="252" r="3"/></g>
+<!-- ring -->
+<text x="470" y="306" font-weight="600">Kitchen ring: live, neutral and earth rings</text>
+<path data-f="f2aL" d="M338 322 H385 a10 10 0 0 1 20 0 H415 a10 10 0 0 1 20 0 H850 V402" fill="none" stroke="var(--L)" stroke-width="4"/>
+<path data-f="f2bL" d="M360 350 V480 H850 V402" fill="none" stroke="var(--L)" stroke-width="4"/>
+<path data-f="f2aN" d="M830 402 V340 H435 a10 10 0 0 0 -20 0 H399" fill="none" stroke="var(--N)" stroke-width="4"/>
+<path data-f="f2bN" d="M830 402 V460 H435 a10 10 0 0 0 -20 0 H399" fill="none" stroke="var(--N)" stroke-width="4"/>
+<path d="M429 360 H810 V440 H429" fill="none" stroke="var(--E)" stroke-width="4"/><path d="M429 360 H810 V440 H429" fill="none" stroke="var(--y)" stroke-width="4" stroke-dasharray="6 10"/>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="2"><rect x="527" y="312" width="26" height="58" rx="4"/><rect x="687" y="312" width="26" height="58" rx="4"/><rect x="607" y="430" width="26" height="60" rx="4"/><rect x="800" y="390" width="60" height="24" rx="4"/></g>
+<g fill="currentColor"><circle cx="540" cy="322" r="3"/><circle cx="540" cy="340" r="3"/><circle cx="540" cy="360" r="3"/><circle cx="700" cy="322" r="3"/><circle cx="700" cy="340" r="3"/><circle cx="700" cy="360" r="3"/><circle cx="620" cy="440" r="3"/><circle cx="620" cy="460" r="3"/><circle cx="620" cy="480" r="3"/></g>
+<path d="M860 402 H868" stroke="currentColor" stroke-width="3"/><path id="ket2" d="M868 384 H892 L896 420 H864 Z" fill="var(--metal)" stroke="currentColor" stroke-width="2"/><text x="880" y="436" text-anchor="middle" font-size="12">kettle</text>
+<!-- earth spike -->
+<path d="M425 470 V538" stroke="var(--E)" stroke-width="4"/><path d="M425 470 V538" stroke="var(--y)" stroke-width="4" stroke-dasharray="6 10"/>
+<path d="M300 530 H560" stroke="#8b6b45" stroke-width="3"/><path d="M420 530 V556 L425 564 L430 556 V530 Z" fill="#b87333"/><text x="440" y="556">earth spike</text>
+</svg>
+</div>
+<div class="pan">
+<div class="ctl" id="c2"><button data-c="l" aria-pressed="false">Lights on</button><button data-c="h" aria-pressed="false">Shower on</button><button data-c="k" aria-pressed="false">Kettle on</button></div>
+<div class="ro"><span>Lighting, 3 × 60 W</span><b id="r2l"></b><span>Shower, 9 kW</span><b id="r2h"></b><span>Kettle on ring, 3 kW</span><b id="r2k"></b><span>Through main fuse (60 A)</span><b id="r2t"></b></div>
+<div class="bar" aria-hidden="true"><span id="b2" style="background:#111;width:0"></span></div>
+<div class="eq"><h3>Reading the diagram</h3>
+<p>Current leaves on the <b style="color:var(--L)">live</b> wire, goes through the appliance, and comes back on the <b style="color:var(--N)">neutral</b>. The <b style="color:var(--E)">earth</b> wire carries no current unless there is a fault.</p>
+<p>Every MCB sits on the live bar. All neutrals return to the neutral bar. All earth wires go to the earth bar, which is connected to the earth spike in the ground.</p>
+<p><i>P</i> = <i>VI</i>, so <i>I</i> = <i>P</i>/<i>V</i>. With <i>V</i> fixed at 230 V, <i>I</i> ∝ <i>P</i>: a more powerful appliance draws a bigger current.</p>
+<p class="note">Ratings shown are typical. Many Irish ring circuits use a 20 A MCB. Older lighting circuits often have no earth wire; newer ones do. Where wires cross the bars, the hop means they are not connected.</p></div>
+</div>
+</section>
+
+<!-- 3 KETTLE -->
+<section class="scene" id="kettle">
+<h2>The earth wire and a live-to-body fault</h2>
+<div class="fig">
+<svg viewBox="0 0 900 470" role="img" aria-label="Socket and wired plug connected to a metal kettle, with a person standing on the ground">
+<defs>
+<radialGradient id="bst"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff59d"/><stop offset=".7" stop-color="#ff9800" stop-opacity=".8"/><stop offset="1" stop-color="#ff5722" stop-opacity="0"/></radialGradient>
+<linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".5" stop-color="#ffd970"/><stop offset="1" stop-color="#a87a10"/></linearGradient>
+</defs>
+<g id="mcb3"><rect x="70" y="8" width="90" height="40" rx="5" fill="#111"/><text x="115" y="33" text-anchor="middle" style="fill:#fff;font-weight:600">MCB 32 A</text></g>
+<path id="lev" d="M158 20 L178 12" stroke="var(--y)" stroke-width="5" stroke-linecap="round" style="transform-origin:158px 20px;transition:transform .2s"/>
+<text x="28" y="40" style="fill:var(--N)" font-size="12">to N bar</text>
+<rect x="30" y="98" width="200" height="232" rx="16" fill="#f3f1ec" stroke="#888" stroke-width="2"/>
+<!-- plug interior -->
+<rect x="50" y="112" width="160" height="196" rx="18" fill="#e8e4da" stroke="#9a948a" stroke-width="2"/>
+<rect x="120" y="120" width="20" height="40" rx="2" fill="url(#brass)"/><rect x="72" y="212" width="26" height="16" rx="2" fill="url(#brass)"/><rect x="162" y="212" width="26" height="16" rx="2" fill="url(#brass)"/>
+<path id="Lg" d="M115 48 V95 L175 128 V215 L140 285 V380 H560 V322 L540 298" fill="none" stroke="#ff7b00" stroke-width="14" opacity="0"/>
+<path data-f="fL" d="M115 48 V95 L175 128 V215 L140 285 V380 H560 V322 L540 298" fill="none" stroke="var(--L)" stroke-width="6" stroke-linejoin="round"/>
+<path data-f="fN" d="M660 298 L640 322 V404 H124 V285 L85 220 L85 128 L60 100 V48" fill="none" stroke="var(--N)" stroke-width="6" stroke-linejoin="round"/>
+<path data-f="fE" d="M600 322 V392 H132 V285 L130 150 V118 H18 V440" fill="none" stroke="var(--E)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M600 322 V392 H132 V285 L130 150 V118 H18 V440" fill="none" stroke="var(--y)" stroke-width="6" stroke-dasharray="7 9" pointer-events="none"/>
+<g fill="#c9772f"><rect x="125" y="146" width="10" height="6"/><rect x="80" y="216" width="10" height="6"/><rect x="170" y="210" width="10" height="6"/></g>
+<g fill="#cfd5da" stroke="#666" stroke-width="1.5"><circle cx="130" cy="140" r="7"/><circle cx="85" cy="208" r="7"/><circle cx="175" cy="222" r="7"/></g>
+<path d="M126 140 h8 M81 208 h8 M171 222 h8" stroke="#666" stroke-width="1.5"/>
+<g id="fuse"><rect id="fz" x="166" y="134" width="18" height="64" rx="6" fill="#f6efe0" fill-opacity=".7" stroke="#8c6d3f" stroke-width="2"/><rect x="166" y="134" width="18" height="9" rx="3" fill="#c0c6cc"/><rect x="166" y="189" width="18" height="9" rx="3" fill="#c0c6cc"/><path id="fzw" d="M175 143 V189" stroke="#555" stroke-width="2"/><path id="fzb" d="M175 143 V158 M175 176 V189" stroke="#333" stroke-width="2" style="display:none"/></g>
+<rect x="104" y="268" width="52" height="16" rx="3" fill="#555"/><circle cx="111" cy="276" r="3" fill="#ccc"/><circle cx="149" cy="276" r="3" fill="#ccc"/>
+<rect x="112" y="286" width="40" height="30" rx="6" fill="#d9d9d9" stroke="#999"/>
+<g id="burst" style="transform-origin:175px 166px;transform:scale(0)"><circle cx="175" cy="166" r="48" fill="url(#bst)"/><path d="M175 120 V100 M175 212 V232 M130 166 H110 M220 166 H240 M144 135 L130 121 M206 135 L220 121 M144 197 L130 211 M206 197 L220 211" stroke="#ffeb3b" stroke-width="4" stroke-linecap="round"/></g>
+<g id="smoke" opacity="0" fill="#888"><circle cx="180" cy="120" r="8"/><circle cx="190" cy="104" r="11"/><circle cx="182" cy="84" r="13"/></g>
+<text x="210" y="168" font-size="12">fuse 13 A</text>
+<g id="brk" style="display:none"><rect x="338" y="384" width="28" height="16" fill="var(--card)"/><path d="M342 380 l20 22 M362 380 l-20 22" stroke="var(--r)" stroke-width="3"/><text x="352" y="460" text-anchor="middle" style="fill:var(--r);font-weight:600">earth wire broken</text></g>
+<g id="cover" style="transition:opacity .4s"><rect x="48" y="110" width="164" height="200" rx="18" fill="#2a2d31"/><text x="130" y="214" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:15px">Plug</text></g>
+<path d="M4 440 H32 M9 448 H27 M14 456 H22" stroke="currentColor" stroke-width="2.5"/><text x="36" y="458">earth</text>
+<!-- kettle -->
+<path id="kb" d="M515 140 H685 L705 322 H495 Z" fill="var(--metal)" stroke="currentColor" stroke-width="2.5" style="transition:fill .3s"/>
+<path d="M530 140 Q600 108 670 140 M515 172 L478 150 L498 190" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<path d="M690 168 Q752 168 742 262 L703 292" fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"/>
+<path d="M540 298 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14" fill="none" stroke="#d9480f" stroke-width="3.5"/>
+<circle cx="600" cy="322" r="6" fill="var(--E)" stroke="var(--y)" stroke-width="2"/>
+<text x="600" y="100" text-anchor="middle" font-weight="600">Metal kettle 3 kW</text>
+<text x="600" y="276" text-anchor="middle">element</text>
+<text id="kbl" x="600" y="215" text-anchor="middle" font-weight="800" font-size="20">body 0 V</text>
+<path data-f="fF" id="flt" d="M540 298 L520 258 L600 322" fill="none" stroke="var(--r)" stroke-width="3" stroke-dasharray="4 4" style="display:none"/>
+<text x="634" y="345">earth bonded to body</text>
+<text x="290" y="372" style="fill:var(--L);font-weight:600">live</text><text x="290" y="424" style="fill:var(--N);font-weight:600">neutral</text><text x="410" y="372" style="fill:var(--E);font-weight:600">earth (green/yellow)</text>
+<!-- person -->
+<path d="M450 440 H900" stroke="currentColor" stroke-width="3"/><text x="895" y="462" text-anchor="end">ground 0 V</text>
+<g id="per">
+<path d="M800 300 L790 428 M822 300 L830 428" stroke="#2f4a6d" stroke-width="18" stroke-linecap="round"/>
+<ellipse cx="784" cy="434" rx="15" ry="7" fill="#222"/><ellipse cx="836" cy="434" rx="15" ry="7" fill="#222"/>
+<path d="M834 216 L848 292" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/>
+<path id="torso" d="M782 206 Q810 194 838 206 L842 310 H778 Z" fill="#0f766e"/>
+<g id="skel" style="display:none" stroke="#fff" stroke-width="3" fill="none"><path d="M810 210 V300 M792 228 Q810 222 828 228 M790 244 Q810 238 830 244 M790 260 Q810 254 830 260 M792 276 Q810 270 828 276 M800 300 L792 420 M820 300 L828 420"/></g>
+<path id="arm" d="M790 216 L770 290" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/>
+<rect x="803" y="190" width="14" height="16" fill="var(--skin)"/>
+<circle id="head" cx="810" cy="172" r="23" fill="var(--skin)"/>
+<path id="hair" d="M787 170 Q788 144 810 146 Q834 144 834 168 Q824 156 810 158 Q796 157 787 170Z" fill="#3b2a1e"/>
+<circle cx="802" cy="172" r="2.5" fill="#222"/><circle cx="818" cy="172" r="2.5" fill="#222"/>
+<path id="mouth" d="M803 184 Q810 189 817 184" stroke="#7a3b2a" stroke-width="2" fill="none"/>
+</g>
+<g id="zap" style="display:none" fill="none" stroke="#ffe600" stroke-width="4" stroke-linejoin="bevel"><path class="flick" d="M760 150 l14 14 l-10 6 l16 16"/><path class="flick2" d="M856 150 l-14 16 l10 4 l-14 18"/><path class="flick" d="M760 330 l16 -8 l-4 14 l18 -8"/><path class="flick2" d="M858 300 l-16 6 l8 10 l-14 8"/><path class="flick" d="M740 240 l16 -4 l-6 12 l18 -4"/><path class="flick2" d="M800 120 l6 -14 l8 10 l6 -16"/></g>
+<path data-f="fP" d="M708 236 L790 216 L810 300 L800 430" fill="none" stroke="none"/>
+<text id="ouch" x="860" y="120" text-anchor="end" style="display:none;fill:var(--r);font-weight:800;font-size:22px">230 V across the body!</text>
+</svg>
+</div>
+<div class="pan">
+<div class="ctl"><button id="cov" aria-pressed="false">Show inside plug</button><button id="k0">Normal use</button></div>
+<div class="ctl"><button class="warn" data-s="a">a) No earth: person touches</button><button class="warn" data-s="b">b) Earthed: fuse melts</button><button class="warn" data-s="c">c) Earthed: MCB trips</button></div>
+<div class="msg" id="m3" aria-live="polite">Choose a scenario. Each one starts with a fault: the live wire comes loose and touches the metal body.</div>
+<div class="eq"><h3>Reading the equation</h3>
+<p><i>I</i> = <i>V</i>/<i>R</i>: <i>R</i> is below the line, so as <i>R</i> gets smaller, <i>I</i> gets bigger.</p>
+<p>Through a person: <i>R</i> ≈ 4600 Ω, so <i>I</i> ≈ 230/4600 = 0.05 A = 50 mA. Small, but enough to kill. Far too small to blow a 13 A fuse.</p>
+<p>Through the earth wire: <i>R</i> is less than 1 Ω, so <i>I</i> is hundreds of amps. The fuse heats (<i>P</i> = <i>I</i>²<i>R</i>) and melts, or the MCB trips.</p>
+<p class="note">The fuse is drawn see-through so you can watch the fuse wire. Real fuses are ceramic and filled with sand to smother the flash.</p></div>
+</div>
+</section>
+
+<!-- 4 RING -->
+<section class="scene" id="ring">
+<h2>Ring circuit: two paths share the current</h2>
+<div class="fig">
+<svg viewBox="0 0 900 420" role="img" aria-label="Live, neutral and earth rings from the board with sockets branching off and a load on the far socket">
+<g id="hA" fill="none" stroke="var(--r)" stroke-width="16" opacity="0" stroke-linejoin="round"><path d="M150 70 H780 V230 M760 230 V92 H150"/></g>
+<g id="hB" fill="none" stroke="var(--r)" stroke-width="16" opacity="0" stroke-linejoin="round"><path d="M150 390 H780 V230 M760 230 V368 H150"/></g>
+<g id="ringA" fill="none" stroke-width="5" stroke-linejoin="round">
+<path data-f="f4aL" d="M150 70 H780 V230" stroke="var(--L)"/><path data-f="f4aN" d="M760 230 V92 H150" stroke="var(--N)"/><path d="M150 114 H740 V230" stroke="var(--E)"/><path d="M150 114 H740 V230" stroke="var(--y)" stroke-dasharray="6 10"/></g>
+<g id="ringB" fill="none" stroke-width="5" stroke-linejoin="round" style="transition:opacity .3s">
+<path data-f="f4bL" d="M150 390 H780 V230" stroke="var(--L)"/><path data-f="f4bN" d="M760 230 V368 H150" stroke="var(--N)"/><path d="M150 346 H740 V230" stroke="var(--E)"/><path d="M150 346 H740 V230" stroke="var(--y)" stroke-dasharray="6 10"/></g>
+<rect x="20" y="50" width="130" height="360" rx="8" fill="#111"/>
+<text x="85" y="200" text-anchor="middle" style="fill:#fff;font-weight:600">Board</text><text x="85" y="220" text-anchor="middle" style="fill:#fff">MCB 32 A</text>
+<text x="140" y="66" text-anchor="end" style="fill:#e0a070;font-weight:800">L</text><text x="140" y="88" text-anchor="end" style="fill:#8fb2ff;font-weight:800">N</text><text x="140" y="110" text-anchor="end" style="fill:#7fd68f;font-weight:800">E</text>
+<text x="85" y="390" text-anchor="middle" font-size="11" style="fill:#ccc">both ends of each ring</text><text x="85" y="403" text-anchor="middle" font-size="11" style="fill:#ccc">join the same terminal</text>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="2"><rect x="298" y="58" width="44" height="68" rx="5"/><rect x="518" y="58" width="44" height="68" rx="5"/><rect x="398" y="334" width="44" height="68" rx="5"/><rect x="618" y="334" width="44" height="68" rx="5"/><rect x="728" y="212" width="64" height="36" rx="5"/></g>
+<g fill="currentColor"><circle cx="320" cy="70" r="3.5"/><circle cx="320" cy="92" r="3.5"/><circle cx="320" cy="114" r="3.5"/><circle cx="540" cy="70" r="3.5"/><circle cx="540" cy="92" r="3.5"/><circle cx="540" cy="114" r="3.5"/><circle cx="420" cy="346" r="3.5"/><circle cx="420" cy="368" r="3.5"/><circle cx="420" cy="390" r="3.5"/><circle cx="640" cy="346" r="3.5"/><circle cx="640" cy="368" r="3.5"/><circle cx="640" cy="390" r="3.5"/><circle cx="740" cy="230" r="3.5"/><circle cx="760" cy="230" r="3.5"/><circle cx="780" cy="230" r="3.5"/></g>
+<text x="320" y="144" text-anchor="middle" font-size="12">socket</text><text x="540" y="144" text-anchor="middle" font-size="12">socket</text><text x="420" y="324" text-anchor="middle" font-size="12">socket</text><text x="640" y="324" text-anchor="middle" font-size="12">socket</text>
+<path d="M792 230 H812" stroke="currentColor" stroke-width="3"/>
+<rect id="ld" x="812" y="180" width="80" height="100" rx="8" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text x="852" y="216" text-anchor="middle" font-weight="600">Heater</text><text id="t4L" x="852" y="238" text-anchor="middle" font-weight="800"></text>
+<text id="t4a" x="460" y="40" text-anchor="middle" font-weight="800" font-size="17"></text>
+<text id="t4b" x="460" y="296" text-anchor="middle" font-weight="800" font-size="17"></text>
+</svg>
+</div>
+<div class="pan">
+<div class="ctl"><button id="m4r" aria-pressed="false">Radial (one cable)</button><button id="m4g" aria-pressed="true">Ring (two paths)</button></div>
+<div><label for="s4">Current drawn by the heater: <span id="v4"></span></label><input id="s4" type="range" min="2" max="30" step="1" value="20"></div>
+<div class="ro"><span>Heat in each live wire, top path</span><b id="r4a"></b><span>Heat in each live wire, bottom path</span><b id="r4b"></b></div>
+<div class="big" id="r4x"></div>
+<div class="eq"><h3>Reading the equation</h3>
+<p>The live, neutral and earth wires each form a complete loop that starts and ends at the board. Every socket connects to all three.</p>
+<p>Current reaches the heater by both halves of the live ring, so each half carries <i>I</i>/2. It returns by both halves of the neutral ring.</p>
+<p><i>P</i> = <i>I</i>²<i>R</i>: <i>I</i> is squared, so heat ∝ <i>I</i>². Halve the current and the heat in that wire is (½)² = ¼.</p>
+<p class="note">Each half is taken as 0.15 Ω. The split is exactly 50:50 only when the load is halfway round the ring.</p></div>
+</div>
+</section>
+
+<!-- 5 MCB -->
+<section class="scene" id="mcb">
+<h2>How an MCB trips</h2>
+<div class="fig">
+<svg viewBox="0 0 900 440" role="img" aria-label="Inside an MCB: bimetal element, magnetic element with plunger, trip bar, latch and contacts">
+<path data-f="f5" d="M880 330 H700 L480 330 Q640 300 612 110 H472 V50 H120 L158 150 V322 V330 H24" fill="none" stroke="none"/>
+<path d="M880 330 H722" stroke="var(--L)" stroke-width="5"/>
+<path d="M480 330 Q640 300 612 110 H600" fill="none" stroke="var(--L)" stroke-width="4" stroke-dasharray="3 3"/>
+<path id="ld5" d="M472 104 V50 H120 L158 150" fill="none" stroke="var(--L)" stroke-width="4"/>
+<path d="M140 330 H24" stroke="var(--L)" stroke-width="5"/>
+<g id="fld5" fill="none" stroke="var(--N)" stroke-width="2" stroke-dasharray="5 5" opacity="0"><ellipse cx="535" cy="110" rx="95" ry="38"/><ellipse cx="535" cy="110" rx="125" ry="58"/></g>
+<rect x="468" y="98" width="140" height="24" rx="3" fill="var(--r)"/>
+<g fill="none" stroke="#7a3d10" stroke-width="3"><ellipse cx="482" cy="110" rx="5" ry="19"/><ellipse cx="496" cy="110" rx="5" ry="19"/><ellipse cx="510" cy="110" rx="5" ry="19"/><ellipse cx="524" cy="110" rx="5" ry="19"/><ellipse cx="538" cy="110" rx="5" ry="19"/><ellipse cx="552" cy="110" rx="5" ry="19"/><ellipse cx="566" cy="110" rx="5" ry="19"/><ellipse cx="580" cy="110" rx="5" ry="19"/><ellipse cx="594" cy="110" rx="5" ry="19"/></g>
+<g id="plg" style="transition:transform .15s"><path d="M236 110 H410" stroke="#777" stroke-width="5"/><rect x="400" y="94" width="44" height="32" rx="3" fill="#b9c0c6" stroke="#555" stroke-width="2"/></g>
+<text x="535" y="72" text-anchor="middle" font-weight="600">Magnetic element</text><text x="422" y="146" text-anchor="middle" font-size="12">plunger</text>
+<g id="lev5" style="transform-origin:230px 230px;transition:transform .2s"><path d="M230 110 V342 H256" fill="none" stroke="currentColor" stroke-width="5"/></g>
+<rect x="222" y="222" width="16" height="16" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><circle cx="230" cy="230" r="3" fill="currentColor"/>
+<text x="246" y="216" font-weight="600">trip bar / latch</text>
+<path id="glo5" d="M158 322 Q158 236 158 150" fill="none" stroke="#ff7b00" stroke-width="22" opacity="0"/>
+<path id="bmB" d="M154 322 Q154 236 154 150" fill="none" stroke="#c9862b" stroke-width="8"/>
+<path id="bmS" d="M162 322 Q162 236 162 150" fill="none" stroke="#2f9e44" stroke-width="8"/>
+<rect x="136" y="320" width="44" height="18" rx="3" fill="#333"/>
+<text x="140" y="196" text-anchor="end" style="fill:#c9862b;font-weight:600" font-size="12">brass</text><text x="140" y="212" text-anchor="end" style="fill:#2f9e44;font-weight:600" font-size="12">steel</text>
+<text x="100" y="250" text-anchor="middle" font-weight="600">Bimetal</text><text x="100" y="266" text-anchor="middle" font-weight="600">element</text>
+<path d="M640 330 l-8 -6 l16 -6 l-16 -6 l16 -6 l-16 -6 l16 -6 l-16 -6 l8 -6 V270 H660" fill="none" stroke="currentColor" stroke-width="2"/><text x="664" y="268" font-size="12">spring</text>
+<g id="arm5" style="transform-origin:480px 330px;transition:transform .2s"><path d="M246 330 H704" stroke="#111" stroke-width="7" stroke-linecap="round"/><rect x="696" y="316" width="12" height="14" fill="#d4a017"/></g>
+<rect x="708" y="330" width="16" height="14" fill="#d4a017"/>
+<circle cx="480" cy="330" r="7" fill="var(--r)"/>
+<text x="716" y="300" text-anchor="middle" font-weight="600">contacts</text>
+<text x="860" y="352" text-anchor="end" font-weight="600">Line</text><text x="28" y="352" font-weight="600">Load</text>
+<text id="t5" x="450" y="410" text-anchor="middle" font-weight="800" font-size="18"></text>
+</svg>
+</div>
+<div class="pan">
+<div class="ctl"><button id="a1">Normal 20 A</button><button class="warn" id="o5">Overload 30 A (thermal)</button><button class="warn" id="a2">Short circuit (magnetic)</button><button id="a0">Reset</button></div>
+<div class="msg" id="m5" aria-live="polite">Current enters at Line, passes the contacts, the coil of the magnetic element and the bimetal element, and leaves to the Load.</div>
+<div class="eq"><h3>Reading the equations</h3>
+<p><b>Magnetic trip (short circuits):</b> <i>B</i> ∝ <i>I</i>. As the current gets bigger, the field of the coil gets bigger. A huge fault current pulls the iron plunger into the coil in milliseconds. The plunger pulls the trip bar, the latch lets go and the spring snaps the contacts open.</p>
+<p><b>Thermal trip (overloads):</b> heat <i>P</i> = <i>I</i>²<i>R</i>, so heat ∝ <i>I</i>². Brass expands more than steel, so the warm strip bends towards the steel side and pushes the trip bar. A modest overload takes seconds, which lets short harmless surges (a motor starting) through.</p></div>
+</div>
+</section>
+
+<!-- 6 RCD -->
+<section class="scene" id="rcd">
+<h2>How an RCD compares live and neutral</h2>
+<div class="fig">
+<svg viewBox="0 0 900 450" role="img" aria-label="RCD: live and neutral coils on a current transformer ring with a search coil, trip coil, main contacts, test button and load">
+<text x="24" y="250" transform="rotate(-90 24 250)" text-anchor="middle" font-weight="600" font-size="16">Main supply</text>
+<text x="44" y="72" style="fill:var(--L);font-weight:800;font-size:18px">L</text><text x="44" y="332" style="fill:var(--N);font-weight:800;font-size:18px">N</text><text x="44" y="394" style="fill:var(--E);font-weight:800;font-size:18px">E</text>
+<path data-f="f6L" d="M60 80 H150 M190 80 H405 V125 H475 V80 H840 V175" fill="none" stroke="var(--L)" stroke-width="5"/>
+<path data-f="f6N" d="M840 255 V340 H475 V295 H405 V340 H190 M150 340 H60" fill="none" stroke="var(--N)" stroke-width="5"/>
+<path d="M60 400 H860 V282" fill="none" stroke="var(--E)" stroke-width="5"/><path d="M60 400 H860 V282" fill="none" stroke="var(--y)" stroke-width="5" stroke-dasharray="6 10"/>
+<circle cx="440" cy="210" r="85" fill="none" stroke="light-dark(#cde8f6,#2a4b5e)" stroke-width="32"/>
+<marker id="mYw" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e0a800"/></marker>
+<path id="xL" d="M479 142.5 A78 78 0 0 1 479 277.5" fill="none" stroke="var(--L)" stroke-width="5" marker-end="url(#mL)"/>
+<path id="xN" d="M487 291.4 A94 94 0 0 0 487 128.6" fill="none" stroke="var(--N)" stroke-width="5" marker-end="url(#mN)"/>
+<path id="xY" d="" fill="none" stroke="#ffc400" stroke-width="10" marker-end="url(#mYw)"/>
+<text x="506" y="156" font-size="12" style="fill:var(--L);font-weight:600">B clockwise</text><text x="506" y="276" font-size="12" style="fill:var(--N);font-weight:600">B anticlockwise</text>
+<g fill="none" stroke="#7a3d10" stroke-width="3"><ellipse cx="415" cy="125" rx="5" ry="20"/><ellipse cx="430" cy="125" rx="5" ry="20"/><ellipse cx="445" cy="125" rx="5" ry="20"/><ellipse cx="460" cy="125" rx="5" ry="20"/></g>
+<g fill="none" stroke="#1e40af" stroke-width="3"><ellipse cx="415" cy="295" rx="5" ry="20"/><ellipse cx="430" cy="295" rx="5" ry="20"/><ellipse cx="445" cy="295" rx="5" ry="20"/><ellipse cx="460" cy="295" rx="5" ry="20"/></g>
+<g fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="355" cy="190" rx="20" ry="5"/><ellipse cx="355" cy="203" rx="20" ry="5"/><ellipse cx="355" cy="216" rx="20" ry="5"/><ellipse cx="355" cy="229" rx="20" ry="5"/></g>
+<text x="440" y="206" text-anchor="middle" font-weight="600">Current</text><text x="440" y="222" text-anchor="middle" font-weight="600">transformer</text>
+<text x="484" y="104" font-size="12">main coil (live)</text><text x="484" y="326" font-size="12">neutral coil</text>
+<path data-f="f6S" d="M336 190 H286 V160 H236 M236 260 H286 V229 H336" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<text x="372" y="140" text-anchor="end" font-size="12" font-weight="600">net B</text>
+<path id="tc" d="M236 160 c16 3 16 13 0 16 c16 3 16 13 0 16 c16 3 16 13 0 16 c16 3 16 13 0 16 c16 3 16 13 0 16 c16 3 16 13 0 16 V260" fill="none" stroke="var(--r)" stroke-width="3.5"/>
+<text x="300" y="290" text-anchor="middle" font-size="12">search coil</text><text x="236" y="150" text-anchor="middle" font-size="12">trip coil</text>
+<path d="M170 84 V336 M170 210 H228" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="150" cy="80" r="4" fill="currentColor"/><circle cx="190" cy="80" r="4" fill="currentColor"/><circle cx="150" cy="340" r="4" fill="currentColor"/><circle cx="190" cy="340" r="4" fill="currentColor"/>
+<path id="swL" d="M150 80 L188 80" stroke="var(--L)" stroke-width="5" stroke-linecap="round" style="transform-origin:150px 80px;transition:transform .2s"/>
+<path id="swN" d="M150 340 L188 340" stroke="var(--N)" stroke-width="5" stroke-linecap="round" style="transform-origin:150px 340px;transition:transform .2s"/>
+<text x="170" y="56" text-anchor="middle" font-weight="600">main contacts</text>
+<!-- test -->
+<path data-f="fT" d="M640 80 V130 M640 160 V250 V332 a8 8 0 0 1 0 16 V372 H380 V340" fill="none" stroke="#666" stroke-width="2.5"/>
+<circle cx="640" cy="132" r="4" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><circle cx="640" cy="158" r="4" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<g id="tbtn" style="transition:transform .15s"><path d="M650 128 V162" stroke="#666" stroke-width="3"/><rect x="652" y="134" width="14" height="22" rx="2" fill="var(--r)"/></g>
+<rect x="630" y="200" width="20" height="50" fill="var(--bg)" stroke="var(--N)" stroke-width="2"/><path d="M634 206 l12 6 l-12 6 l12 6 l-12 6 l12 6 l-12 6" fill="none" stroke="var(--N)" stroke-width="1.5"/>
+<text x="674" y="150" font-size="12">test button</text><text x="660" y="230" font-size="12">test resistor</text>
+<!-- leak -->
+<path data-f="fLk" id="lk" d="M770 80 V332 a8 8 0 0 1 0 16 V400" fill="none" stroke="var(--r)" stroke-width="2.5" stroke-dasharray="4 5" opacity=".35"/>
+<text x="776" y="300" font-size="12" style="fill:var(--r)">leak to</text><text x="776" y="314" font-size="12" style="fill:var(--r)">earth</text>
+<rect x="800" y="150" width="80" height="132" rx="4" fill="var(--bg)" fill-opacity=".6" stroke="#999" stroke-width="3"/><text x="840" y="144" text-anchor="middle" font-weight="800" font-size="16">Load</text>
+<path d="M840 175 V185 l10 5 l-20 10 l20 10 l-20 10 l20 10 l-20 10 l10 5 V255" fill="none" stroke="var(--r)" stroke-width="3"/>
+<text id="tR" x="450" y="438" text-anchor="middle" font-weight="800" font-size="18"></text>
+</svg>
+</div>
+<div class="pan">
+<div><label for="s6">Current leaking to earth: <span id="v6">0 mA</span></label><input id="s6" type="range" min="0" max="50" step="1" value="0"></div>
+<div class="ctl"><button class="warn" id="p6">Person touches live (≈ 50 mA)</button><button class="warn" id="t6">Press TEST button</button><button id="r6">Reset RCD</button></div>
+<div class="ro"><span>Current in live coil <i>I</i><sub>L</sub></span><b id="r6L"></b><span>Current in neutral coil <i>I</i><sub>N</sub></span><b id="r6N"></b><span>Difference</span><b id="r6D"></b></div>
+<div><svg viewBox="0 0 380 92" role="img" aria-label="Clockwise B plus anticlockwise B equals net B">
+<path id="eL" d="M10 34 H100" stroke="var(--L)" stroke-width="6" marker-end="url(#mL)"/>
+<text x="120" y="40" font-size="22" font-weight="800">+</text>
+<path id="eN" d="M240 34 H150" stroke="var(--N)" stroke-width="6" marker-end="url(#mN)"/>
+<text x="258" y="40" font-size="22" font-weight="800">=</text>
+<path id="eY" d="M290 34 H290" stroke="#ffc400" stroke-width="8" marker-end="url(#mYw)"/><text id="eY0" x="300" y="40" font-weight="800">0</text>
+<text x="55" y="70" text-anchor="middle" font-size="12" style="fill:var(--L)">B clockwise</text><text x="55" y="86" text-anchor="middle" font-size="12" style="fill:var(--L)">(live coil)</text>
+<text x="195" y="70" text-anchor="middle" font-size="12" style="fill:var(--N)">B anticlockwise</text><text x="195" y="86" text-anchor="middle" font-size="12" style="fill:var(--N)">(neutral coil)</text>
+<text x="325" y="70" text-anchor="middle" font-size="12" font-weight="600">net B</text></svg>
+<div class="bar" style="position:relative"><span id="b6" style="background:var(--y);width:0"></span><i style="position:absolute;left:60%;top:-4px;bottom:-4px;border-left:3px solid var(--r)"></i></div><p class="note" style="margin:4px 0 0">Net B. The red line is the 30 mA trip point. Arrow differences are exaggerated so you can see them.</p></div>
+<div class="msg" id="m6" aria-live="polite"></div>
+<div class="eq"><h3>Reading the equation</h3>
+<p>The field made by a coil: <i>B</i> ∝ <i>I</i>. The live coil makes a clockwise <i>B</i> in the ring and the neutral coil makes an anticlockwise <i>B</i>. Equal currents give equal and opposite fields, so clockwise <i>B</i> + anticlockwise <i>B</i> = 0.</p>
+<p>If current leaks to earth, less comes back through the neutral coil. <i>I</i><sub>L</sub> > <i>I</i><sub>N</sub>, so a net <i>B</i> appears (yellow arrow). Mains is AC, so this field keeps changing and induces a current in the search coil. That energises the trip coil, which opens both main contacts once the difference reaches 30 mA.</p>
+<p class="note">The test button sends a small current around the neutral coil through the test resistor, making a deliberate imbalance.</p></div>
+</div>
+</section>
+
+<!-- 7 TESTER -->
+<section class="scene" id="tester">
+<h2>How a phase tester works</h2>
+<div class="fig">
+<svg viewBox="0 0 900 440" role="img" aria-label="A person holding a neon phase tester screwdriver against a terminal, with the finger on or off the metal cap">
+<defs>
+<linearGradient id="met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset=".45" stop-color="#9aa4ad"/><stop offset="1" stop-color="#5d666e"/></linearGradient>
+<linearGradient id="gls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".3" stop-color="#e8f3ff" stop-opacity=".35"/><stop offset=".8" stop-color="#bcd3e6" stop-opacity=".35"/><stop offset="1" stop-color="#8aa9c2" stop-opacity=".6"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff6a1f" stop-opacity=".7"/><stop offset="1" stop-color="#ff3d00" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="14" y="130" width="110" height="130" rx="10" fill="#f3f1ec" stroke="#888" stroke-width="2"/>
+<rect x="64" y="170" width="54" height="50" rx="4" fill="url(#met)"/>
+<circle id="tT" cx="104" cy="195" r="13" fill="var(--L)"/>
+<text id="tTl" x="69" y="290" text-anchor="middle" font-weight="800"></text>
+<!-- tester -->
+<path d="M100 191 L114 188 H232 V202 H114 Z" fill="url(#met)" stroke="#555"/>
+<rect x="150" y="186" width="84" height="18" rx="3" fill="#c92a2a"/>
+<text x="190" y="176" text-anchor="middle" font-size="12">insulated shaft</text>
+<rect x="232" y="160" width="330" height="70" rx="30" fill="#ffd21f" fill-opacity=".18"/>
+<path d="M248 195 H262" stroke="#555" stroke-width="2"/>
+<rect x="262" y="186" width="58" height="18" rx="8" fill="#e2c08d" stroke="#9c7c4a"/><rect x="274" y="186" width="5" height="18" fill="#7b3f00"/><rect x="284" y="186" width="5" height="18" fill="#111"/><rect x="294" y="186" width="5" height="18" fill="#2f9e44"/><rect x="308" y="186" width="4" height="18" fill="#c9a227"/>
+<path d="M320 195 H344" stroke="#555" stroke-width="2"/>
+<ellipse id="gl" cx="380" cy="195" rx="80" ry="50" fill="url(#glow)" opacity="0" style="transition:opacity .2s"/>
+<ellipse id="neon" cx="380" cy="195" rx="36" ry="13" fill="#f5f7f8" fill-opacity=".6" stroke="#777" stroke-width="1.5" style="transition:fill .2s"/>
+<rect x="352" y="191" width="18" height="8" rx="2" fill="#777"/><rect x="390" y="191" width="18" height="8" rx="2" fill="#777"/>
+<path d="M344 195 H352 M408 195 H418" stroke="#555" stroke-width="2"/>
+<path d="M418 195 l5 -11 l6 22 l6 -22 l6 22 l6 -22 l6 22 l6 -22 l6 22 l6 -22 l6 22 l6 -22 l6 22 l6 -22 l6 22 l6 -22 l6 22 l6 -22 l6 22 l5 -11 H556" fill="none" stroke="#666" stroke-width="2.2"/>
+<rect x="232" y="160" width="330" height="70" rx="30" fill="url(#gls)" stroke="#5b6c79" stroke-width="2"/>
+<path d="M470 160 V148 Q470 144 476 144 H556 V160" fill="none" stroke="url(#met)" stroke-width="6"/>
+<rect x="556" y="170" width="24" height="50" rx="7" fill="url(#met)" stroke="#555" stroke-width="1.5"/>
+<text x="290" y="252" text-anchor="middle" font-size="12">resistor ≈ 1 MΩ</text><text x="380" y="252" text-anchor="middle" font-size="12">neon lamp</text><text x="490" y="252" text-anchor="middle" font-size="12">spring</text><text x="568" y="140" text-anchor="middle" font-size="12">metal cap</text>
+<path data-f="f7" d="M104 195 H582 Q596 196 598 210 Q606 236 616 252 L690 300 L728 222 L748 300 L742 416" fill="none" stroke="none"/>
+<!-- person -->
+<path d="M600 424 H900" stroke="currentColor" stroke-width="3"/><text x="895" y="440" text-anchor="end">ground 0 V</text>
+<path d="M738 300 L728 410 M760 300 L770 410" stroke="#2f4a6d" stroke-width="18" stroke-linecap="round"/>
+<ellipse cx="722" cy="418" rx="15" ry="7" fill="#222"/><ellipse cx="776" cy="418" rx="15" ry="7" fill="#222"/>
+<path d="M722 206 Q750 194 778 206 L782 310 H718 Z" fill="#0f766e"/>
+<path d="M774 214 L788 288" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/>
+<path d="M728 214 L690 290" stroke="#0f766e" stroke-width="16" stroke-linecap="round"/>
+<path d="M690 290 L616 250" stroke="var(--skin)" stroke-width="13" stroke-linecap="round"/>
+<rect x="743" y="190" width="14" height="16" fill="var(--skin)"/>
+<circle cx="750" cy="172" r="23" fill="var(--skin)"/>
+<path d="M727 170 Q728 144 750 146 Q774 144 774 168 Q764 156 750 158 Q736 157 727 170Z" fill="#3b2a1e"/>
+<circle cx="740" cy="172" r="2.5" fill="#222"/><path d="M742 186 Q749 190 756 186" stroke="#7a3b2a" stroke-width="2" fill="none"/>
+<!-- hand -->
+<path d="M500 226 Q496 252 520 258 L590 260 Q618 258 624 240 L618 222 Q606 214 590 220 L572 226 Z" fill="var(--skin)" stroke="#b8835f" stroke-width="1.5"/>
+<g fill="var(--skin)" stroke="#b8835f" stroke-width="1.5"><ellipse cx="514" cy="234" rx="14" ry="11"/><ellipse cx="538" cy="236" rx="14" ry="11"/><ellipse cx="562" cy="236" rx="14" ry="11"/></g>
+<g id="fing" style="transform-origin:598px 228px;transition:transform .35s"><path d="M598 230 Q606 196 586 194" fill="none" stroke="var(--skin)" stroke-width="15" stroke-linecap="round"/><path d="M598 230 Q606 196 586 194" fill="none" stroke="#b8835f" stroke-width="15" stroke-linecap="round" stroke-opacity=".25"/></g>
+<text id="t7" x="300" y="330" text-anchor="middle" font-weight="800" font-size="22"></text>
+<text id="t7b" x="300" y="356" text-anchor="middle" font-size="14"></text>
+</svg>
+</div>
+<div class="pan">
+<div class="ctl" id="c7f"><button data-f="1" aria-pressed="true">Finger on cap</button><button data-f="0" aria-pressed="false">Finger off cap</button></div>
+<div class="ctl" id="c7"><button data-t="L" aria-pressed="true">Touch live</button><button data-t="N" aria-pressed="false">Touch neutral</button><button data-t="E" aria-pressed="false">Touch earth</button></div>
+<div class="ro"><span>Voltage at tip</span><b id="r7V"></b><span>Resistance in tester</span><b>1,000,000 Ω</b><span>Current <i>I</i> = <i>V</i>/<i>R</i></span><b id="r7I"></b></div>
+<div class="msg" id="m7" aria-live="polite"></div>
+<div class="eq"><h3>Reading the equation</h3>
+<p><i>I</i> = <i>V</i>/<i>R</i>: <i>R</i> is below the line, so a very large <i>R</i> makes <i>I</i> very small. 230 V / 1,000,000 Ω = 0.00023 A = 0.23 mA, far below the 30 mA that is dangerous.</p>
+<p>The person is part of the circuit: tip → resistor → neon → spring → cap → finger → body → ground.</p>
+<p class="note">The neon needs roughly 70–90 V across it to light, so it glows on live (230 V) but not on neutral or earth (≈ 0 V). Always check a tester on a known live point first.</p></div>
+</div>
+</section>
+
+<!-- 8 BONDING -->
+<section class="scene" id="bonding">
+<h2>Bonding pipes, taps and tanks</h2>
+<div class="fig">
+<svg viewBox="0 0 900 480" role="img" aria-label="Hot water cylinder, hot and cold pipes to two taps over a sink, bonding wires to the main earthing terminal, and a person at the sink">
+<path d="M0 452 H900" stroke="#8b6b45" stroke-width="3"/><text x="895" y="472" text-anchor="end">ground 0 V</text>
+<g id="bnd" style="transition:opacity .3s">
+<path data-f="f8b" d="M720 54 V40 H210 V415 H230" fill="none" stroke="var(--E)" stroke-width="5"/><path d="M720 54 V40 H210 V415 H230" fill="none" stroke="var(--y)" stroke-width="5" stroke-dasharray="6 10"/>
+<path d="M650 94 V40" stroke="var(--E)" stroke-width="5"/><path d="M650 94 V40" stroke="var(--y)" stroke-width="5" stroke-dasharray="6 10"/>
+<path d="M424 300 H270 V400" fill="none" stroke="var(--E)" stroke-width="5"/><path d="M424 300 H270 V400" fill="none" stroke="var(--y)" stroke-width="5" stroke-dasharray="6 10"/>
+<g fill="#9aa4ad" stroke="#555" stroke-width="1.5"><rect x="640" y="92" width="20" height="16" rx="2"/><rect x="712" y="52" width="16" height="14" rx="2"/><rect x="422" y="292" width="16" height="16" rx="2"/></g>
+<text x="430" y="30" text-anchor="middle" font-weight="600" style="fill:var(--E)">green/yellow bonding conductors with earth clamps</text>
+</g>
+<g id="nob" style="display:none" fill="none" stroke="var(--r)" stroke-width="3"><path d="M640 84 l20 20 M660 84 l-20 20 M712 48 l16 16 M728 48 l-16 16 M422 290 l16 16 M438 290 l-16 16"/></g>
+<rect x="222" y="398" width="76" height="34" rx="4" fill="#111"/><text x="260" y="420" text-anchor="middle" style="fill:#fff;font-weight:600" font-size="12">MET</text>
+<text x="200" y="380" text-anchor="end" font-size="12">main earthing</text><text x="200" y="395" text-anchor="end" font-size="12">terminal</text>
+<path d="M260 432 V452" stroke="var(--E)" stroke-width="5"/><path d="M255 452 V472 L260 479 L265 472 V452 Z" fill="#b87333"/>
+<path id="pc" d="M430 480 V150 H520 V226" fill="none" stroke="#b87333" stroke-width="12" stroke-linejoin="round"/>
+<text x="442" y="436" font-size="12">cold mains (metal pipe in ground)</text>
+<path id="ph" d="M700 100 H600 V226" fill="none" stroke="#b87333" stroke-width="12" stroke-linejoin="round" style="transition:stroke .3s"/>
+<rect id="tk" x="700" y="60" width="120" height="230" rx="40" fill="#c87533" stroke="#7a4214" stroke-width="3" style="transition:fill .3s"/>
+<text x="760" y="150" text-anchor="middle" style="fill:#fff;font-weight:800">Hot water</text><text x="760" y="168" text-anchor="middle" style="fill:#fff;font-weight:800">cylinder</text>
+<path d="M790 10 V250" stroke="var(--L)" stroke-width="4"/><path d="M790 200 l-10 5 l20 10 l-20 10 l20 10 l-10 5" fill="none" stroke="#ffd0a0" stroke-width="3"/>
+<text x="796" y="24" font-size="12" style="fill:var(--L)">live to immersion</text><text x="760" y="275" text-anchor="middle" font-size="12" style="fill:#fff">immersion</text>
+<path data-f="f8f" id="flt8" d="M790 110 L820 100" fill="none" stroke="var(--r)" stroke-width="3" stroke-dasharray="4 3" style="display:none"/>
+<text id="tkV" x="760" y="320" text-anchor="middle" font-weight="800" font-size="18">0 V</text>
+<path d="M470 240 H660 L640 292 H490 Z" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/>
+<g fill="url(#met)" stroke="#555" stroke-width="1.5"><rect x="508" y="214" width="24" height="16" rx="4"/><rect x="588" y="214" width="24" height="16" rx="4"/></g>
+<rect x="510" y="206" width="20" height="8" rx="3" fill="var(--N)"/><rect x="590" y="206" width="20" height="8" rx="3" fill="var(--r)"/>
+<text x="520" y="196" text-anchor="middle" font-weight="600" style="fill:var(--N)">cold</text><text x="600" y="196" text-anchor="middle" font-weight="600" style="fill:var(--r)">hot</text>
+<text id="vC" x="502" y="226" text-anchor="end" font-weight="800">0 V</text><text id="vH" x="618" y="226" font-weight="800">0 V</text>
+<g id="per8">
+<path d="M548 396 L542 444 M572 396 L578 444" stroke="#2f4a6d" stroke-width="18" stroke-linecap="round"/>
+<ellipse cx="538" cy="448" rx="15" ry="6" fill="#222"/><ellipse cx="582" cy="448" rx="15" ry="6" fill="#222"/>
+<path id="aL8" d="M536 330 L522 392" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/>
+<path id="aR8" d="M584 330 L598 392" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/>
+<path id="tor8" d="M532 322 Q560 312 588 322 L592 402 H528 Z" fill="#0f766e"/>
+<circle cx="560" cy="294" r="22" fill="var(--skin)"/><path d="M538 292 Q539 266 560 268 Q583 266 582 290 Q572 278 560 280 Q547 279 538 292Z" fill="#3b2a1e"/>
+<circle cx="552" cy="294" r="2.5" fill="#222"/><circle cx="568" cy="294" r="2.5" fill="#222"/><path id="mo8" d="M553 305 Q560 310 567 305" stroke="#7a3b2a" stroke-width="2" fill="none"/>
+</g>
+<g id="zap8" style="display:none" fill="none" stroke="#ffe600" stroke-width="4"><path class="flick" d="M494 300 l14 10 l-10 6 l16 12"/><path class="flick2" d="M626 300 l-14 10 l10 6 l-16 12"/><path class="flick" d="M512 360 l12 6 l-8 8 l14 6"/><path class="flick2" d="M608 360 l-12 6 l8 8 l-14 6"/></g>
+<path data-f="f8p" d="M600 232 L584 330 H536 L520 232 V150 H430 V452" fill="none" stroke="none"/>
+<text id="t8" x="300" y="250" text-anchor="middle" font-weight="800" font-size="18"></text>
+</svg>
+</div>
+<div class="pan">
+<div class="ctl"><button id="b8" aria-pressed="true">Bonding connected</button><button class="warn" id="f8" aria-pressed="false">Fault: live touches cylinder</button><button id="h8" aria-pressed="false">Touch both taps</button></div>
+<div class="ro"><span>Hot tap</span><b id="r8H"></b><span>Cold tap</span><b id="r8C"></b><span>Potential difference between taps</span><b id="r8V"></b><span>Current through the person</span><b id="r8I"></b></div>
+<div class="msg" id="m8" aria-live="polite"></div>
+<div class="eq"><h3>Reading the equation</h3>
+<p>Current through a person depends on the potential difference across them: <i>I</i> = <i>V</i>/<i>R</i>. If <i>V</i> = 0, then <i>I</i> = 0.</p>
+<p>Bonding joins every metal pipe, tap and tank to the main earthing terminal with green/yellow conductors. Everything you can touch is held at the same potential, close to 0 V. There is no p.d. between them, so no current flows through you.</p>
+<p>Bonding also gives a fault a low-resistance path to earth, so the large current trips the MCB or RCD at once.</p>
+<p class="note">Hot water systems are often joined by plastic pipe, so without bonding the cylinder is not earthed at all. Many new houses have plastic mains pipes, but any exposed metal pipework is still bonded.</p></div>
+</div>
+</section>
+
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[data-f]').forEach(p=>{if(p.tagName!=='path')return;const f=document.createElementNS('http://www.w3.org/2000/svg','path');f.setAttribute('d',p.getAttribute('d'));f.setAttribute('class','fl');f.id=p.dataset.f;f.style.display='none';p.after(f)});
+const F=(id,s,hot)=>{const e=$(id);if(!s){e.style.display='none';return}e.style.display='inline';e.style.animationDuration=(1/s).toFixed(2)+'s';e.classList.toggle('hot',!!hot)};
+const hc=f=>{f=Math.max(0,Math.min(1,f));const a=[122,130,138],b=[229,35,27];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*f))})`};
+const N=(x,d=2)=>x.toLocaleString('en-IE',{maximumFractionDigits:d});
+const A=i=>N(i,i>=10?1:2)+' A';
+const press=(el,on)=>el.setAttribute('aria-pressed',on?'true':'false');
+
+/* tabs */
+const show=()=>{const h=location.hash.slice(1);const ids=[...document.querySelectorAll('.scene')].map(s=>s.id);const id=ids.includes(h)?h:'transmission';document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id?'page':'false'))};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
+
+/* 1 transmission */
+const NS=[1,1.5,2,3,5,10,20,50,100],P=1e6,R1=12;
+const cv=$('cv1').getContext('2d');
+const s1=()=>{const n=NS[+$('s1').value],V=4000*n,I=P/V,L=I*I*R1,H=P-L,fr=L/P,f=Math.pow(L/750000,.3);
+$('v1').textContent=$('t1n').textContent='×'+n;
+$('t1I').textContent='I = '+A(I)+'   heat lost = '+N(L,0)+' W';
+['w1a','w1b'].forEach(w=>$(w).style.stroke=hc(f));$('heat').setAttribute('opacity',f.toFixed(2));$('g1a').setAttribute('opacity',(f*.55).toFixed(2));
+F('f1a',.12+I/60);F('f1b',.12+I/60);
+$('b1H').style.width=(H/P*100)+'%';$('b1L').style.width=(fr*100)+'%';
+const hf=H/P;['win','win2'].forEach(w=>$(w).setAttribute('fill',`rgb(${Math.round(70+185*hf)},${Math.round(70+140*hf)},${Math.round(70-40*hf)})`));
+$('t1H').textContent=N(hf*100,2)+'% of the power';
+$('c1').innerHTML=`<h3>Calculating the power loss</h3>
+<p>1. Line voltage: <i>V</i> = 4,000 × ${n} = ${N(V)} V</p>
+<p>2. Current: <i>I</i> = <i>P</i>/<i>V</i> = ${N(P)} / ${N(V)} = <span class="ans">${A(I)}</span></p>
+<p>3. Power lost: <i>P</i><sub>loss</sub> = <i>I</i>²<i>R</i> = (${N(I)})² × 12 = <span class="ans" style="color:var(--r)">${N(L,0)} W</span></p>
+<p>4. Power to homes: ${N(P)} − ${N(L,0)} = <span class="ans">${N(H,0)} W</span></p>
+<p>5. Percentage lost: ${N(L,0)} / ${N(P)} × 100 = <span class="ans">${N(fr*100,4)}%</span></p>`;
+const k=Math.round(1e4/(n*n));cv.fillStyle='#d5dade';cv.fillRect(0,0,100,100);cv.fillStyle='#e5231b';
+for(let j=0;j<k;j++)cv.fillRect(j%100,Math.floor(j/100),1,1);
+$('r1R').textContent=n===1?'No step-up: all 10,000 squares':`I is 1/${N(n)} as big, so the loss is 1/${N(n*n)} as big: ${N(k)} square${k===1?'':'s'}`};
+$('s1').addEventListener('input',s1);s1();
+
+/* 2 house */
+const on2={l:false,h:false,k:false};
+const s2=()=>{const Il=on2.l?180/230:0,Ih=on2.h?9000/230:0,Ik=on2.k?3000/230:0,T=Il+Ih+Ik,sp=i=>i?.35+i/14:0;
+F('f2sL',sp(T));F('f2sN',sp(T));F('f2lL',sp(Il));F('f2lN',sp(Il));['f2r1','f2r2','f2r3'].forEach(i=>F(i,Il?.4:0));
+F('f2hL',sp(Ih));F('f2hN',sp(Ih));['f2aL','f2bL','f2aN','f2bN'].forEach(i=>F(i,sp(Ik/2)));
+['bl1','bl2','bl3'].forEach(b=>$(b).setAttribute('fill',on2.l?'#ffd21f':'var(--bg)'));
+$('drops').setAttribute('opacity',on2.h?1:0);$('ket2').setAttribute('fill',on2.k?'#f08c6c':'var(--metal)');
+$('r2l').textContent=A(Il);$('r2h').textContent=A(Ih);$('r2k').textContent=on2.k?A(Ik)+' (half each way)':'0 A';
+$('r2t').textContent=A(T)+' of 60 A';$('b2').style.width=(T/60*100)+'%';$('t2kw').textContent=N(T*230/1000,1)+' kW';
+document.querySelectorAll('#c2 button').forEach(b=>press(b,on2[b.dataset.c]))};
+document.querySelectorAll('#c2 button').forEach(b=>b.addEventListener('click',()=>{on2[b.dataset.c]=!on2[b.dataset.c];s2()}));s2();
+
+/* 3 kettle */
+let tm=[];const T3=(t,f)=>tm.push(setTimeout(f,t));
+const m3=(t,bad)=>{$('m3').textContent=t;$('m3').classList.toggle('bad',!!bad)};
+const body=v=>{$('kb').style.fill=v?'#f2a08e':'';$('kbl').textContent=v?'body 230 V!':'body 0 V';$('kbl').style.fill=v?'var(--r)':''};
+const shock=on=>{$('per').classList.toggle('shock',on);$('zap').style.display=on?'':'none';$('ouch').style.display=on?'':'none';$('skel').style.display=on?'':'none';$('skel').classList.toggle('flick2',on);$('torso').classList.toggle('flick',on);$('mouth').setAttribute('d',on?'M804 186 Q810 196 816 186 Q810 180 804 186':'M803 184 Q810 189 817 184');$('hair').setAttribute('d',on?'M787 170 L782 140 L795 156 L800 132 L810 152 L820 130 L824 154 L838 140 L834 170 Q824 158 810 160 Q796 158 787 170Z':'M787 170 Q788 144 810 146 Q834 144 834 168 Q824 156 810 158 Q796 157 787 170Z')};
+const r3=()=>{tm.forEach(clearTimeout);tm=[];['fL','fN','fE','fF','fP'].forEach(i=>F(i,0));$('flt').style.display='none';$('brk').style.display='none';
+$('fzw').style.display='';$('fzw').setAttribute('stroke','#555');$('fzb').style.display='none';$('fz').setAttribute('fill','#f6efe0');$('burst').classList.remove('boom');$('burst').style.transform='scale(0)';$('smoke').setAttribute('opacity',0);
+$('Lg').setAttribute('opacity',0);$('Lg').classList.remove('flick');$('lev').style.transform='';$('arm').setAttribute('d','M790 216 L770 290');shock(false);body(0)};
+const norm=()=>{F('fL',1.1);F('fN',1.1)};
+$('k0').addEventListener('click',()=>{r3();norm();m3('Normal use: 13 A flows out on the live wire, through the element, and back on the neutral. The earth wire carries no current and the body is at 0 V.')});
+$('cov').addEventListener('click',e=>{const o=e.currentTarget.getAttribute('aria-pressed')!=='true';press(e.currentTarget,o);$('cover').style.opacity=o?0:1;$('cover').style.pointerEvents=o?'none':''});
+const run=s=>{r3();norm();
+if(s==='a'){$('brk').style.display='';m3('Scenario a: the earth wire has come loose. The kettle still works normally, so nobody knows.')}
+else m3('The kettle is working normally and the earth wire is connected.');
+T3(1800,()=>{$('flt').style.display='';
+if(s==='a'){body(1);m3('Fault: the live wire touches the metal body. With no earth path, the body sits at 230 V. Nothing trips.',1);
+T3(2400,()=>{$('arm').setAttribute('d','M790 216 L708 236');F('fP',2.4,1);shock(true);m3('A person at 0 V touches the body: there is 230 V across them. I = V/R ≈ 230/4600 ≈ 50 mA flows through their body to ground. Muscles lock and they cannot let go. This can stop the heart. The 13 A fuse and 32 A MCB do not respond to 0.05 A. Only an RCD (30 mA) would.',1)})}
+else{F('fN',0);F('fL',6,1);F('fF',6,1);F('fE',6,1);$('Lg').setAttribute('opacity',.75);$('Lg').classList.add('flick');
+m3('Fault: the live wire touches the body. The earth wire gives a path of tiny resistance, so I = V/R is hundreds of amps. The live wire heats up fast. The body is held close to 0 V.',1);
+if(s==='b'){$('cover').style.opacity=0;press($('cov'),true);$('fzw').setAttribute('stroke','#ff6d00');
+T3(900,()=>{$('burst').classList.add('boom');$('fzw').style.display='none';$('fzb').style.display='';$('fz').setAttribute('fill','#4a4038');['fL','fF','fE'].forEach(i=>F(i,0));$('Lg').setAttribute('opacity',0);$('Lg').classList.remove('flick');$('flt').style.display='none';$('smoke').setAttribute('opacity',.6);
+m3('Flash! The fuse wire gets so hot (P = I²R) that it melts in a fraction of a second, with a bright flash. The circuit is broken: the kettle is dead but safe. Fix the fault before fitting a new fuse.')})}
+else T3(700,()=>{['fL','fF','fE'].forEach(i=>F(i,0));$('Lg').setAttribute('opacity',0);$('Lg').classList.remove('flick');$('flt').style.display='none';$('lev').style.transform='rotate(70deg)';
+m3('The MCB at the board trips in milliseconds and cuts the live supply to the whole circuit. Find and fix the fault, then reset the MCB. (In practice, whichever device is faster acts first.)')})}})};
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>run(b.dataset.s)));r3();
+
+/* 4 ring */
+let ring=true;
+const s4=()=>{const I=+$('s4').value,IA=ring?I/2:I,IB=ring?I/2:0,R=.15,HA=IA*IA*R,HB=IB*IB*R,HR=I*I*R;
+$('v4').textContent=I+' A';$('t4L').textContent=I+' A';
+$('t4a').textContent=`Top path: ${N(IA,1)} A out on live, ${N(IA,1)} A back on neutral`;
+$('t4b').textContent=ring?`Bottom path: ${N(IB,1)} A out on live, ${N(IB,1)} A back on neutral`:'Bottom path not connected';
+$('ringB').style.opacity=ring?1:.12;
+$('hA').setAttribute('opacity',(HA/135*.6).toFixed(2));$('hB').setAttribute('opacity',(HB/135*.6).toFixed(2));
+F('f4aL',.2+IA/8);F('f4aN',.2+IA/8);F('f4bL',ring?.2+IB/8:0);F('f4bN',ring?.2+IB/8:0);
+$('r4a').textContent=N(HA,1)+' W';$('r4b').textContent=N(HB,1)+' W';
+$('r4x').textContent=ring?`Each wire: (${N(IA,1)})² × 0.15 = ${N(HA,1)} W, ¼ of the ${N(HR,0)} W in a single radial cable`:`One cable carries all ${I} A: (${I})² × 0.15 = ${N(HR,0)} W`;
+press($('m4r'),!ring);press($('m4g'),ring)};
+$('s4').addEventListener('input',s4);$('m4r').addEventListener('click',()=>{ring=false;s4()});$('m4g').addEventListener('click',()=>{ring=true;s4()});s4();
+
+/* 5 MCB */
+const m5=t=>$('m5').textContent=t;let b5=0,iv5=0,t5=[],trip5=false;
+const drawB=()=>{const x=158+b5;$('bmB').setAttribute('d',`M154 322 Q154 236 ${x-4} 150`);$('bmS').setAttribute('d',`M162 322 Q162 236 ${x+4} 150`);$('glo5').setAttribute('d',`M158 322 Q158 236 ${x} 150`);$('glo5').setAttribute('opacity',(b5/64*.6).toFixed(2));$('ld5').setAttribute('d',`M472 104 V50 H120 L${x} 150`);$('f5').setAttribute('d',`M880 330 H700 L480 330 Q640 300 612 110 H472 V50 H120 L${x} 150 Q158 236 158 322 V330 H24`)};
+const open5=why=>{trip5=true;$('lev5').style.transform='rotate(14deg)';setTimeout(()=>{$('arm5').style.transform='rotate(-12deg)';F('f5',0);$('fld5').setAttribute('opacity',0);$('t5').textContent='TRIPPED: contacts open, circuit broken'},250);m5(why)};
+const r5=()=>{clearInterval(iv5);t5.forEach(clearTimeout);t5=[];trip5=false;b5=0;drawB();F('f5',0);$('fld5').setAttribute('opacity',0);$('plg').style.transform='';$('lev5').style.transform='';$('arm5').style.transform='';$('t5').textContent=''};
+const heat=(target,rate)=>{clearInterval(iv5);iv5=setInterval(()=>{if(trip5){b5=Math.max(0,b5-.6);drawB();if(!b5)clearInterval(iv5);return}
+b5=Math.min(target,b5+rate);drawB();$('t5').textContent=`Bimetal heating… ${Math.round(b5/64*100)}% of the way to the trip bar`;
+if(b5>=64){open5('The hot strip has bent far enough to push the trip bar. The latch lets go and the spring snaps the contacts open. The strip then cools and straightens, but the MCB stays off until it is reset.')}
+else if(b5>=target){clearInterval(iv5);$('t5').textContent='Warm, bends a little, then stops: no trip'}},40)};
+$('a0').addEventListener('click',()=>{r5();m5('Reset: contacts closed.')});
+$('a1').addEventListener('click',()=>{r5();F('f5',1);$('fld5').setAttribute('opacity',.3);heat(16,.25);m5('Normal current: the coil makes only a weak field, so the plunger stays put. The bimetal warms slightly and bends a little, but not far enough to reach the trip bar.')});
+$('o5').addEventListener('click',()=>{r5();F('f5',1.7,1);$('fld5').setAttribute('opacity',.45);heat(70,.45);m5('Overload: 30 A on a 20 A MCB. The field is still too weak to pull the plunger, but the extra heating (∝ I²) makes the bimetal bend further and further towards the trip bar. Watch: this takes a few seconds.')});
+$('a2').addEventListener('click',()=>{r5();F('f5',7,1);$('fld5').setAttribute('opacity',1);m5('Short circuit: hundreds of amps make a very strong field (B ∝ I). The iron plunger is pulled into the coil and drags the trip bar with it.');
+t5.push(setTimeout(()=>{$('plg').style.transform='translateX(28px)';$('t5').textContent='Plunger pulled into the coil'},300),setTimeout(()=>open5('Short circuit: the plunger pulled the trip bar in milliseconds, long before the bimetal had time to heat up. The latch let go and the spring snapped the contacts open.'),550))});
+drawB();
+
+/* 6 RCD */
+let tr6=false,test6=false,pend=0;
+const m6=t=>$('m6').textContent=t;
+const s6=()=>{const leak=+$('s6').value,d=leak+(test6?40:0),IL=10,IN=10-d/1000;
+$('v6').textContent=leak+' mA';
+$('r6L').textContent=tr6?'0 A':N(IL,3)+' A';$('r6N').textContent=tr6?'0 A':N(IN,3)+' A';$('r6D').textContent=(tr6?0:d)+' mA';
+$('b6').style.width=(tr6?0:Math.min(d,50)/50*100)+'%';
+F('f6L',tr6?0:1.2);F('f6N',tr6?0:1.2);const dd=tr6?0:Math.min(d,50);['xL','xN','eL','eN'].forEach(i=>$(i).style.opacity=tr6?.15:1);
+$('eN').setAttribute('d',`M240 34 H${150+dd/50*60}`);
+const ny=dd/50*80;$('eY').setAttribute('d',`M290 34 H${290+ny}`);$('eY').style.display=dd?'':'none';$('eY0').style.display=dd?'none':'';
+const a2=(195+dd/50*55)*Math.PI/180;$('xY').setAttribute('d',dd?`M357 187.7 A86 86 0 0 1 ${(440+86*Math.cos(a2)).toFixed(1)} ${(210+86*Math.sin(a2)).toFixed(1)}`:'');F('f6S',!tr6&&d?.3+d/25:0);
+F('fLk',!tr6&&leak?1.4:0,1);$('lk').setAttribute('opacity',leak&&!tr6?1:.35);F('fT',!tr6&&test6?1.4:0,1);
+$('tbtn').style.transform=test6?'translateX(-8px)':'';
+$('tc').setAttribute('stroke-width',!tr6&&d>=30?6:3.5);
+$('swL').style.transform=$('swN').style.transform=tr6?'rotate(-35deg)':'';
+$('tR').textContent=tr6?'TRIPPED: live and neutral both cut':d?(d>=30?'Imbalance ≥ 30 mA: tripping…':'Imbalance below 30 mA: not tripped'):'Balanced: fluxes cancel, no trip';$('tR').style.fill=tr6?'var(--r)':'';
+m6(tr6?'The trip coil pulled the main contacts open in under 40 ms. Live and neutral are both disconnected. Reset the RCD once the fault is found.':!d?'Normal: 10 A goes out through the live coil and 10 A comes back through the neutral coil. Their fluxes in the ring are equal and opposite, so they cancel.':`${d} mA is not coming back through the neutral coil${test6?' (it goes round it through the test resistor)':''}. The fluxes no longer cancel, and the net flux induces a current in the search coil.`);
+if(!tr6&&d>=30&&!pend)pend=setTimeout(()=>{pend=0;tr6=true;test6=false;s6()},700)};
+const reset6=()=>{clearTimeout(pend);pend=0;tr6=false;test6=false;$('s6').value=0;s6()};
+$('s6').addEventListener('input',()=>{if(tr6)return s6();s6()});
+$('p6').addEventListener('click',()=>{reset6();let v=0;const st=setInterval(()=>{v+=5;$('s6').value=Math.min(v,50);s6();if(v>=50||tr6)clearInterval(st)},120)});
+$('t6').addEventListener('click',()=>{reset6();test6=true;s6()});
+$('r6').addEventListener('click',reset6);s6();
+
+/* 7 tester */
+let term='L',fin=true;
+const s7=()=>{const V=term==='L'?230:0,lit=V>0&&fin;
+$('tT').setAttribute('fill',term==='L'?'var(--L)':term==='N'?'var(--N)':'var(--E)');
+$('tTl').textContent={L:'Live 230 V',N:'Neutral ≈ 0 V',E:'Earth 0 V'}[term];
+$('gl').setAttribute('opacity',lit?1:0);$('neon').setAttribute('fill',lit?'#ff7a33':'#f5f7f8');$('neon').setAttribute('fill-opacity',lit?1:.6);
+$('fing').style.transform=fin?'':'rotate(-55deg)';
+F('f7',lit?.7:0);
+$('r7V').textContent=V+' V';$('r7I').textContent=lit?'0.23 mA':'0';
+$('t7').textContent=lit?'Neon glows: this is live':'No glow';$('t7').style.fill=lit?'#ff5a1f':'';
+$('t7b').textContent=lit?'Complete path: tip → neon → finger → body → ground':term!=='L'?'No voltage to drive a current':'Finger off the cap: the circuit is broken';
+$('m7').textContent=term!=='L'?(fin?'Your finger is on the cap, but the terminal is at about 0 V, the same as the ground you stand on. No p.d., so no current and no glow.':'The terminal is at about 0 V and the circuit is broken anyway. No glow.'):fin?'Finger on cap: 230 V drives a tiny current through the resistor, the neon, your finger, your body and into the ground. The neon glows.':'Finger off cap: there is 230 V at the tip, but no complete path to ground, so no current flows and the neon stays dark. A live wire looks dead! Always keep your finger on the cap.';
+document.querySelectorAll('#c7 button').forEach(x=>press(x,x.dataset.t===term));document.querySelectorAll('#c7f button').forEach(x=>press(x,(x.dataset.f==='1')===fin))};
+document.querySelectorAll('#c7 button').forEach(x=>x.addEventListener('click',()=>{term=x.dataset.t;s7()}));
+document.querySelectorAll('#c7f button').forEach(x=>x.addEventListener('click',()=>{fin=x.dataset.f==='1';s7()}));s7();
+/* 8 bonding */
+let bd=true,fl8=false,tch=false,tr8=false,tm8=0;
+const s8=()=>{const live=fl8&&!tr8,Vh=live&&!bd?230:0,I=tch?Vh/4600:0,sh=!!I;
+$('bnd').style.opacity=bd?1:.15;$('nob').style.display=bd?'none':'';
+$('flt8').style.display=live?'':'none';
+$('tk').style.fill=Vh?'#e5634a':'#c87533';$('ph').style.stroke=Vh?'#e5231b':'#b87333';
+$('tkV').textContent=Vh?'230 V!':'0 V';$('tkV').style.fill=Vh?'var(--r)':'';
+$('vH').textContent=Vh+' V';$('vH').style.fill=Vh?'var(--r)':'';
+F('f8b',live&&bd?5:0,1);F('f8f',live&&bd?5:sh?2.4:0,1);F('f8p',sh?2.4:0,1);
+$('aL8').setAttribute('d',tch?'M536 330 L520 232':'M536 330 L522 392');$('aR8').setAttribute('d',tch?'M584 330 L600 232':'M584 330 L598 392');
+$('per8').classList.toggle('shock',sh);$('zap8').style.display=sh?'':'none';$('tor8').classList.toggle('flick',sh);
+$('mo8').setAttribute('d',sh?'M554 306 Q560 316 566 306 Q560 300 554 306':'M553 305 Q560 310 567 305');
+$('r8H').textContent=Vh+' V';$('r8C').textContent='0 V';$('r8V').textContent=Vh+' V';$('r8I').textContent=sh?'≈ 50 mA':'0';
+$('t8').textContent=tr8?'MCB / RCD tripped':sh?'SHOCK: 230 V between the taps':live&&bd?'Fault current flowing to earth':'';$('t8').style.fill=sh||(live&&bd)?'var(--r)':'';
+$('m8').textContent=tr8?'The large fault current through the bonding conductors tripped the MCB or RCD in milliseconds. The live supply to the immersion is cut. Everything stays at 0 V and nobody is hurt.':
+!fl8?(tch?'No fault: both taps are at 0 V. No p.d., so no current.':'No fault. Switch on the fault, then touch both taps, with and without bonding.'):
+bd?'The live wire touches the cylinder, but the bonding conductor connects it to the main earthing terminal. A large current flows straight to earth, so the cylinder, hot pipe and hot tap stay close to 0 V.':
+tch?'No bonding: the cylinder, hot pipe and hot tap are at 230 V. The cold tap is at 0 V through the metal pipe in the ground. Touching both puts 230 V across the body: I = V/R ≈ 230/4600 ≈ 50 mA through the arms and chest, across the heart.':'No bonding: the cylinder, hot pipe and hot tap are now at 230 V and nothing has tripped. The cold tap is at 0 V. The danger is invisible. Now touch both taps.';
+press($('b8'),bd);press($('f8'),fl8);press($('h8'),tch);
+if(live&&bd&&!tm8)tm8=setTimeout(()=>{tm8=0;if(fl8&&bd&&!tr8){tr8=true;s8()}},1800)};
+$('b8').addEventListener('click',()=>{bd=!bd;tr8=false;s8()});
+$('f8').addEventListener('click',()=>{fl8=!fl8;tr8=false;clearTimeout(tm8);tm8=0;s8()});
+$('h8').addEventListener('click',()=>{tch=!tch;s8()});s8();
+}
+</script>
+</body>
+</html>
