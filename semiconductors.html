@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semiconductors: from silicon to the p–n junction</title>
+<meta name="claude:search" content="An interactive physics simulation that walks through semiconductors in eight stages: conductors and insulators, building a silicon crystal lattice, intrinsic conduction with heat and light, n-type and p-type doping, and the p–n junction diode in forward and reverse bias. Students change temperature, light or voltage, watch electrons and holes move, and record readings to plot resistance and I–V graphs. A dark-themed animated lab, like a virtual Leaving Certificate physics practical.">
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--ink:#e6edf3;--mute:#8b98a5;--line:#2a3542;--acc:#f2b84b;--e:#4aa8ff;--h:#ff6b6b;--ok:#5fd38d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 18px 4px}
+h1{font-size:20px;margin:0 0 10px;font-weight:650}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{background:#1d2631;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:inherit;font-size:13.5px;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#1a1200;border-color:var(--acc);font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:12px 18px}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+canvas#sim{width:100%;height:auto;background:#0b1016;border:1px solid var(--line);border-radius:10px;display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.panel h2{font-size:16px;margin:0 0 10px}
+.ctl{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.ctl button,.exp button{background:#243040;color:var(--ink);border:1px solid #33455a;border-radius:7px;padding:6px 10px;font:inherit;font-size:13.5px;cursor:pointer}
+.ctl button:hover,.exp button:hover{background:#2c3b4f}
+.ctl button:disabled{opacity:.4;cursor:not-allowed}
+.ctl .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ctl label{font-size:13.5px;color:var(--mute)}
+.ctl input[type=range]{width:100%}
+.seg button.on{background:var(--acc);color:#1a1200;border-color:var(--acc)}
+.read{background:#0e141b;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.read div{display:flex;justify-content:space-between;gap:8px}
+.read b{font-variant-numeric:tabular-nums;color:#fff}
+.q{background:#2a2410;border:1px solid #5a4a1a;border-radius:8px;padding:8px 10px;font-size:14px}
+.info{font-size:14px;color:#cdd6df;border-top:1px solid var(--line);padding-top:10px}
+.info p{margin:0 0 8px}.info ul{margin:0 0 8px;padding-left:18px}.info li{margin-bottom:3px}
+.exp{margin:0 18px 18px}
+.exp h3{margin:0 0 8px;font-size:15px}
+.expgrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px}
+@media(max-width:800px){.expgrid{grid-template-columns:1fr}}
+.tbl{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 8px;text-align:right;border-bottom:1px solid #222c38}
+th{position:sticky;top:0;background:#1d2631;color:var(--mute);font-weight:600}
+canvas#graph{width:100%;height:auto;background:#0b1016;border:1px solid var(--line);border-radius:8px}
+.msg{font-size:13px;color:var(--acc);min-height:18px;margin-top:6px}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Semiconductors: from silicon to the p–n junction</h1>
+  <div class="tabs" id="tabs"></div>
+</header>
+<div class="wrap">
+  <div><canvas id="sim"></canvas></div>
+  <aside class="panel">
+    <h2 id="stTitle"></h2>
+    <div class="ctl" id="controls"></div>
+    <div class="info" id="info"></div>
+  </aside>
+</div>
+<section class="panel exp" id="exp" hidden>
+  <h3 id="expTitle"></h3>
+  <div class="expgrid">
+    <div>
+      <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <button id="rec">● Record reading</button><button id="undo">Undo</button><button id="clr">Clear</button>
+        <button id="axis" hidden></button>
+      </div>
+      <div class="tbl"><table id="tbl"></table></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div><canvas id="graph" width="620" height="340"></canvas><div id="gkey" style="font-size:13px;color:var(--mute);margin-top:4px"></div></div>
+  </div>
+</section>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const TAU=Math.PI*2;
+const COL={e:'#4aa8ff',eb:'#9cc6f5',h:'#ff6b6b',bond:'#3a4b60',text:'#e6edf3',mute:'#8b98a5',acc:'#f2b84b',ok:'#5fd38d',neg:'#3d7bd9',pos:'#d94b4b',wire:'#9aa7b4'};
+const cv=$('#sim'),ctx=cv.getContext('2d');const W=900,H=500;
+function fit(){const d=window.devicePixelRatio||1;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}fit();
+let now=0,S={},stage='1';
+
+/* ---------- drawing helpers ---------- */
+function circ(x,y,r,f,s,lw=1.5){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke();}}
+function txt(s,x,y,o={}){ctx.fillStyle=o.c||COL.text;ctx.font=(o.w||'500')+' '+(o.s||13)+'px system-ui,sans-serif';ctx.textAlign=o.a||'center';ctx.textBaseline=o.b||'middle';ctx.fillText(s,x,y);}
+function seg(x1,y1,x2,y2,c,w=2,dash){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);}
+function poly(p,c,w=2){ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();}
+function arrow(x1,y1,x2,y2,c,w=2,hs=8){seg(x1,y1,x2,y2,c,w);const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-hs*Math.cos(a-.4),y2-hs*Math.sin(a-.4));ctx.lineTo(x2-hs*Math.cos(a+.4),y2-hs*Math.sin(a+.4));ctx.closePath();ctx.fillStyle=c;ctx.fill();}
+function elec(x,y,free=true){if(free){circ(x,y,8,'rgba(74,168,255,.18)');circ(x,y,4.5,COL.e);}else circ(x,y,3,COL.eb);}
+function hole(x,y){circ(x,y,4.5,'rgba(255,107,107,.12)',COL.h,1.8);}
+function rrect(x,y,w,h,r,f,s){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=1.5;ctx.stroke();}}
+function flashes(arr,dt){for(let i=arr.length-1;i>=0;i--){const f=arr[i];f.l-=dt;if(f.l<=0){arr.splice(i,1);continue;}const k=1-f.l/.45;circ(f.x,f.y,4+k*14,null,`rgba(${f.c||'255,220,120'},${1-k})`,2);}}
+function legend(y,items){let x=W/2-items.reduce((s,i)=>s+i[2],0)/2;for(const [kind,label,w] of items){if(kind==='e')elec(x+6,y);else if(kind==='h')hole(x+6,y);else if(kind==='b')elec(x+6,y,false);else if(kind==='ph'){seg(x,y,x+12,y,COL.acc,2);}txt(label,x+18,y,{a:'left',s:12.5,c:COL.mute});x+=w;}}
+
+/* plates with optional battery & ammeter (stage 1, 4, 5) */
+function plates(xl,xr,y0,y1,on,o={}){
+  ctx.fillStyle=COL.neg;ctx.fillRect(xl-10,y0,10,y1-y0);ctx.fillStyle=COL.pos;ctx.fillRect(xr,y0,10,y1-y0);
+  for(let y=y0+22;y<y1;y+=44){txt('−',xl-22,y,{s:18,c:'#7fb0ff',w:'700'});txt('+',xr+22,y,{s:18,c:'#ff8a8a',w:'700'});}
+  if(o.battery){
+    const yw=y0-30,xm=(xl+xr)/2,c=on?COL.wire:'#3b4652',d=on?null:[5,5];
+    seg(xl-5,y0,xl-5,yw,c,2,d);seg(xl-5,yw,xm-8,yw,c,2,d);seg(xm+8,yw,xr+5,yw,c,2,d);seg(xr+5,yw,xr+5,y0,c,2,d);
+    seg(xm-8,yw-8,xm-8,yw+8,on?'#ddd':'#555',5);seg(xm+8,yw-16,xm+8,yw+16,on?'#ddd':'#555',2);
+    txt(on?'p.d. ON':'p.d. OFF (not connected)',xm,yw-24,{s:12,c:on?COL.acc:COL.mute});
+    circ(xl+110,yw,13,'#0b1016',c,2);txt('A',xl+110,yw,{s:12,w:'700'});
+  }
+  if(on&&o.field!==false){arrow(xr-30,y1+18,xl+30,y1+18,'rgba(242,184,75,.55)',2,9);txt('electric field E (from + to −)',(xl+xr)/2,y1+32,{s:11.5,c:COL.mute});}
+}
+
+/* ---------- silicon lattice model ---------- */
+function makeLattice(cols,rows,x0,y0,sp){
+  const L={cols,rows,sp,x0,y0,atoms:[],bonds:[],free:[],anims:[],fl:[],photons:[],gt:0,dt2:0,pt:0};
+  const id=(c,r)=>(c<0||r<0||c>=cols||r>=rows)?-1:r*cols+c;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)L.atoms.push({c,r,x:x0+c*sp,y:y0+r*sp,type:'Si',spare:null,ph:Math.random()*TAU,age:0});
+  for(let r=0;r<rows;r++)for(let c=-1;c<cols;c++)L.bonds.push({a:id(c,r),b:id(c+1,r),x:x0+(c+.5)*sp,y:y0+r*sp,h:true,e:2,busy:0,inc:false,ht:Math.random()});
+  for(let c=0;c<cols;c++)for(let r=-1;r<rows;r++)L.bonds.push({a:id(c,r),b:id(c,r+1),x:x0+c*sp,y:y0+(r+.5)*sp,h:false,e:2,busy:0,inc:false,ht:Math.random()});
+  L.atoms.forEach(a=>a.bonds=[]);
+  L.bonds.forEach((b,i)=>{b.stub=b.a<0||b.b<0;if(b.a>=0)L.atoms[b.a].bonds.push(i);if(b.b>=0)L.atoms[b.b].bonds.push(i);});
+  L.bonds.forEach((b,i)=>{const s=new Set();[b.a,b.b].forEach(ai=>{if(ai>=0)L.atoms[ai].bonds.forEach(j=>{if(j!==i)s.add(j)})});b.nb=[...s];});
+  L.xmin=x0-.5*sp;L.xmax=x0+(cols-.5)*sp;L.ymin=y0-.5*sp;L.ymax=y0+(rows-.5)*sp;
+  return L;
+}
+const bdots=b=>b.h?[[b.x,b.y-5],[b.x,b.y+5]]:[[b.x-5,b.y],[b.x+5,b.y]];
+const isHole=b=>b.e===1&&!b.inc;
+const accBond=(L,b)=>(b.a>=0&&L.atoms[b.a].type==='B')||(b.b>=0&&L.atoms[b.b].type==='B');
+function newFree(L,x,y){L.free.push({x,y,vx:0,vy:0,tc:0});}
+function genAt(L,b){b.e=1;b.ht=rnd(.3,.6);const d=bdots(b)[1];newFree(L,d[0]+rnd(-6,6),d[1]+rnd(-6,6));L.fl.push({x:b.x,y:b.y,l:.45});}
+function latStep(L,dt,P){
+  const fld=P.field;
+  for(const a of L.atoms)a.age+=dt;
+  // free electrons: random thermal motion + drift towards + plate
+  for(const e of L.free){
+    e.tc-=dt;if(e.tc<=0){const a=Math.random()*TAU;e.vx=Math.cos(a)*38;e.vy=Math.sin(a)*38;e.tc=rnd(.15,.4);}
+    e.x+=(e.vx+(fld?75:0))*dt;e.y+=e.vy*dt;
+    if(e.y<L.ymin+5){e.y=L.ymin+5;e.vy=Math.abs(e.vy);}if(e.y>L.ymax-5){e.y=L.ymax-5;e.vy=-Math.abs(e.vy);}
+    if(e.x>L.xmax){if(fld){e.x=L.xmin+3;}else{e.x=L.xmax;e.vx=-Math.abs(e.vx);}}
+    if(e.x<L.xmin){e.x=L.xmin;e.vx=Math.abs(e.vx);}
+  }
+  // holes: a neighbouring bound electron jumps in, so the hole moves (biased towards − plate)
+  for(const b of L.bonds){
+    if(!isHole(b)||b.busy)continue;b.ht-=dt;if(b.ht>0)continue;b.ht=rnd(.25,.7)/(fld?1.7:1);
+    if(accBond(L,b)&&Math.random()>P.f)continue;
+    if(fld&&b.h&&b.a<0&&Math.random()<.6){ // reached − contact: an electron from the plate fills it; + plate pulls an electron out at the far side
+      const R=L.bonds.filter(q=>q.h&&q.b<0&&q.e===2&&!q.busy&&!q.inc);if(R.length){b.e=2;const q=pick(R);q.e=1;q.ht=.5;L.fl.push({x:b.x,y:b.y,l:.45,c:'255,107,107'});}continue;}
+    const cand=b.nb.map(i=>L.bonds[i]).filter(q=>q.e===2&&!q.busy&&!q.inc);if(!cand.length)continue;
+    const w=cand.map(q=>{if(!fld)return 1;const dx=q.x-b.x;return dx<-1?4:dx>1?.25:1;});
+    let r=Math.random()*w.reduce((s,v)=>s+v,0),q=cand[0];for(let i=0;i<cand.length;i++){r-=w[i];if(r<=0){q=cand[i];break;}}
+    q.e=1;q.busy=1;q.ht=rnd(.3,.6);b.inc=true;const f=bdots(q)[1],t=bdots(b)[1];
+    L.anims.push({x0:f[0],y0:f[1],x1:t[0],y1:t[1],t:0,d:.35,k:'hop',end:()=>{b.e=2;b.inc=false;q.busy=0;}});
+  }
+  // counts & targets
+  const nP=L.atoms.filter(a=>a.type==='P').length,nB=L.atoms.filter(a=>a.type==='B').length;
+  const nPion=L.atoms.filter(a=>a.type==='P'&&a.spare==='gone').length;
+  const nE=L.free.length,nH=L.bonds.filter(isHole).length;
+  const tE=nPion+P.pairs,tH=nB+P.pairs;
+  L.gt-=dt;
+  if(L.gt<=0){L.gt=rnd(.12,.3);
+    if(!P.light&&nE<tE&&nH<tH){const c=L.bonds.filter(b=>!b.stub&&b.e===2&&!b.busy&&!b.inc&&!accBond(L,b));if(c.length)genAt(L,pick(c));}
+    else if(nE>tE&&nH>tH&&nE){const e=pick(L.free);const hs=L.bonds.filter(b=>isHole(b)&&!b.busy);
+      if(hs.length){let best=hs[0],bd=1e9;for(const b of hs){const d=Math.hypot(b.x-e.x,b.y-e.y);if(d<bd){bd=d;best=b;}}
+        L.free.splice(L.free.indexOf(e),1);best.inc=true;const t=bdots(best)[1];
+        L.anims.push({x0:e.x,y0:e.y,x1:t[0],y1:t[1],t:0,d:.4,k:'cap',end:()=>{best.e=2;best.inc=false;L.fl.push({x:best.x,y:best.y,l:.45,c:'180,180,255'});}});}}
+  }
+  // donors: the spare 5th electron is freed with only a little energy
+  const tgt=Math.round(P.f*nP);L.dt2-=dt;
+  if(L.dt2<=0){L.dt2=.5;
+    if(nPion<tgt){const c=L.atoms.filter(a=>a.type==='P'&&a.spare==='bound'&&a.age>1.6);if(c.length){const a=pick(c);a.spare='gone';newFree(L,a.x+18,a.y-18);L.fl.push({x:a.x,y:a.y,l:.45});}}
+    else if(nPion>tgt&&L.free.length){const a=pick(L.atoms.filter(a=>a.type==='P'&&a.spare==='gone'));let best=L.free[0],bd=1e9;for(const e of L.free){const d=Math.hypot(e.x-a.x,e.y-a.y);if(d<bd){bd=d;best=e;}}
+      L.free.splice(L.free.indexOf(best),1);a.spare='capturing';L.anims.push({x0:best.x,y0:best.y,x1:a.x+22,y1:a.y,t:0,d:.5,k:'dcap',end:()=>{a.spare='bound';}});}
+  }
+  // photons (light energy)
+  if(P.light>0){L.pt-=dt;if(L.pt<=0){L.pt=rnd(.5,1.5)/P.light;const c=L.bonds.filter(b=>!b.stub);const b=pick(c);L.photons.push({b,x:b.x-60,y:L.ymin-50,t:0});}}
+  for(let i=L.photons.length-1;i>=0;i--){const p=L.photons[i];p.t+=dt/.6;if(p.t>=1){L.photons.splice(i,1);const b=p.b;
+    if(L.free.length<tE+1&&L.bonds.filter(isHole).length<tH+1&&b.e===2&&!b.busy&&!b.inc)genAt(L,b);else L.fl.push({x:b.x,y:b.y,l:.3,c:'242,184,75'});}}
+  for(let i=L.anims.length-1;i>=0;i--){const a=L.anims[i];a.t+=dt/a.d;if(a.t>=1){L.anims.splice(i,1);a.end();}}
+}
+function atomDisc(x,y,type){const st={Si:['#24384f','#6c8fb8'],P:['#35255a','#a77bff'],B:['#4d3420','#f2994a']}[type];circ(x,y,15,st[0],st[1],2);txt(type,x,y,{s:12,w:'700'});}
+function drawLattice(L,o={}){
+  const amp=o.amp||0;
+  for(const b of L.bonds){
+    const A=b.a>=0?L.atoms[b.a]:null,B=b.b>=0?L.atoms[b.b]:null;let x1,y1,x2,y2;
+    if(A&&B){x1=A.x;y1=A.y;x2=B.x;y2=B.y;}else{const P=A||B;x1=P.x;y1=P.y;x2=b.x+(b.x-P.x)*.75;y2=b.y+(b.y-P.y)*.75;}
+    const ox=b.h?0:3,oy=b.h?3:0,c=b.stub?'#2c3949':COL.bond;seg(x1+ox,y1+oy,x2+ox,y2+oy,c,1.6);seg(x1-ox,y1-oy,x2-ox,y2-oy,c,1.6);
+  }
+  for(const b of L.bonds){const d=bdots(b);if(b.e>=1)elec(d[0][0],d[0][1],false);if(b.e>=2)elec(d[1][0],d[1][1],false);else if(!b.inc)hole(d[1][0],d[1][1]);}
+  for(const a of L.atoms){
+    const jx=amp*Math.sin(now*23+a.ph),jy=amp*Math.cos(now*19+a.ph*1.3);atomDisc(a.x+jx,a.y+jy,a.type);
+    if(a.type==='P'){if(a.spare==='bound'){ctx.setLineDash([3,4]);circ(a.x,a.y,22,null,'rgba(167,123,255,.5)',1);ctx.setLineDash([]);const an=now*2.5+a.ph;elec(a.x+22*Math.cos(an),a.y+22*Math.sin(an),true);}
+      else{circ(a.x+13,a.y-13,7,'#d94b4b');txt('+',a.x+13,a.y-13.5,{s:12,w:'800'});}}
+    if(a.type==='B'&&!a.bonds.some(i=>isHole(L.bonds[i]))){circ(a.x+13,a.y-13,7,'#3d7bd9');txt('−',a.x+13,a.y-13.5,{s:12,w:'800'});}
+  }
+  for(const p of L.photons){const x=p.x+(p.b.x-p.x)*p.t,y=p.y+(p.b.y-p.y)*p.t,ang=Math.atan2(p.b.y-p.y,p.b.x-p.x);
+    ctx.beginPath();for(let s=0;s<=26;s+=2){const px=x-Math.cos(ang)*s+Math.sin(ang)*4*Math.sin(s*.7),py=y-Math.sin(ang)*s-Math.cos(ang)*4*Math.sin(s*.7);s?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.strokeStyle=COL.acc;ctx.lineWidth=2;ctx.stroke();}
+  for(const e of L.free)elec(e.x,e.y,true);
+  for(const a of L.anims){const x=a.x0+(a.x1-a.x0)*a.t,y=a.y0+(a.y1-a.y0)*a.t;a.k==='hop'?circ(x,y,3.3,'#d7e9ff'):elec(x,y,true);}
+  flashes(L.fl,0);
+}
+function tickFlashes(arr,dt){for(const f of arr)f.l-=dt;}
+
+/* ---------- physics models ---------- */
+const R_th=Tc=>{const T=Tc+273.15;if(T<2)return Infinity;return 1e4*Math.exp(3900*(1/T-1/298.15));};
+const G_ldr=E=>1e-6+4e-6*Math.pow(E,.9);
+const pairsT=Tc=>(Tc+273.15)<100?0:Math.round(8*R_th(100)/R_th(Tc)+(Tc>-40?.6:0));
+const donorF=Tc=>clamp((Tc+273.15-30)/70,0,1);
+const fmtR=R=>!isFinite(R)||R>4e7?'OL (too large)':R>=1e6?(R/1e6).toFixed(2)+' MΩ':R>=1e3?(R/1e3).toFixed(2)+' kΩ':R.toFixed(0)+' Ω';
+const Id_f=V=>8.1e-10*(Math.exp(V/.045)-1);
+const Id_r=V=>1e-8*(1+V/100)+1e-6*Math.exp((V-50)/.4);
+const RV=1e7; // voltmeter resistance 10 MΩ
+
+/* ---------- experiments ---------- */
+const exps={th:[],ldr:[],fwd:[],rev:[]};
+const EXP={
+  th:{title:'Experiment: resistance of a thermistor vs temperature',cols:['θ / °C','R / kΩ'],xl:'θ / °C',yl:'R / kΩ',xmax:100},
+  ldr:{title:'Experiment: resistance of an LDR vs light intensity',cols:['E / lux','R / kΩ','1/R / kΩ⁻¹'],xl:'Light intensity E / lux',yl:'R / kΩ',xmax:1000,toggle:true},
+  fwd:{title:'Experiment: I–V characteristic of a diode in forward bias',cols:['V / V','I / mA'],xl:'V / V',yl:'I / mA',xmax:.8},
+  rev:{title:'Experiment: I–V characteristic of a diode in reverse bias',cols:['V / V','I / µA','V-meter across'],xl:'Reverse voltage V / V',yl:'I / µA',xmax:60}
+};
+let ldrInv=false;
+function niceMax(v){if(!(v>0))return 1;const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p;}
+const fmtN=v=>Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):Math.abs(v)>=1?v.toFixed(2):v.toFixed(3);
+function renderExp(){
+  const key=STAGES[stage].exp,box=$('#exp');if(!key){box.hidden=true;return;}box.hidden=false;
+  const cfg=EXP[key],data=exps[key];$('#expTitle').textContent=cfg.title;
+  const ax=$('#axis');ax.hidden=!cfg.toggle;if(cfg.toggle)ax.textContent=ldrInv?'Plot R vs E':'Plot 1/R vs E';
+  let h='<tr>'+cfg.cols.map(c=>`<th>${c}</th>`).join('')+'</tr>';
+  for(const d of data){h+='<tr>'+(key==='th'?`<td>${d.x.toFixed(0)}</td><td>${fmtN(d.y)}</td>`:key==='ldr'?`<td>${d.x.toFixed(0)}</td><td>${fmtN(d.y)}</td><td>${fmtN(1/d.y)}</td>`:key==='fwd'?`<td>${d.x.toFixed(2)}</td><td>${d.y.toFixed(2)}</td>`:`<td>${d.x.toFixed(1)}</td><td>${d.y.toFixed(2)}</td><td>${d.c==='in'?'diode':'diode+µA'}</td>`)+'</tr>';}
+  $('#tbl').innerHTML=h;
+  const g=$('#graph').getContext('2d'),gw=620,gh=340,l=64,r=18,t=16,b=48;g.clearRect(0,0,gw,gh);
+  const pts=data.map(d=>({x:d.x,y:key==='ldr'&&ldrInv?1/d.y:d.y,c:d.c}));
+  const xmax=cfg.xmax,ymax=niceMax(Math.max(0,...pts.map(p=>p.y))*1.05);
+  const X=x=>l+(x/xmax)*(gw-l-r),Y=y=>gh-b-(y/ymax)*(gh-t-b);
+  g.font='12px system-ui';g.fillStyle='#8b98a5';g.strokeStyle='#1f2a36';g.lineWidth=1;
+  for(let i=0;i<=5;i++){const xv=xmax*i/5,yv=ymax*i/5;g.beginPath();g.moveTo(X(xv),t);g.lineTo(X(xv),gh-b);g.moveTo(l,Y(yv));g.lineTo(gw-r,Y(yv));g.stroke();
+    g.textAlign='center';g.textBaseline='top';g.fillText(+xv.toPrecision(3),X(xv),gh-b+5);g.textAlign='right';g.textBaseline='middle';g.fillText(+yv.toPrecision(3),l-6,Y(yv));}
+  g.strokeStyle='#8b98a5';g.lineWidth=1.5;g.beginPath();g.moveTo(l,t);g.lineTo(l,gh-b);g.lineTo(gw-r,gh-b);g.stroke();
+  g.fillStyle='#cdd6df';g.textAlign='center';g.textBaseline='bottom';g.fillText(cfg.xl,(l+gw-r)/2,gh-6);
+  g.save();g.translate(14,(t+gh-b)/2);g.rotate(-Math.PI/2);g.textBaseline='middle';g.fillText(key==='ldr'&&ldrInv?'1/R / kΩ⁻¹':cfg.yl,0,0);g.restore();
+  const series=key==='rev'?[['in','#f2994a'],['out','#5fd38d']]:[[undefined,'#f2b84b']];
+  for(const [c,colr] of series){const sp=pts.filter(p=>p.c===c).sort((a,b)=>a.x-b.x);
+    if(sp.length>1){g.strokeStyle=colr+'99';g.lineWidth=1.5;g.beginPath();sp.forEach((p,i)=>i?g.lineTo(X(p.x),Y(p.y)):g.moveTo(X(p.x),Y(p.y)));g.stroke();}
+    for(const p of sp){g.beginPath();g.arc(X(p.x),Y(p.y),4,0,TAU);g.fillStyle=colr;g.fill();}}
+  $('#gkey').innerHTML=key==='rev'?'<span class="key" style="background:#f2994a"></span>voltmeter across diode only &nbsp; <span class="key" style="background:#5fd38d"></span>voltmeter across diode + µA-meter':'';
+}
+$('#rec').onclick=()=>{const k=STAGES[stage].exp,r=STAGES[stage].reading();if(r.err){$('#msg').textContent=r.err;return;}
+  if(exps[k].some(d=>d.x===r.x&&d.c===r.c)){$('#msg').textContent='Already recorded at this setting. Change it first.';return;}
+  exps[k].push(r);$('#msg').textContent='Recorded.';renderExp();};
+$('#undo').onclick=()=>{exps[STAGES[stage].exp].pop();renderExp();};
+$('#clr').onclick=()=>{exps[STAGES[stage].exp].length=0;renderExp();};
+$('#axis').onclick=()=>{ldrInv=!ldrInv;renderExp();};
+
+/* ---------- STAGES ---------- */
+const STAGES={};
+
+/* 1 · conductors / insulators / silicon */
+STAGES['1']={tab:'1 · Recall',title:'1 · Which materials have electrons available?',
+ ui:`<label>Material between the plates</label><div class="row seg" id="mat">
+   <button data-v="empty">Empty</button><button data-v="metal">Metal</button><button data-v="noble">Noble gas</button><button data-v="si">Silicon crystal</button></div>
+   <div class="row"><button id="fld">Apply p.d.</button></div>
+   <div class="read"><div>Ammeter <b id="amm">0.00 A</b></div></div>`,
+ info:`<p><b>Recall</b> (from the Electricity app): a p.d. sets up a region of − on one side and + on the other. A charge in between is pushed across, but only if the material has electrons <i>available</i> to move.</p>
+  <ul><li><b>Metal:</b> outer electrons held loosely → free to drift → current.</li>
+  <li><b>Noble gas:</b> full outer shell, electrons held tightly → none available → no current.</li>
+  <li><b>Silicon (cold):</b> every outer electron is locked into a covalent bond with a neighbour → none available → no current.</li></ul>
+  <p>So cold, pure silicon behaves like an insulator. How is that crystal built? → Stage 2.</p>`,
+ init(){S.mat='metal';S.field=false;this.build();},
+ build(){S.ions=[];S.free=[];S.gas=[];S.L=null;
+   if(S.mat==='metal'){for(let c=0;c<12;c++)for(let r=0;r<5;r++)S.ions.push({x:132+c*58,y:135+r*58});for(let i=0;i<75;i++)S.free.push({x:rnd(100,800),y:rnd(108,395),vx:0,vy:0,tc:0});}
+   if(S.mat==='noble')for(let i=0;i<14;i++)S.gas.push({x:rnd(140,760),y:rnd(140,370),vx:rnd(-18,18),vy:rnd(-18,18),ph:rnd(0,TAU)});
+   if(S.mat==='si')S.L=makeLattice(11,5,140,135,62);
+   document.querySelectorAll('#mat button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mat));},
+ bind(){document.querySelectorAll('#mat button').forEach(b=>b.onclick=()=>{S.mat=b.dataset.v;this.build();});
+   $('#fld').onclick=()=>{S.field=!S.field;$('#fld').textContent=S.field?'Remove p.d.':'Apply p.d.';};},
+ update(dt){
+   for(const e of S.free){e.tc-=dt;if(e.tc<=0){const a=Math.random()*TAU;e.vx=Math.cos(a)*45;e.vy=Math.sin(a)*45;e.tc=rnd(.15,.4);}
+     e.x+=(e.vx+(S.field?85:0))*dt;e.y+=e.vy*dt;if(e.y<108||e.y>395)e.vy*=-1;e.y=clamp(e.y,108,395);
+     if(e.x>800)S.field?e.x=100:(e.vx=-Math.abs(e.vx));if(e.x<100)e.vx=Math.abs(e.vx);}
+   for(const g of S.gas){g.x+=g.vx*dt;g.y+=g.vy*dt;if(g.x<130||g.x>770)g.vx*=-1;if(g.y<135||g.y>375)g.vy*=-1;}
+   if(S.L){latStep(S.L,dt,{field:S.field,pairs:0,f:0});tickFlashes(S.L.fl,dt);}
+   $('#amm').textContent=S.field&&S.mat==='metal'?'2.40 A':'0.00 A';},
+ draw(){plates(70,830,100,410,S.field,{battery:true});
+   for(const i of S.ions){circ(i.x,i.y,12,'#5a4320','#c99a4a',1.5);txt('+',i.x,i.y,{s:14,w:'700',c:'#f3d9a6'});}
+   for(const e of S.free)elec(e.x,e.y);
+   for(const g of S.gas){circ(g.x,g.y,10,'#1f3d33','#5fd38d',1.5);txt('Ne',g.x,g.y,{s:9,w:'700'});const dx=S.field?3:0;ctx.setLineDash([2,3]);circ(g.x+dx,g.y,21,null,'rgba(95,211,141,.4)',1);ctx.setLineDash([]);
+     for(let k=0;k<8;k++){const a=g.ph+now*1.2+k*TAU/8;circ(g.x+dx+21*Math.cos(a),g.y+21*Math.sin(a),3,COL.eb);}}
+   if(S.L)drawLattice(S.L);
+   const lab={empty:'Empty space: nothing to carry charge',metal:'Metal: sea of free electrons among fixed + ions',noble:'Noble gas: full outer shells, electrons held tightly',si:'Silicon crystal (cold): all outer electrons locked in covalent bonds'}[S.mat];
+   txt(lab,W/2,470,{s:14,c:COL.acc});
+   if(S.mat==='si')legend(492,[['b','bound electron (in a bond)',200]]);}
+};
+
+/* 2 · build the crystal */
+STAGES['2']={tab:'2 · Build the crystal',title:'2 · Building a silicon crystal',
+ ui:`<div class="row"><button id="add1">Add next atom</button><button id="auto">Build whole crystal</button><button id="rst">Reset</button></div>
+   <div class="read"><div>Silicon atoms <b id="cnt">1</b></div></div>`,
+ info:`<p>Silicon has <b>4 outer (valence) electrons</b>.</p>
+  <ul><li>A second Si atom arrives: each atom shares one electron → a <b>covalent bond</b> = a shared pair.</li>
+  <li>Each atom bonds with 4 neighbours, so it shares 4 pairs and "sees" <b>8 outer electrons</b>, a full, stable shell (like a noble gas).</li>
+  <li>Repeating this builds a regular <b>crystal lattice</b>. (In 3-D it is a tetrahedral arrangement; drawn flat here.)</li></ul>
+  <p>Every outer electron is now tied up in a bond: none available to conduct.</p>`,
+ init(){const L=S.L=makeLattice(9,5,170,120,70);const start=2*9+4,order=[],seen=new Set([start]),q=[start];
+   while(q.length){const i=q.shift();order.push(i);const a=L.atoms[i];for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=a.c+dc,r=a.r+dr;if(c>=0&&r>=0&&c<9&&r<5){const j=r*9+c;if(!seen.has(j)){seen.add(j);q.push(j);}}}}
+   S.order=order;S.n=1;L.atoms.forEach(a=>a.st='none');L.atoms[start].st='in';S.auto=false;S.at=0;S.fl=[];},
+ add(){if(S.n>=S.order.length)return;const a=S.L.atoms[S.order[S.n++]];a.st='fly';a.t=0;const s=Math.floor(Math.random()*4);
+   [a.sx,a.sy]=s===0?[rnd(0,W),-30]:s===1?[rnd(0,W),H+30]:s===2?[-30,rnd(0,H)]:[W+30,rnd(0,H)];},
+ bind(){$('#add1').onclick=()=>this.add();$('#auto').onclick=()=>{S.auto=true;};$('#rst').onclick=()=>this.init();},
+ update(dt){const L=S.L;for(const a of L.atoms)if(a.st==='fly'){a.t+=dt/.9;if(a.t>=1){a.st='in';for(const i of a.bonds){const b=L.bonds[i],o=b.a===L.atoms.indexOf(a)?b.b:b.a;if(o>=0&&L.atoms[o].st==='in')S.fl.push({x:b.x,y:b.y,l:.45});}}}
+   if(S.auto){S.at-=dt;if(S.at<=0){S.at=.28;this.add();if(S.n>=S.order.length)S.auto=false;}}
+   tickFlashes(S.fl,dt);$('#cnt').textContent=L.atoms.filter(a=>a.st==='in').length;},
+ draw(){const L=S.L,inA=i=>i>=0&&L.atoms[i].st==='in';const c0=L.atoms[S.order[0]];
+   const full=c0.bonds.every(i=>{const b=L.bonds[i];return inA(b.a)&&inA(b.b);});
+   for(const b of L.bonds)if(inA(b.a)&&inA(b.b)){const A=L.atoms[b.a],B=L.atoms[b.b],ox=b.h?0:3,oy=b.h?3:0;seg(A.x+ox,A.y+oy,B.x+ox,B.y+oy,COL.bond,1.6);seg(A.x-ox,A.y-oy,B.x-ox,B.y-oy,COL.bond,1.6);}
+   if(full){circ(c0.x,c0.y,52,'rgba(242,184,75,.07)','rgba(242,184,75,.6)',1.5);}
+   for(const b of L.bonds)if(inA(b.a)&&inA(b.b)){const hl=full&&(b.a===S.order[0]||b.b===S.order[0]);bdots(b).forEach(d=>hl?circ(d[0],d[1],3.6,COL.acc):elec(d[0],d[1],false));}
+   L.atoms.forEach((a,ai)=>{if(a.st==='in'){for(const i of a.bonds){const b=L.bonds[i],o=b.a===ai?b.b:b.a;if(!inA(o)){elec(a.x+(b.x-a.x)*.62,a.y+(b.y-a.y)*.62,false);}}atomDisc(a.x,a.y,'Si');}
+     else if(a.st==='fly'){const k=1-(1-a.t)**3,x=a.sx+(a.x-a.sx)*k,y=a.sy+(a.y-a.sy)*k;for(let j=0;j<4;j++)elec(x+22*Math.cos(j*TAU/4),y+22*Math.sin(j*TAU/4),false);atomDisc(x,y,'Si');}});
+   flashes(S.fl,0);
+   if(S.n===1)txt('One silicon atom: 4 outer electrons, ready to share',W/2,460,{s:14,c:COL.acc});
+   else if(full)txt('Highlighted atom: 4 shared pairs = 8 outer electrons → full, stable shell',W/2,470,{s:14,c:COL.acc});}
+};
+
+/* 3a / 3b · intrinsic conduction (heat → thermistor, light → LDR) */
+function makeIntrinsic(mode){const heat=mode==='heat';return{
+ tab:heat?'3a · Heat (thermistor)':'3b · Light (LDR)',title:heat?'3a · Intrinsic conduction: adding heat':'3b · Intrinsic conduction: adding light',exp:heat?'th':'ldr',
+ ui:(heat?`<label>Water-bath temperature θ: <b id="vv"></b></label><input type="range" id="sl" min="-273" max="100" step="1" value="-273">
+     <label style="font-size:12px">Start at −273 °C (no heat energy). Below 0 °C imagine dry ice / liquid nitrogen; the LC experiment uses 0–100 °C.</label>`
+    :`<label>Light intensity E: <b id="vv"></b></label><input type="range" id="sl" min="0" max="1000" step="10" value="0">`)+
+   `<div class="row"><button id="fld">Disconnect ohmmeter</button></div>
+   <div class="read"><div>${heat?'Thermometer':'Light meter'} <b id="r1"></b></div><div>Ohmmeter R <b id="r2"></b></div><div>Free electrons / holes <b id="r3"></b></div></div>`,
+ info:heat?`<p><b>Cold:</b> apply a p.d.: no conduction. Every electron is locked in a bond.</p>
+  <p><b>Add heat:</b> the lattice vibrates; some bonds break, releasing an electron and leaving a gap, a <b>hole</b>. That's an <b>electron–hole pair</b>.</p>
+  <ul><li>Free electrons drift towards the + contact.</li><li>A neighbouring bound electron jumps into a hole, so the hole moves, towards the − contact, <b>opposite</b> to the electrons. A hole behaves like a + charge.</li>
+  <li>More heat → more pairs → more charge carriers → more current for the same V.</li></ul>
+  <p><b>R = V/I</b>: resistance is the voltage per unit current (units V/A = Ω). Same V, bigger I → smaller R. As θ gets bigger, R gets smaller.</p>
+  <p>Carriers coming from the silicon itself = <b>intrinsic conduction</b>. A thermistor uses this.</p>
+  <p><b>Experiment:</b> step θ from 0 °C to 100 °C, record θ and R, plot R against θ. Note it's a curve: R falls but is <i>not</i> inversely proportional to θ.</p>`
+ :`<p>Same lattice, but now the energy comes from <b>light</b>. A photon absorbed by a bond can break it → an electron–hole pair.</p>
+  <ul><li>Brighter light → more photons per second → more pairs → more carriers → smaller R.</li>
+  <li>In the dark: almost no carriers → very large R.</li></ul>
+  <p>This is a <b>light-dependent resistor (LDR)</b>.</p>
+  <p><b>Experiment:</b> vary E, record E and R. R vs E is a curve. Plot <b>1/R</b> (conductance) vs E instead: as E gets bigger, 1/R gets bigger, close to a straight line through the origin.</p>`,
+ init(){S.v=heat?-273:0;S.field=true;S.L=makeLattice(7,5,112,128,64);},
+ bind(){$('#sl').oninput=e=>{S.v=+e.target.value;};$('#fld').onclick=()=>{S.field=!S.field;$('#fld').textContent=S.field?'Disconnect ohmmeter':'Connect ohmmeter (apply p.d.)';};},
+ R(){return heat?R_th(S.v):1/G_ldr(S.v);},
+ pairs(){if(heat){const R=R_th(S.v);return isFinite(R)?Math.round(26*R_th(100)/R):0;}const g=G_ldr(S.v)-1e-6,gm=G_ldr(1000)-1e-6;return Math.round(26*Math.sqrt(g/gm));},
+ reading(){if(!S.field)return{err:'Connect the ohmmeter first.'};const R=this.R();if(!isFinite(R)||R>4e7)return{err:'Ohmmeter reads OL: resistance too large to measure.'};return{x:S.v,y:R/1000};},
+ update(dt){latStep(S.L,dt,{field:S.field,pairs:this.pairs(),f:0,light:heat?0:(S.v>0?S.v/1000*7+.4:0)});tickFlashes(S.L.fl,dt);
+   $('#vv').textContent=heat?S.v+' °C':S.v+' lux';$('#r1').textContent=heat?S.v+' °C':S.v+' lux';$('#r2').textContent=S.field?fmtR(this.R()):'not connected';
+   $('#r3').textContent=S.L.free.length+' / '+S.L.bonds.filter(isHole).length;},
+ draw(){const L=S.L;
+   ctx.fillStyle='#4b5866';ctx.fillRect(50,88,10,330);ctx.fillRect(544,88,10,330);txt('− contact',55,76,{s:12,c:'#7fb0ff'});txt('+ contact',549,76,{s:12,c:'#ff8a8a'});
+   if(S.field){arrow(520,438,85,438,'rgba(242,184,75,.55)',2,9);txt('E field from ohmmeter p.d.',302,452,{s:11.5,c:COL.mute});}
+   drawLattice(L,{amp:heat?2.2*clamp((S.v+273)/373,0,1):0});
+   txt('Zoom: inside the '+(heat?'thermistor':'LDR'),302,30,{s:13,c:COL.mute});
+   // apparatus
+   rrect(600,60,270,86,10,'#141b23','#33455a');txt('Ohmmeter',735,76,{s:12,c:COL.mute});rrect(620,88,230,46,6,'#0c1a10','#1f3a26');
+   txt(S.field?fmtR(this.R()):'— —',735,111,{s:22,w:'700',c:'#7dff9b'});
+   if(heat){const k=clamp(S.v/100,0,1),cold=S.v<0;
+     ctx.fillStyle=cold?'rgba(150,200,255,.35)':`rgba(${60+140*k},${110-30*k},${190-150*k},.55)`;ctx.fillRect(640,265,160,135);
+     ctx.strokeStyle='#8fa3b8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(640,215);ctx.lineTo(640,400);ctx.lineTo(800,400);ctx.lineTo(800,215);ctx.stroke();
+     rrect(625,404,190,14,4,`rgba(${120+135*k},${40},${30},1)`,'#555');txt('heater',720,432,{s:11,c:COL.mute});
+     seg(690,146,690,310,'#c0c8d0',2);seg(700,146,700,310,'#c0c8d0',2);circ(695,318,9,'#3d2a1a','#f2994a',2);
+     rrect(760,190,12,210,6,'#e8eef4',null);const th=clamp((S.v+10)/115,0,1)*190;ctx.fillStyle='#e04040';ctx.fillRect(763,398-th,6,th);circ(766,402,9,'#e04040');
+     txt('θ = '+S.v+' °C',835,250,{s:14,w:'700',a:'left'});seg(695,318,554,88,'rgba(255,255,255,.15)',1,[4,4]);seg(695,318,554,418,'rgba(255,255,255,.15)',1,[4,4]);}
+   else{const k=S.v/1000;const g=ctx.createRadialGradient(740,215,4,740,215,120);g.addColorStop(0,`rgba(255,230,140,${.9*k})`);g.addColorStop(1,'rgba(255,230,140,0)');ctx.fillStyle=g;ctx.fillRect(600,150,280,260);
+     circ(740,215,18,k>0?`rgba(255,${200+55*k},120,${.4+.6*k})`:'#333','#aaa',2);rrect(732,233,16,14,2,'#777');
+     for(let i=-2;i<=2;i++)if(k>0)seg(740+i*8,260,740+i*14,345,`rgba(255,230,140,${.25+.5*k})`,2);
+     circ(740,370,28,'#5a3d2a','#c9884a',2);ctx.beginPath();for(let i=0;i<7;i++){const y=354+i*5;ctx.moveTo(718,y);ctx.lineTo(762,y);}ctx.strokeStyle='#e8c36a';ctx.lineWidth=1.5;ctx.stroke();
+     seg(725,146,725,345,'#c0c8d0',2);seg(755,146,755,345,'#c0c8d0',2);txt('LDR',740,412,{s:12,c:COL.mute});txt('E = '+S.v+' lux',740,440,{s:14,w:'700'});
+     seg(740,370,554,88,'rgba(255,255,255,.15)',1,[4,4]);seg(740,370,554,418,'rgba(255,255,255,.15)',1,[4,4]);}
+   legend(484,heat?[['e','free electron',130],['h','hole',80],['b','bound electron',140]]:[['e','free electron',130],['h','hole',80],['b','bound electron',140],['ph','photon',90]]);}
+};}
+STAGES['3a']=makeIntrinsic('heat');STAGES['3b']=makeIntrinsic('light');
+
+/* 4 / 5 · doping */
+function makeDoped(D){const n=D==='P';return{
+ tab:n?'4 · n-type':'5 · p-type',title:n?'4 · Extrinsic conduction: n-type (Si + P)':'5 · Extrinsic conduction: p-type (Si + B)',
+ ui:(n?`<div class="q">❓ How do we get more loosely bound electrons into the conduction region, without heating the crystal?</div>`
+      :`<div class="q">❓ What if the impurity atom has one electron <i>too few</i> to complete its 4 bonds?</div>`)+
+   `<div class="row"><button id="add">Add a ${n?'phosphorus atom (5 outer e⁻)':'boron atom (3 outer e⁻)'}</button><button id="rst">Pure silicon</button></div>
+   <label>Temperature: <b id="vv"></b></label><input type="range" id="sl" min="-273" max="100" step="1" value="20">
+   <div class="row"><button id="fld">Apply p.d.</button></div>
+   <div class="read">
+    <div>Free electrons (mobile, −) <b id="t1"></b></div><div>Holes (mobile, +) <b id="t2"></b></div>
+    <div>${n?'P⁺ ions (fixed, +)':'B⁻ ions (fixed, −)'} <b id="t3"></b></div>
+    <div style="border-top:1px solid #2a3542;margin-top:4px;padding-top:4px">Net charge of crystal <b id="t4"></b></div>
+    <div>Majority carriers <b id="t5"></b></div></div>`,
+ info:n?`<p><b>Phosphorus</b> has 5 outer electrons. 4 form bonds with Si neighbours; the <b>5th is spare</b>, only loosely bound. A tiny amount of energy (room temperature is plenty) frees it.</p>
+  <ul><li>Adding impurity atoms like this = <b>doping</b>. It gives many extra free electrons: <b>extrinsic conduction</b>.</li>
+  <li>The P atom left behind is a <b>fixed P⁺ ion</b>: it is locked in the lattice and cannot move.</li>
+  <li>Heat still makes electron–hole pairs, but there are always <b>more electrons than holes</b>: majority carriers = electrons, minority = holes → <b>n-type</b> (n for negative carriers).</li></ul>
+  <p><b>Every atom is neutral:</b> Si has 14 protons and 14 electrons; P has 15 and 15. The freed electron is still inside the crystal, so the n-type crystal is <b>neutral</b> overall. Watch the tally.</p>`
+ :`<p><b>Boron</b> has only 3 outer electrons, so one of its 4 bonds is an electron short: a <b>hole</b>.</p>
+  <ul><li>A neighbouring bound electron easily jumps in. The hole moves away and the B atom becomes a <b>fixed B⁻ ion</b>.</li>
+  <li>Each boron atom adds one hole → <b>majority carriers = holes</b>, minority = electrons (from heat) → <b>p-type</b> (p for positive carriers).</li>
+  <li>With a p.d., holes drift towards the − plate (as bound electrons hop the other way).</li></ul>
+  <p><b>Every atom is neutral:</b> B has 5 protons and 5 electrons. The p-type crystal is <b>neutral</b> overall: the + of every mobile hole is balanced by a B⁻ ion.</p>`,
+ init(){S.v=20;S.field=false;S.L=makeLattice(11,5,140,140,62);},
+ bind(){$('#sl').oninput=e=>{S.v=+e.target.value;};$('#fld').onclick=()=>{S.field=!S.field;$('#fld').textContent=S.field?'Remove p.d.':'Apply p.d.';};
+   $('#rst').onclick=()=>{S.L=makeLattice(11,5,140,140,62);};
+   $('#add').onclick=()=>{const L=S.L,ds=L.atoms.filter(a=>a.type!=='Si');if(ds.length>=6)return;
+     const c=L.atoms.filter(a=>a.type==='Si'&&a.c>0&&a.c<L.cols-1&&!ds.some(d=>Math.abs(d.c-a.c)+Math.abs(d.r-a.r)<3));if(!c.length)return;const a=pick(c);a.type=D;a.age=0;
+     if(n)a.spare='bound';else{const bs=a.bonds.map(i=>L.bonds[i]).filter(b=>b.e===2&&!b.busy&&!b.inc);if(bs.length){const b=pick(bs);b.e=1;b.ht=1.6;}}};},
+ update(dt){const L=S.L;latStep(L,dt,{field:S.field,pairs:pairsT(S.v),f:donorF(S.v)});tickFlashes(L.fl,dt);
+   const fe=L.free.length+L.anims.filter(a=>a.k==='dcap').length,ho=L.bonds.filter(isHole);
+   const Bs=L.atoms.filter(a=>a.type==='B'),bound=Bs.filter(a=>a.bonds.some(i=>isHole(L.bonds[i]))).length;
+   const ions=n?L.atoms.filter(a=>a.type==='P'&&a.spare!=='bound').length:Bs.length-bound;const mh=ho.length-(n?0:bound);
+   $('#vv').textContent=S.v+' °C';$('#t1').textContent=fe;$('#t2').textContent=mh+(bound&&!n?`  (+${bound} still bound to B)`:'');$('#t3').textContent=ions;
+   const pos=n?ions+mh:mh,neg=n?fe:fe+ions;$('#t4').textContent=`(+${pos}) + (−${neg}) = ${pos-neg}`;
+   $('#t5').textContent=fe>mh?'electrons → n-type':mh>fe?'holes → p-type':'equal (intrinsic)';},
+ draw(){plates(70,830,105,418,S.field,{battery:true});drawLattice(S.L,{amp:1.6*clamp((S.v+273)/373,0,1)});
+   legend(491,n?[['e','free electron',130],['h','hole',70],['b','bound electron',135]]:[['e','free electron',130],['h','hole',70],['b','bound electron',135]]);
+   txt(n?'P: 4 bonds + 1 spare electron (dashed orbit) → once freed, P becomes a fixed P⁺ ion':'B: 3 electrons → one bond has a hole → once the hole moves off, B becomes a fixed B⁻ ion',W/2,470,{s:12.5,c:COL.acc});}
+};}
+STAGES['4']=makeDoped('P');STAGES['5']=makeDoped('B');
+
+/* 6 / 7 · p–n junction */
+const J={x0:60,x1:840,xj:450,y0:64,y1:224,cols:12,rows:5,h0:1.6};J.cw=(J.xj-J.x0)/J.cols;J.rh=(J.y1-J.y0)/J.rows;
+function jSites(){const a=[];for(const s of['p','n'])for(let k=0;k<J.cols;k++)for(let r=0;r<J.rows;r++)a.push({s,k,r,x:s==='p'?J.xj-(k+.5)*J.cw:J.xj+(k+.5)*J.cw,y:J.y0+(r+.5)*J.rh,ph:Math.random()*TAU});return a;}
+function polyLen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L;}
+function polyAt(p,s){for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(s<=d){const k=s/d;return[p[i-1][0]+(p[i][0]-p[i-1][0])*k,p[i-1][1]+(p[i][1]-p[i-1][1])*k];}s-=d;}return p[p.length-1];}
+function makeJunction(fwd){return{
+ tab:fwd?'6 · p–n junction (forward)':'7 · Reverse bias',title:fwd?'6 · The p–n junction and forward bias':'7 · Reverse bias',exp:fwd?'fwd':'rev',
+ ui:(fwd?`<div class="row"><button id="join">Bring p-type and n-type together</button></div>`:'')+
+   `<label>Voltmeter reading V: <b id="vv"></b><br><span style="font-size:12px">Drag the sliding contact on the rheostat, or use the controls below.${fwd?' (Capped at 0.80 V to protect the diode.)':''}</span></label><input type="range" id="sl" min="0" max="${fwd?.8:52}" step="${fwd?.02:.2}" value="0">
+   <div class="row">${fwd?'<button data-d="-0.1">−0.1 V</button><button data-d="0.1">+0.1 V</button><button data-d="-0.02">−0.02</button><button data-d="0.02">+0.02</button>'
+     :'<button data-d="-5">−5 V</button><button data-d="-1">−1 V</button><button data-d="1">+1 V</button><button data-d="5">+5 V</button><button data-d="0.2">+0.2</button>'}</div>`+
+   (fwd?'':`<label>Voltmeter connected across:</label><div class="row seg" id="vm"><button data-v="in">diode only</button><button data-v="out">diode + µA-meter</button></div>`)+
+   `<div class="read"><div>Voltmeter <b id="r1"></b></div><div>Ammeter <b id="r2"></b></div>${fwd?'':'<div>…current in diode <b id="r4"></b></div><div>…current in voltmeter <b id="r5"></b></div>'}<div>Junction voltage <b id="r3"></b></div></div>`,
+ info:fwd?`<ol style="padding-left:18px;margin:0 0 8px">
+  <li><b>Join them:</b> free electrons near the junction cross from n to p and fill holes. Both carriers disappear.</li>
+  <li>Left behind: fixed <b>P⁺ ions</b> on the n side and fixed <b>B⁻ ions</b> on the p side, with no mobile carriers: the <b>depletion layer</b>.</li>
+  <li>These ions set up a <b>junction voltage (≈0.6 V)</b> that repels further electrons. Once it is set up, no more electrons can cross.</li>
+  <li><b>Forward bias</b> (p to +, n to −): the applied V opposes the junction voltage. Step V up by 0.1 V: the depletion layer narrows and vanishes at ≈0.6 V. Above that, current flows and rises steeply.</li></ol>
+  <p><b>Experiment:</b> the rheostat is a <b>potential divider</b>: the battery fixes the potentials at its ends, and the slider picks any potential in between to plug the diode into. Record V and I and plot I against V.</p>`
+ :`<p><b>Battery reversed:</b> p to −, n to +. The applied V now <i>adds</i> to the junction voltage.</p>
+  <ul><li>Carriers are pulled away from the junction: the depletion layer <b>widens</b> and the junction voltage grows to match the applied V.</li>
+  <li>Almost no current: only a tiny leakage (µA or less). The diode's resistance is huge.</li>
+  <li>At the <b>breakdown voltage</b> (≈50 V here) the field is so strong that carriers are torn free and multiply (avalanche) → current rises suddenly.</li></ul>
+  <p><b>Watch the meters:</b> with the voltmeter across the diode only, the µA-meter also carries the <b>voltmeter's</b> current (V/10 MΩ), which is far bigger than the diode's. So it measures the voltmeter, not the diode! Connect the voltmeter across <b>diode + µA-meter</b> so the ammeter carries only the diode current.</p>`,
+ init(){S.sites=jSites();S.V=0;S.vm='in';S.parts=[];S.fl=[];S.cross=[];S.ph={};
+   if(fwd){S.gap=70;S.joining=false;S.forming=false;S.formed=false;S.h=0;S.gone=[false,false];}else{S.gap=0;S.formed=true;S.h=J.h0;S.gone=[false,false];}},
+ setV(v){S.V=Math.round(clamp(v,0,fwd?.8:52)*100)/100;$('#sl').value=S.V;},
+ bind(){$('#sl').oninput=e=>this.setV(+e.target.value);document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>this.setV(S.V+ +b.dataset.d));
+   if(fwd)$('#join').onclick=()=>{if(!S.joining)S.joining=true;};
+   if(!fwd)document.querySelectorAll('#vm button').forEach(b=>b.onclick=()=>{S.vm=b.dataset.v;});
+   this.enable();},
+ enable(){const on=S.formed;$('#sl').disabled=!on;document.querySelectorAll('[data-d]').forEach(b=>b.disabled=!on);if(fwd)$('#join').disabled=S.joining;},
+ cur(){const V=S.V;if(fwd){const Id=Id_f(V),Iv=V/RV;return{Id,Iv,Ia:Id+Iv};}const Id=V===0?0:Id_r(V),Iv=V/RV;return{Id,Iv,Ia:Id+(S.vm==='in'?Iv:0)};},
+ reading(){if(!S.formed)return{err:'Bring the p-type and n-type together first.'};const c=this.cur();
+   if(fwd){const mA=c.Ia*1e3;if(mA>199.99)return{err:'Ammeter overload.'};return{x:S.V,y:+mA.toFixed(2)};}
+   const uA=c.Ia*1e6;if(uA>199.99)return{err:'µA-meter overload: past breakdown.'};return{x:S.V,y:+uA.toFixed(2),c:S.vm};},
+ update(dt){
+   if(fwd&&S.joining&&S.gap>0){S.gap=Math.max(0,S.gap-dt*45);if(S.gap===0){S.forming=true;}}
+   if(S.forming){S.h=Math.min(J.h0,S.h+dt*.4);
+     for(let k=0;k<2;k++)if(!S.gone[k]&&S.h>=k*.8+.05){S.gone[k]=true;for(let r=0;r<J.rows;r++){const y=J.y0+(r+.5)*J.rh;S.cross.push({x0:J.xj+(k+.5)*J.cw+6,x1:J.xj-(k+.5)*J.cw+6,y,t:rnd(-.3,0)});}}
+     if(S.h>=J.h0&&!S.cross.length){S.forming=false;S.formed=true;this.enable();}}
+   for(let i=S.cross.length-1;i>=0;i--){const c=S.cross[i];c.t+=dt/1.1;if(c.t>=1){S.cross.splice(i,1);S.fl.push({x:c.x1,y:c.y,l:.45});}}
+   if(S.formed&&!S.forming){const V=S.V,tgt=fwd?J.h0*Math.sqrt(Math.max(0,.6-V)/.6):Math.min(11.6,J.h0*Math.pow((.6+V)/.6,.4));S.h+=(tgt-S.h)*Math.min(1,dt*5);S.gone=[false,false];}
+   const c=this.cur();
+   // carrier streams in the junction picture
+   if(S.formed){let rate=0;if(fwd)rate=Math.min(26,c.Id*1e3*3);else if(S.V>=48)rate=Math.min(30,c.Id*1e6*.6);
+     S.acc=(S.acc||0)+rate*dt;while(S.acc>=1){S.acc--;const r=Math.floor(Math.random()*J.rows),y=J.y0+(r+.5)*J.rh+rnd(-8,8);
+       if(fwd){const m=J.xj+rnd(-70,40);S.parts.push({t:'e',x:J.x1,y,vx:-150,m});S.parts.push({t:'h',x:J.x0,y:J.y0+(Math.floor(Math.random()*J.rows)+.5)*J.rh+rnd(-8,8),vx:150,m});}
+       else{const xe=J.xj-S.h*J.cw+rnd(0,S.h*J.cw);S.parts.push({t:'e',x:xe,y,vx:60,m:J.x1});S.parts.push({t:'h',x:xe,y:y+rnd(-6,6),vx:-60,m:J.x0});S.fl.push({x:xe,y,l:.45,c:'255,240,180'});}}}
+   for(let i=S.parts.length-1;i>=0;i--){const p=S.parts[i];if(!fwd)p.vx*=1+dt*1.5;p.x+=p.vx*dt;
+     const done=fwd?(p.t==='e'?p.x<=p.m:p.x>=p.m):(p.vx>0?p.x>=p.m:p.x<=p.m);if(done){S.parts.splice(i,1);if(fwd&&p.t==='e')S.fl.push({x:p.x,y:p.y,l:.45,c:'180,180,255'});}}
+   tickFlashes(S.fl,dt);
+   // conventional-current dots in the circuit
+   const sp=I=>fwd?Math.min(150,90*Math.sqrt(Math.max(0,I)/.04)):Math.min(160,90*Math.sqrt(Math.max(0,I)/5e-5)),dir=fwd?1:-1;
+   S.ph.tot=(S.ph.tot||0)+sp(c.Ia)*dt*dir;S.ph.d=(S.ph.d||0)+sp(c.Id)*dt*dir;S.ph.v=(S.ph.v||0)+sp(c.Iv)*dt*dir;
+   $('#vv').textContent=S.V.toFixed(2)+' V';$('#r1').textContent=S.formed?S.V.toFixed(2)+' V':'—';
+   if(fwd){const mA=c.Ia*1e3;$('#r2').textContent=S.formed?(mA>199.99?'OVERLOAD':mA.toFixed(2)+' mA'):'—';}
+   else{const uA=c.Ia*1e6;$('#r2').textContent=uA>199.99?'OVERLOAD':uA.toFixed(2)+' µA';$('#r4').textContent=(c.Id*1e6).toFixed(2)+' µA';$('#r5').textContent=(c.Iv*1e6).toFixed(2)+' µA';
+     document.querySelectorAll('#vm button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.vm));}
+   $('#r3').textContent=S.formed?(fwd?Math.max(0,.6-S.V):.6+S.V).toFixed(2)+' V':S.forming?(.6*(S.h/J.h0)**2).toFixed(2)+' V':'—';
+   if(fwd)this.enable();},
+ draw(){
+   const g=S.gap/2;
+   // blocks
+   rrect(J.x0-g-4,J.y0-4,J.xj-J.x0+4,J.y1-J.y0+8,6,'rgba(242,153,74,.06)','#5a4a3a');rrect(J.xj+g,J.y0-4,J.x1-J.xj+4,J.y1-J.y0+8,6,'rgba(167,123,255,.06)','#4a3a6a');
+   txt('p-type (Si + B)',J.x0-g+70,J.y0-14,{s:13,w:'700',c:'#f2994a'});txt('n-type (Si + P)',J.x1+g-70,J.y0-14,{s:13,w:'700',c:'#a77bff'});
+   if(S.h>.02){const w=S.h*J.cw;ctx.fillStyle='rgba(242,184,75,.12)';ctx.fillRect(J.xj-w,J.y0-4,2*w,J.y1-J.y0+8);seg(J.xj-w,J.y0-4,J.xj-w,J.y1+4,'rgba(242,184,75,.6)',1,[4,3]);seg(J.xj+w,J.y0-4,J.xj+w,J.y1+4,'rgba(242,184,75,.6)',1,[4,3]);
+     const wa=Math.min(w,230);txt('depletion layer',J.xj,J.y0-30,{s:12,c:COL.acc});if(w>30){arrow(J.xj+wa-8,J.y0-14,J.xj-wa+8,J.y0-14,COL.acc,1.8,7);txt('E',J.xj-wa-4,J.y0-14,{s:12,w:'700',c:COL.acc,a:'right'});}}
+   for(const s of S.sites){const x=s.x+(s.s==='p'?-g:g),hid=(S.gone[s.k]&&s.k<2)||(S.formed&&!S.forming&&s.k+.5<S.h);
+     const inDep=hid;circ(x-7,s.y,6,s.s==='p'?(inDep?'#2f6fd0':'#26384f'):(inDep?'#d04040':'#4a2626'),null);txt(s.s==='p'?'−':'+',x-7,s.y-.5,{s:11,w:'800'});
+     if(!hid){const jx=3*Math.sin(now*2.1+s.ph),jy=3*Math.cos(now*1.7+s.ph);s.s==='p'?hole(x+7+jx,s.y+jy):elec(x+7+jx,s.y+jy);}}
+   for(const c of S.cross)if(c.t>0)elec(c.x0+(c.x1-c.x0)*c.t,c.y);
+   for(const p of S.parts)p.t==='e'?elec(p.x,p.y):hole(p.x,p.y);
+   flashes(S.fl,0);
+   // legend (custom)
+   const ly=244;circ(250,ly,6,'#2f6fd0');txt('−',250,ly-.5,{s:11,w:'800'});txt('fixed B⁻ ion',262,ly,{a:'left',s:12,c:COL.mute});hole(370,ly);txt('hole',382,ly,{a:'left',s:12,c:COL.mute});
+   circ(440,ly,6,'#d04040');txt('+',440,ly-.5,{s:11,w:'800'});txt('fixed P⁺ ion',452,ly,{a:'left',s:12,c:COL.mute});elec(560,ly);txt('free electron',572,ly,{a:'left',s:12,c:COL.mute});
+   if(fwd&&!S.joining)txt('Each block is neutral on its own. Press "Bring p-type and n-type together".',W/2,16,{s:14,c:COL.acc});
+   else if(S.forming)txt('Electrons cross n → p and fill holes… exposed ions build up the junction voltage',W/2,16,{s:14,c:COL.acc});
+   else if(S.formed){const Vj=fwd?Math.max(0,.6-S.V):.6+S.V;txt(`Junction voltage ${Vj.toFixed(2)} V`+(fwd&&S.V>=.6?' : depletion layer gone, current flows':!fwd&&S.V>=49.6?' : BREAKDOWN':''),W/2,16,{s:14,w:'700',c:COL.acc});}
+   this.circuit();},
+ circuit(){
+   const frac=S.V/(fwd?2:60),xs=150+frac*400,c=this.cur(),tap=!fwd&&S.vm==='out'?610:715,wc=COL.wire;
+   // rheostat & battery
+   rrect(150,332,400,16,3,'#2a2216','#b08850');for(let x=160;x<550;x+=12)seg(x,334,x+6,346,'#6a5232',1);
+   arrow(xs,300,xs,329,'#e8e8e8',2,7);rrect(xs-9,286,18,14,4,S.drag?COL.acc:'#e8e8e8',null);txt('⇆',xs,293,{s:11,w:'800',c:'#111'});if(S.formed&&!S.drag&&S.V===0)txt('drag the slider →',xs+16,286,{a:'left',s:11.5,c:COL.acc});
+   seg(150,340,150,460,wc);seg(550,340,550,410,wc);seg(150,410,340,410,wc);seg(360,410,550,410,wc);
+   const L1=fwd?340:360,L2=fwd?360:340;seg(L1,400,L1,420,'#ddd',5);seg(L2,394,L2,426,'#ddd',2);
+   txt(fwd?'2 V':'60 V (reversed)',350,436,{s:12,c:COL.mute});txt(fwd?'0 V':'+60 V',140,322,{a:'right',s:12,c:fwd?'#7fb0ff':'#ff8a8a'});txt(fwd?'+2 V':'0 V',560,322,{a:'left',s:12,c:fwd?'#ff8a8a':'#7fb0ff'});
+   txt('rheostat as potential divider',350,365,{s:11.5,c:COL.mute});
+   // branch
+   const main=[[xs,300],[tap,300]],dio=[[tap,300],[805,300]],vlp=[[tap,300],[tap,266],[805,266],[805,300]],ret=[[805,300],[860,300],[860,465],[150,465],[150,410]];
+   poly([[xs,300],[634,300]],wc);poly([[666,300],[745,300]],wc);poly([[775,300],[860,300],[860,465],[150,465],[150,410]],wc);
+   poly([[tap,300],[tap,266],[744,266]],wc);poly([[776,266],[805,266],[805,300]],wc);circ(tap,300,3,wc);circ(805,300,3,wc);circ(150,410,3,wc);
+   circ(650,300,16,'#0b1016',wc,2);txt(fwd?'mA':'µA',650,300,{s:11,w:'700'});circ(760,266,16,'#0b1016',wc,2);txt('V',760,266,{s:13,w:'700'});
+   ctx.beginPath();ctx.moveTo(747,288);ctx.lineTo(747,312);ctx.lineTo(772,300);ctx.closePath();ctx.fillStyle='#ddd';ctx.fill();seg(773,287,773,313,'#ddd',3);
+   txt('p',740,320,{s:11,c:'#f2994a'});txt('n',782,320,{s:11,c:'#a77bff'});txt('diode',760,332,{s:11,c:COL.mute});
+   // meter faces
+   rrect(606,340,88,20,4,'#0c1a10','#1f3a26');const a=fwd?(c.Ia*1e3>199.99?'OVER':(c.Ia*1e3).toFixed(2)+' mA'):(c.Ia*1e6>199.99?'OVER':(c.Ia*1e6).toFixed(2)+' µA');txt(S.formed?a:'—',650,350,{s:12,w:'700',c:'#7dff9b'});
+   rrect(812,254,84,22,4,'#0c1a10','#1f3a26');txt(S.formed?S.V.toFixed(2)+' V':'—',854,265,{s:12,w:'700',c:'#7dff9b'});
+   // conventional current dots
+   if(S.formed){const dots=(p,ph)=>{const L=polyLen(p),s0=((ph%22)+22)%22;for(let s=s0;s<L;s+=22){const q=polyAt(p,s);circ(q[0],q[1],2.6,'#ffd166');}};
+     dots(main,S.ph.tot);dots(dio,S.ph.d);dots(vlp,S.ph.v);dots(ret,S.ph.tot);
+     txt('• conventional current (dot speed ∝ current)',700,486,{s:11.5,c:'#ffd166'});}
+   if(!fwd)txt(S.vm==='in'?'µA-meter carries diode current + voltmeter current':'µA-meter carries diode current only',350,486,{s:12,c:S.vm==='in'?'#f2994a':'#5fd38d'});}
+};}
+STAGES['6']=makeJunction(true);STAGES['7']=makeJunction(false);
+
+/* ---------- shell ---------- */
+const ORDER=['1','2','3a','3b','4','5','6','7'];
+$('#tabs').innerHTML=ORDER.map(k=>`<button data-k="${k}">${STAGES[k].tab}</button>`).join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.k));
+function go(k){stage=k;S={};const st=STAGES[k];document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $('#stTitle').textContent=st.title;$('#controls').innerHTML=st.ui;$('#info').innerHTML=st.info;$('#msg').textContent='';st.init();st.bind&&st.bind();renderExp();}
+function cxy(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
+function onRheo(x,y){return(stage==='6'||stage==='7')&&S.formed&&x>140&&x<560&&y>278&&y<360;}
+function dragTo(x){const st=STAGES[stage],fwd=stage==='6',f=clamp((x-150)/400,0,1),step=fwd?.02:.2;st.setV(Math.round(f*(fwd?2:60)/step)*step);}
+cv.addEventListener('pointerdown',e=>{const[x,y]=cxy(e);if(onRheo(x,y)){S.drag=true;cv.setPointerCapture(e.pointerId);dragTo(x);e.preventDefault();}});
+cv.addEventListener('pointermove',e=>{const[x,y]=cxy(e);if(S.drag)dragTo(x);else cv.style.cursor=onRheo(x,y)?'ew-resize':'default';});
+cv.addEventListener('pointerup',()=>{S.drag=false;});cv.addEventListener('pointercancel',()=>{S.drag=false;});
+cv.style.touchAction='none';
+let last=performance.now();
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;now+=dt;const st=STAGES[stage];st.update(dt);ctx.clearRect(0,0,W,H);st.draw();requestAnimationFrame(frame);}
+go('1');requestAnimationFrame(frame);
+</script>
+</body>
+</html>
