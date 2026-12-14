@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Domestic electricity applet</title>
-<meta name="claude:search" content="An interactive physics applet on domestic electricity in seven tabbed scenes: high-voltage transmission with a step-by-step I²R power-loss calculation, house wiring with live, neutral and earth bars, an earthed kettle with a live-to-body fault and electric shock, live, neutral and earth ring circuits, how an MCB trips magnetically and thermally, how an RCD current transformer senses imbalance, how a neon phase tester works, and why metal pipes, taps and water tanks are bonded to earth. Animated wires show current flow. Each tab ends with three check-your-understanding questions. A Leaving Certificate physics teaching aid.">
+<meta name="claude:search" content="An interactive physics applet on domestic electricity in seven tabbed scenes: high-voltage transmission with a step-by-step I²R power-loss calculation, house wiring with live, neutral and earth bars, an earthed kettle with a live-to-body fault and electric shock, live, neutral and earth ring circuits, how an MCB trips magnetically and thermally, how an RCD current transformer senses imbalance, how a neon phase tester works, and why metal pipes, taps and water tanks are bonded to earth. Animated wires show current flow. Each tab ends with check-your-understanding questions. The earthing tab includes the brown-right, blue-left rule for wiring a plug. A Leaving Certificate physics teaching aid.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -216,8 +216,9 @@ canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
 <rect x="112" y="286" width="40" height="30" rx="6" fill="#d9d9d9" stroke="#999"/>
 <g id="burst" style="transform-origin:175px 166px;transform:scale(0)"><circle cx="175" cy="166" r="48" fill="url(#bst)"/><path d="M175 120 V100 M175 212 V232 M130 166 H110 M220 166 H240 M144 135 L130 121 M206 135 L220 121 M144 197 L130 211 M206 197 L220 211" stroke="#ffeb3b" stroke-width="4" stroke-linecap="round"/></g>
 <g id="smoke" opacity="0" fill="#888"><circle cx="180" cy="120" r="8"/><circle cx="190" cy="104" r="11"/><circle cx="182" cy="84" r="13"/></g>
-<text x="210" y="168" font-size="12">fuse 13 A</text>
+<text x="190" y="160" font-size="12">fuse 13 A</text><text x="190" y="174" font-size="12" style="fill:var(--L)">on the live</text>
 <g id="brk" style="display:none"><rect x="338" y="384" width="28" height="16" fill="var(--card)"/><path d="M342 380 l20 22 M362 380 l-20 22" stroke="var(--r)" stroke-width="3"/><text x="352" y="460" text-anchor="middle" style="fill:var(--r);font-weight:600">earth wire broken</text></g>
+<g font-size="11" font-weight="800"><text x="58" y="250" style="fill:var(--N)">N blue</text><text x="160" y="252" style="fill:var(--L)">L brown</text><text x="142" y="128" style="fill:var(--E)">E</text></g>
 <g id="cover" style="transition:opacity .4s"><rect x="48" y="110" width="164" height="200" rx="18" fill="#2a2d31"/><text x="130" y="214" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:15px">Plug</text></g>
 <path d="M4 440 H32 M9 448 H27 M14 456 H22" stroke="currentColor" stroke-width="2.5"/><text x="36" y="458">earth</text>
 <!-- kettle -->
@@ -255,6 +256,12 @@ canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
 <div class="pan">
 <div class="ctl"><button id="cov" aria-pressed="false">Show inside plug</button><button id="k0">Normal use</button></div>
 <div class="ctl"><button class="warn" data-s="a">a) No earth: person touches</button><button class="warn" data-s="b">b) Earthed: fuse melts</button><button class="warn" data-s="c">c) Earthed: MCB trips</button></div>
+<div class="eq" style="border-color:var(--L)"><h3>Wiring a plug: remember</h3>
+<p>Look at the plug from the back with the cover off and the cable at the bottom.</p>
+<p><b style="color:var(--L)">bRown → Right</b>: brown is the <b>live</b>. It goes to the right-hand terminal, which is connected through the <b>fuse</b>.</p>
+<p><b style="color:var(--N)">bLue → Left</b>: blue is the <b>neutral</b>. It goes to the left-hand terminal.</p>
+<p><b style="color:var(--E)">Green/yellow → top</b>: the <b>earth</b> goes to the top centre terminal, the longest pin.</p>
+<p class="note">Old colours: <b style="color:#c92a2a">Red</b> (live) → Right and <b>bLack</b> (neutral) → Left, with green for earth. You may still see these in older houses.</p></div>
 <div class="msg" id="m3" aria-live="polite">Choose a scenario. Each one starts with a fault: the live wire comes loose and touches the metal body.</div>
 <div class="eq"><h3>Reading the equation</h3>
 <p><i>I</i> = <i>V</i>/<i>R</i>: <i>R</i> is below the line, so as <i>R</i> gets smaller, <i>I</i> gets bigger.</p>
@@ -711,6 +718,7 @@ house:[
 kettle:[
 ["The earth wire of a kettle is connected to:",["The metal body","The heating element","The neutral pin","The fuse"],0,"It bonds the metal body to earth, so the body can never sit at a dangerous voltage."],
 ["The kettle is earthed and the live wire touches its body. Why does the fuse melt?",["A large current flows through the low-resistance earth path and heats the fuse","The voltage rises above 230 V","The earth wire pushes current back into the live","The water boils dry"],0,"I = V/R with R very small gives hundreds of amps. The fuse heats (P = I²R) and melts."],
+["When wiring a plug, where does the brown wire go?",["To the right-hand terminal, through the fuse","To the left-hand terminal","To the top terminal","To the cord grip"],0,"bRown → Right. Brown is the live, and the live is the wire that passes through the fuse."],
 ["With no earth, a person of resistance 4600 Ω touches a kettle body at 230 V. Why does the 13 A fuse not save them?",["The current is only about 0.05 A, far too small to melt a 13 A fuse","The fuse is in the neutral","The person's resistance is zero","Fuses only work on DC"],0,"I = V/R = 230/4600 = 0.05 A. That can kill, but it is nowhere near 13 A. Only an RCD (30 mA) responds."]],
 ring:[
 ["A heater draws 20 A from a socket halfway round a ring circuit. What current flows in each half of the live ring?",["5 A","10 A","20 A","40 A"],1,"The current splits equally between the two paths: 20/2 = 10 A each."],
