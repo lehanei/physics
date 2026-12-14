@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Domestic electricity applet</title>
-<meta name="claude:search" content="An interactive physics applet on domestic electricity in seven tabbed scenes: high-voltage transmission with a step-by-step I²R power-loss calculation, house wiring with live, neutral and earth bars, an earthed kettle with a live-to-body fault and electric shock, live, neutral and earth ring circuits, how an MCB trips magnetically and thermally, how an RCD current transformer senses imbalance, how a neon phase tester works, and why metal pipes, taps and water tanks are bonded to earth. Animated wires show current flow. A Leaving Certificate physics teaching aid.">
+<meta name="claude:search" content="An interactive physics applet on domestic electricity in seven tabbed scenes: high-voltage transmission with a step-by-step I²R power-loss calculation, house wiring with live, neutral and earth bars, an earthed kettle with a live-to-body fault and electric shock, live, neutral and earth ring circuits, how an MCB trips magnetically and thermally, how an RCD current transformer senses imbalance, how a neon phase tester works, and why metal pipes, taps and water tanks are bonded to earth. Animated wires show current flow. Each tab ends with three check-your-understanding questions. A Leaving Certificate physics teaching aid.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -80,6 +80,13 @@ i{font-family:"Times New Roman",serif;font-size:1.08em}
 .calc p{margin:0 0 4px}.calc .ans{font-weight:800}
 .grid{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
 canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
+.quiz{grid-column:1/-1;border-top:4px solid var(--y);padding-top:16px;margin-top:6px}
+.quiz h3{font-size:22px;margin:0 0 4px}.qq{margin:14px 0 18px}.qq p{margin:0 0 8px;font-weight:600}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.opts button{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button.ok{border-color:var(--E);background:light-dark(#d3f9d8,#173a22)}.opts button.no{border-color:var(--r);background:light-dark(#ffe3e3,#3d1a1a)}
+.why{margin:8px 0 0;font-size:15px}.why b{margin-right:4px}
+
 </style>
 <main><div class="wrap">
 
@@ -691,6 +698,46 @@ if(live&&bd&&!tm8)tm8=setTimeout(()=>{tm8=0;if(fl8&&bd&&!tr8){tr8=true;s8()}},18
 $('b8').addEventListener('click',()=>{bd=!bd;tr8=false;s8()});
 $('f8').addEventListener('click',()=>{fl8=!fl8;tr8=false;clearTimeout(tm8);tm8=0;s8()});
 $('h8').addEventListener('click',()=>{tch=!tch;s8()});s8();
+/* quizzes */
+const Q={
+transmission:[
+["The current in a transmission line is cut to 1/10 of its value. What happens to the power lost as heat?",["It falls to 1/10","It falls to 1/100","It falls to 1/1000","It increases 10 times"],1,"P = I²R. I is squared, so (1/10)² = 1/100 of the loss."],
+["Why is electricity transmitted at very high voltage?",["So the current is smaller and less power is lost as heat","So the electricity travels faster","Because high voltage lowers the resistance of the line","So that homes receive a high voltage"],0,"For a fixed power, I = P/V. A bigger V gives a smaller I, and the loss I²R falls with the square of I."],
+["A station sends 1 MW at 10 kV through a line of resistance 5 Ω. What power is lost in the line?",["500 W","5,000 W","50,000 W","500,000 W"],2,"I = P/V = 1,000,000/10,000 = 100 A. P = I²R = 100² × 5 = 50,000 W."]],
+house:[
+["In normal use, which wire carries the current back from an appliance to the distribution board?",["Live","Neutral","Earth","None of them"],1,"Current goes out on the live and comes back on the neutral. The earth only carries current when there is a fault."],
+["The MCBs in a distribution board are fitted in which wire?",["Live","Neutral","Earth","All three"],0,"They sit on the live bar. Breaking the live disconnects the appliance from the 230 V supply."],
+["A 9.2 kW shower runs on 230 V. What current does it draw?",["4 A","25 A","40 A","2,116 A"],2,"I = P/V = 9,200/230 = 40 A. That is why it needs its own radial circuit and a 40 A MCB."]],
+kettle:[
+["The earth wire of a kettle is connected to:",["The metal body","The heating element","The neutral pin","The fuse"],0,"It bonds the metal body to earth, so the body can never sit at a dangerous voltage."],
+["The kettle is earthed and the live wire touches its body. Why does the fuse melt?",["A large current flows through the low-resistance earth path and heats the fuse","The voltage rises above 230 V","The earth wire pushes current back into the live","The water boils dry"],0,"I = V/R with R very small gives hundreds of amps. The fuse heats (P = I²R) and melts."],
+["With no earth, a person of resistance 4600 Ω touches a kettle body at 230 V. Why does the 13 A fuse not save them?",["The current is only about 0.05 A, far too small to melt a 13 A fuse","The fuse is in the neutral","The person's resistance is zero","Fuses only work on DC"],0,"I = V/R = 230/4600 = 0.05 A. That can kill, but it is nowhere near 13 A. Only an RCD (30 mA) responds."]],
+ring:[
+["A heater draws 20 A from a socket halfway round a ring circuit. What current flows in each half of the live ring?",["5 A","10 A","20 A","40 A"],1,"The current splits equally between the two paths: 20/2 = 10 A each."],
+["The current in a cable is halved. The heat produced in that cable is:",["Halved","A quarter","The same","Doubled"],1,"P = I²R, so heat ∝ I². (½)² = ¼."],
+["How many rings of wire does a ring circuit have?",["One: live","Two: live and neutral","Three: live, neutral and earth","Four"],2,"Live, neutral and earth each form a loop that starts and ends at the board, and every socket connects to all three."]],
+mcb:[
+["Which part of an MCB trips on a short circuit?",["The magnetic element (electromagnet)","The bimetal strip","The neutral bar","The spring"],0,"A huge current gives a strong field (B ∝ I), which pulls the plunger in within milliseconds."],
+["Why does the bimetal strip bend when it is heated?",["Brass expands more than steel","Steel expands more than brass","The magnetic field pushes it","The current repels it"],0,"The two metals are joined, so the strip curves towards the steel, the metal that expands less."],
+["Why is it useful that the thermal trip takes a few seconds?",["Short harmless surges, such as a motor starting, do not trip it","It saves electricity","It lets the fuse melt first","It cools the cable"],0,"Only a sustained overload heats the strip enough to trip. Heat ∝ I², so bigger overloads trip faster."]],
+rcd:[
+["An RCD compares the currents in which two wires?",["Live and neutral","Live and earth","Neutral and earth","Live and the MCB"],0,"The live coil and the neutral coil are wound on the same iron ring."],
+["Normally the net magnetic field in the RCD ring is zero because:",["Equal currents in opposite directions make equal and opposite fields","There is no current in the ring","The earth wire cancels it","The ring is not magnetic"],0,"Clockwise B (live) + anticlockwise B (neutral) = 0 when I(live) = I(neutral)."],
+["A typical domestic RCD trips when the difference between live and neutral current reaches:",["3 mA","30 mA","13 A","30 A"],1,"30 mA is below the current that is likely to stop the heart."]],
+tester:[
+["Why must your finger touch the metal cap of a phase tester?",["To complete the circuit to earth through your body","To switch the neon on","To stop you getting a shock","To discharge the spring"],0,"Without the finger there is no complete path, so no current flows and a live wire would look dead."],
+["Why is it safe for current to flow through you when using a phase tester?",["The large resistor makes the current tiny (I = V/R)","The neon blocks the current","Your body has no resistance","The tester uses its own battery"],0,"I = 230/1,000,000 ≈ 0.23 mA, far below the 30 mA that is dangerous."],
+["The tester is touched on the neutral terminal. Does it glow?",["No: neutral is about 0 V, so there is no p.d. to drive a current","Yes: neutral carries current","Yes, but only dimly","Only if the finger is off the cap"],0,"Neutral is at about the same potential as the ground you stand on, so no current flows through the neon."]],
+bonding:[
+["What is the purpose of bonding metal pipes, taps and tanks?",["To keep them all at the same potential, so there is no p.d. between them","To make the water heat faster","To stop the pipes rusting","To carry the neutral current"],0,"If V = 0 between two things you touch, then I = V/R = 0 through you."],
+["Without bonding, a fault puts the hot tap at 230 V while the cold tap is at 0 V. What p.d. is across a person touching both?",["0 V","115 V","230 V","460 V"],2,"p.d. = 230 − 0 = 230 V, giving about 50 mA through the arms and chest."],
+["With bonding in place, the live wire touches the cylinder. What happens?",["A large current flows to earth and the MCB or RCD trips","The cylinder stays at 230 V","Nothing, until someone touches it","The cold tap goes to 230 V"],0,"The bonding conductor is a low-resistance path to the main earthing terminal, so the fault current is large and the protection trips at once."]]};
+for(const [id,qs] of Object.entries(Q)){const sec=$(id);if(!sec)continue;
+sec.insertAdjacentHTML('beforeend',`<div class="quiz"><h3>Check your understanding</h3><p class="note" style="margin:0">Choose an answer to see if you are right and why.</p>${qs.map(([q,o,c,w],k)=>`<div class="qq" data-c="${c}"><p>${k+1}. ${q}</p><div class="opts">${o.map((t,i)=>[Math.random(),i,t]).sort((x,y)=>x[0]-y[0]).map(([,i,t])=>`<button type="button" data-i="${i}">${t}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('')}</div>`);
+sec.querySelectorAll('.qq').forEach((d,k)=>d.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{const c=+d.dataset.c,i=+b.dataset.i;
+d.querySelectorAll('.opts button').forEach(x=>x.classList.remove('ok','no'));b.classList.add(i===c?'ok':'no');if(i===c)b.classList.add('ok');
+const w=d.querySelector('.why');w.hidden=false;w.innerHTML=(i===c?'<b style="color:var(--E)">Correct.</b>':'<b style="color:var(--r)">Not quite, try again.</b>')+(i===c?' '+qs[k][3]:'')})))}
+
 }
 </script>
 </body>
