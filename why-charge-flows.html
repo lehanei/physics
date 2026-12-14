@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why does charge flow?</title>
+<meta name="claude:search" content="An eight-step animated explainer for Leaving Certificate Physics that builds up the idea of electric current from charges repelling and attracting. Students step through like charges, unlike charges, a charge crossing between a region of minuses and pluses, atoms filling the gap, metals versus halogens as conductors and insulators, a wire as a tube of metal atoms, and finally the plates closing into a battery with the wire looping into a circuit, ending with a recap and quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#12161c,#e9edf1);--mut:light-dark(#4b5560,#a3adb7);--cv:light-dark(#f6f5f1,#181c21);--line:light-dark(#dcdad3,#2b3138);--neg:#1f5fd1;--pos:#d63a2f;--cu:#c8742c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+button{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--neg);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
+header p{margin:0 0 16px;color:var(--mut);max-width:65ch}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#tabs button{flex:1 1 120px;text-align:start;font-size:15px;line-height:1.2}
+#tabs button b{display:block;font-size:13px;color:var(--mut)}
+#tabs button[aria-current=step]{border-color:var(--neg);background:var(--neg);color:#fff}
+#tabs button[aria-current=step] b{color:#dbe6ff}
+.wrap{display:grid;gap:16px}
+@media(min-width:960px){.wrap{grid-template-columns:minmax(0,1fr) 340px}}
+canvas{display:block;width:100%;aspect-ratio:1000/520;background:var(--cv);border-radius:14px;border:1px solid var(--line)}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:26px;line-height:1.1}
+.card p{margin:0}
+.q{font-weight:700;border-inline-start:5px solid var(--neg);padding-inline-start:12px}
+.a{background:light-dark(#eef3fc,#1a2333);border-radius:10px;padding:12px}
+#rev{background:var(--neg);color:#fff;border-color:var(--neg);align-self:start}
+#modes{display:flex;gap:8px;flex-wrap:wrap}
+#modes button[aria-pressed=true]{border-color:var(--cu);background:var(--cu);color:#fff}
+.ctl{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.ctl button{flex:1}
+#quiz{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+@media(min-width:960px){.wrap.end{grid-template-columns:minmax(0,1fr)}.wrap.end canvas{max-width:760px;margin:0 auto}}
+#score{grid-column:1/-1}#quiz fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}#quiz legend{font-weight:700;margin-bottom:6px}#quiz button{text-align:start;font-size:15px}#quiz .ok{border-color:#2e8b57;background:light-dark(#e6f4ec,#16301f)}#quiz .no{border-color:#d63a2f;background:light-dark(#fbe9e7,#3a1a17)}#score{font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+</style>
+<header>
+<h1>Why does charge flow?</h1>
+<p>Eight steps from two charges on a line to a battery and a wire. Use the step buttons, or the arrow keys.</p>
+</header>
+<nav id="tabs" aria-label="Steps"></nav>
+<div class="wrap">
+<canvas id="cv" aria-label="Animation of charges for the current step"></canvas>
+<section class="card" aria-live="polite">
+<h2 id="st"></h2>
+<p id="body"></p>
+<p class="q" id="q"></p>
+<button id="rev">Show answer</button>
+<p class="a" id="a"></p>
+<div id="quiz"></div>
+<div id="modes"><button data-m="metal">Metal atoms</button><button data-m="halogen">Halogen atoms</button></div>
+<div class="ctl"><button id="prev">← Back</button><button id="replay">Replay</button><button id="next">Next →</button></div>
+</section>
+</div>
+</main>
+<script>
+{
+const steps=[
+{n:'Like charges',t:'Like charges repel',b:'A free negative charge sits beside a fixed negative charge. It is pushed away — hardest when they are close, weaker as it gets further away.'},
+{n:'Unlike charges',t:'Unlike charges attract',b:'Now the free negative charge is near a fixed positive charge. It is pulled towards it, speeding up as it gets closer.'},
+{n:'Across the screen',t:'Moving a charge across',q:'How do we get a negative charge to move from left to right across the screen?',a:'Put a region of minuses on the left and a region of pluses on the right. The negative charge is pushed away from the minuses and pulled towards the pluses, so it moves across.'},
+{n:'Filling the gap',t:'Filling the gap',q:'How do we get negative charges into the region between the minuses and the pluses?',a:'Put atoms in the region between. Atoms contain electrons. Electrons pulled off the atoms move towards the pluses, and the minuses feed new electrons in at the left.'},
+{n:'Which atoms?',t:'Which atoms?',q:'What kind of atoms do we want in the gap? What kind do we not want?',a:'We want atoms that electrons can easily be taken from when an electric field is applied: metal atoms → a conductor. We don’t want atoms that hold on to their electrons too tightly: halogen atoms → an insulator.'},
+{n:'A wire',t:'A wire',b:'A wire is a tube of metal atoms. Electrons drift along it from the minus end to the plus end.'},
+{n:'A circuit',t:'Making a circuit',b:'The minus plate and the plus plate move towards each other to make a battery, and the wire bends round into a loop from one terminal to the other. Electrons leave the − terminal, travel round the wire and enter the + terminal.'},
+{n:'Recap',t:'Recap and check',b:'Like charges repel; unlike charges attract. A region of minuses and a region of pluses push and pull electrons across. Atoms in between supply the electrons. Metal atoms give up electrons easily (conductor); halogen atoms hold on too tightly (insulator). A wire is a tube of metal atoms, and a battery is the minuses and pluses brought together with the wire looped between its terminals.'}
+];
+const quiz=[
+['Two negative charges are placed close together. What happens?',['They repel','They attract','Nothing happens'],0],
+['A negative charge sits between a region of minuses on the left and a region of pluses on the right. Which way does it move?',['To the right, towards the pluses','To the left, towards the minuses','It stays where it is'],0],
+['Why do we put atoms in the region between the minuses and the pluses?',['To supply electrons that can move','To block the pushing and pulling','To add more pluses'],0],
+['Why is copper a good material for a wire?',['Electrons are easily taken from its atoms','Its atoms hold their electrons tightly','It has no electrons'],0],
+['Why is a halogen such as chlorine an insulator?',['Its atoms hold on to their electrons too tightly','Its atoms have no electrons','Its electrons move too fast'],0],
+['In a circuit, where do the electrons leave the battery and where do they go back in?',['Leave the − terminal, enter the + terminal','Leave the + terminal, enter the − terminal','They never leave the battery'],0]
+];
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),W=1000,H=520;
+let step=0,rev=false,revT=0,T=0,mode='metal',sim={};
+
+$('tabs').innerHTML=steps.map((s,i)=>`<button data-i="${i}"><b>Step ${i+1}</b>${s.n}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('prev').onclick=()=>go(Math.max(0,step-1));
+$('next').onclick=()=>go(Math.min(7,step+1));
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b||b.parentNode.dataset.done)return;const f=b.parentNode;f.dataset.done=1;b.classList.add(b.dataset.c?'ok':'no');if(!b.dataset.c)f.querySelector('[data-c]').classList.add('ok');const done=$('quiz').querySelectorAll('[data-done]').length;$('score').textContent=`Score: ${[...$('quiz').querySelectorAll('[data-done]')].filter(x=>!x.querySelector('.no')).length} out of ${done} answered (${quiz.length} questions)`};
+$('replay').onclick=()=>go(step,rev);
+$('rev').onclick=()=>{rev=true;revT=T;show()};
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;reset();show()}};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+
+function go(i,keep){step=i;rev=!!keep;mode='metal';T=0;revT=0;reset();show()}
+function show(){
+  const s=steps[step];
+  [...$('tabs').children].forEach((b,i)=>i===step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  $('st').textContent=`${step+1}. ${s.t}`;
+  $('body').textContent=s.b||'';$('body').hidden=!s.b;
+  $('q').textContent=s.q||'';$('q').hidden=!s.q;
+  $('rev').hidden=!s.q||rev;
+  $('a').textContent=s.a||'';$('a').hidden=!s.q||!rev;
+  $('modes').hidden=!(step===4&&rev);
+  $('next').disabled=step===7;
+  $('quiz').hidden=step!==7;document.querySelector('.wrap').classList.toggle('end',step===7);
+  if(step===7)$('quiz').innerHTML=quiz.map((q,i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${q[0]}</legend>${q[1].map((o,k)=>[Math.random(),k===q[2]?`<button data-c="1">${o}</button>`:`<button>${o}</button>`]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}</fieldset>`).join('')+'<p id="score"></p>';
+  [...$('modes').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+}
+
+/* ---------- paths ---------- */
+const N=400;
+function resample(pts){
+  const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const L=c[c.length-1],out=[];let j=0;
+  for(let k=0;k<=N;k++){const d=L*k/N;while(j<pts.length-2&&c[j+1]<d)j++;const f=(d-c[j])/((c[j+1]-c[j])||1);out.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*f,pts[j][1]+(pts[j+1][1]-pts[j][1])*f])}
+  return out;
+}
+function rounded(p,r){
+  const o=[p[0]];
+  for(let i=1;i<p.length-1;i++){
+    const a=p[i-1],b=p[i],c=p[i+1],la=Math.hypot(b[0]-a[0],b[1]-a[1]),lc=Math.hypot(c[0]-b[0],c[1]-b[1]);
+    const s=[b[0]-(b[0]-a[0])/la*r,b[1]-(b[1]-a[1])/la*r],e=[b[0]+(c[0]-b[0])/lc*r,b[1]+(c[1]-b[1])/lc*r];
+    for(let k=0;k<=12;k++){const t=k/12,u=1-t;o.push([u*u*s[0]+2*u*t*b[0]+t*t*e[0],u*u*s[1]+2*u*t*b[1]+t*t*e[1]])}
+  }
+  o.push(p[p.length-1]);return o;
+}
+const LX=110,RX=890,MY=260;
+const STR=resample([[LX,MY],[RX,MY]]);
+const LOOP=resample(rounded([[460,440],[120,440],[120,90],[880,90],[880,440],[540,440]],50));
+let path=STR,PL=RX-LX;
+function setPath(u){
+  path=STR.map((a,i)=>[a[0]+(LOOP[i][0]-a[0])*u,a[1]+(LOOP[i][1]-a[1])*u]);
+  PL=0;for(let i=1;i<=N;i++)PL+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
+}
+function at(s){
+  s=Math.min(Math.max(s,0),1);const x=s*N,i=Math.min(N-1,Math.floor(x)),f=x-i,a=path[i],b=path[i+1];
+  let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;
+  return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,tx,ty,nx:-ty,ny:tx};
+}
+
+/* ---------- simulation setup ---------- */
+function reset(){
+  path=STR;PL=RX-LX;
+  if(step<2){sim={x:step===0?450:180,v:0,fx:step===0?400:640,sign:step===0?1:-1}}
+  if(step===2)sim={x:150,v:0};
+  if(step>=3)sim=wire(step>=5?'tube':'row');
+}
+function wire(kind){
+  const atoms=[],el=[],tube=kind==='tube';
+  const rows=tube?[-.6,0,.6]:[0],n=tube?24:9;
+  rows.forEach((d,r)=>{for(let i=0;i<n;i++){atoms.push({s:(i+.5+(tube&&r%2?.5:0))/(n+(tube?.5:0)),d,empty:false})}});
+  atoms.forEach((a,i)=>el.push({a:i,ang:Math.random()*6.28,hold:0,s:0,d:0,off:0}));
+  return {tube,atoms,el,R:tube?10:32,HW:tube?34:0};
+}
+function stepWire(dt,field){
+  const w=sim,R=w.R;
+  for(const e of w.el){
+    if(e.a>=0){
+      const A=w.atoms[e.a];e.ang+=dt*(w.tube?5:2.2);
+      if(field&&T>e.hold&&Math.random()<dt*(w.tube?1.2:.7)){
+        e.s=A.s+R*Math.cos(e.ang)/PL;e.d=A.d;e.off=R*Math.sin(e.ang);A.empty=true;e.a=-1;
+      }
+    }else{
+      e.s+=dt*(w.tube?70:95)*(.6+Math.random()*.8)/PL;
+      e.off*=Math.exp(-dt*3);
+      if(w.tube){e.d+=(Math.random()-.5)*dt*2;e.d=Math.max(-.85,Math.min(.85,e.d))}
+      for(let i=0;i<w.atoms.length;i++){const A=w.atoms[i];
+        if(A.empty&&Math.abs(e.s-(A.s-R/PL))<.005&&Math.abs(e.d-A.d)<.3&&Math.random()<.6){A.empty=false;e.a=i;e.ang=Math.PI;e.hold=T+.2+Math.random()*.6;break}}
+      if(e.s>1){e.s=0;e.d=w.tube?(Math.random()-.5)*1.6:0;e.off=0}
+    }
+  }
+}
+
+/* ---------- drawing ---------- */
+function pal(){const r=document.documentElement,t=r.dataset.theme;const d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  return d?{ink:'#e9edf1',mut:'#8e99a4',plate:'#232a31',core:'#3a4048',tube:'#5a3a1d'}:{ink:'#12161c',mut:'#6a737c',plate:'#e6e3da',core:'#c9c6bd',tube:'#f1d8bf'}}
+let P=pal();
+function charge(x,y,r,sign,alpha=1){
+  ctx.globalAlpha=alpha;ctx.fillStyle=sign<0?'#1f5fd1':'#d63a2f';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1.5,r/5);ctx.lineCap='round';const k=r*.5;
+  ctx.beginPath();ctx.moveTo(x-k,y);ctx.lineTo(x+k,y);if(sign>0){ctx.moveTo(x,y-k);ctx.lineTo(x,y+k)}ctx.stroke();ctx.globalAlpha=1;
+}
+function plate(x,y,h,sign,alpha=1){
+  ctx.globalAlpha=alpha;ctx.fillStyle=P.plate;ctx.fillRect(x-14,y-h/2,28,h);
+  const n=Math.max(2,Math.floor(h/30));for(let i=0;i<n;i++)charge(x,y-h/2+h*(i+.5)/n,9,sign,alpha);ctx.globalAlpha=1;
+}
+function arrow(x,y,dx,col){
+  if(Math.abs(dx)<4)return;ctx.strokeStyle=ctx.fillStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y);ctx.stroke();
+  const s=Math.sign(dx);ctx.beginPath();ctx.moveTo(x+dx+s*10,y);ctx.lineTo(x+dx-s*4,y-8);ctx.lineTo(x+dx-s*4,y+8);ctx.fill();
+}
+function label(t,x,y,size=17,col=P.ink,align='center'){ctx.fillStyle=col;ctx.font=`700 ${size}px "Atkinson Hyperlegible",system-ui,sans-serif`;ctx.textAlign=align;ctx.fillText(t,x,y)}
+
+function drawPair(dt){
+  const s=sim,K=4e6;
+  if(T>.8&&s.v!==null){const r=Math.abs(s.x-s.fx),dir=Math.sign(s.x-s.fx)*s.sign,a=K/(r*r);s.v+=dir*a*dt;s.x+=s.v*dt;
+    if(s.x>W-30){s.x=W-30;s.v=null}if(step===1&&Math.abs(s.x-s.fx)<46){s.x=s.fx-46;s.v=null}}
+  charge(s.fx,MY,22,step===0?-1:1);charge(s.x,MY,22,-1);
+  label('fixed',s.fx,MY+52,15,P.mut);label('free',s.x,MY+52,15,P.mut);
+  if(s.v!==null){const r=Math.abs(s.x-s.fx),f=Math.min(110,Math.max(18,2.2e5/(r*r)))*Math.sign(s.x-s.fx)*(step===0?1:-1);arrow(s.x+Math.sign(f)*28,MY-48,f,'#1f5fd1');label('force',s.x+Math.sign(f)*28+f/2,MY-62,14,P.mut)}
+}
+function drawAcross(dt){
+  const s=sim;
+  if(rev){const a=Math.min(1,(T-revT)/.6);plate(LX-20,MY,320,-1,a);plate(RX+20,MY,320,1,a);
+    if(T-revT>1){s.v+=300*dt;s.x+=s.v*dt;if(s.x>RX-30){s.x=RX-30;if(!s.done)s.done=T}if(s.done&&T-s.done>1.2){s.x=150;s.v=0;s.done=0}}
+    arrow(s.x+30,MY-44,50,'#1f5fd1');}
+  else label('?',W/2,MY-40,60,P.mut);
+  charge(s.x,MY,18,-1);
+}
+function drawWire(dt){
+  const w=sim;let u=0;
+  if(step===6){u=Math.min(1,Math.max(0,(T-1)/4));u=u<.5?2*u*u:1-(-2*u+2)**2/2;setPath(u)}
+  if(step===7){u=1;setPath(1)}
+  const fieldOn=step===3?rev&&T-revT>1.2:true;
+  const show=step===3?(rev?Math.min(1,(T-revT)/.8):0):1;
+  const halo=step===4&&rev&&mode==='halogen';
+  if(!halo)stepWire(dt,fieldOn);
+  const p0=at(0),p1=at(1),h=300+(80-300)*u;
+  if(w.tube){ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='#c8742c';ctx.lineWidth=2*w.HW+12;ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.strokeStyle=P.tube;ctx.lineWidth=2*w.HW;ctx.stroke()}
+  if(u>.6){const a=(u-.6)/.4;ctx.globalAlpha=a;ctx.fillStyle=P.plate;ctx.strokeStyle=P.ink;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(420,392,160,96,12);ctx.fill();ctx.stroke();ctx.globalAlpha=1;
+    label('battery',500,512,16,P.mut);label('−',462,380,26,'#1f5fd1');label('+',538,380,26,'#d63a2f')}
+  // atoms
+  w.atoms.forEach(A=>{const q=at(A.s),x=q.x+q.nx*A.d*w.HW,y=q.y+q.ny*A.d*w.HW;ctx.globalAlpha=show;
+    if(halo){const off=8;ctx.strokeStyle=P.mut;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x+off,y,22,0,7);ctx.stroke();charge(x,y,14,1,show);
+      for(let k=0;k<7;k++){const g=k/7*6.28+T*.6;charge(x+off+22*Math.cos(g),y+22*Math.sin(g),5,-1,show)}}
+    else{if(!w.tube){ctx.strokeStyle=P.mut;ctx.setLineDash([4,5]);ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,w.R,0,7);ctx.stroke();ctx.setLineDash([])}
+      charge(x,y,w.tube?6:14,1,show)}
+    ctx.globalAlpha=1});
+  // electrons
+  if(!halo&&show>0)w.el.forEach(e=>{let x,y;
+    if(e.a>=0){const A=w.atoms[e.a],q=at(A.s),cx=q.x+q.nx*A.d*w.HW,cy=q.y+q.ny*A.d*w.HW,c=Math.cos(e.ang)*w.R,s=Math.sin(e.ang)*w.R;x=cx+q.tx*c+q.nx*s;y=cy+q.ty*c+q.ny*s}
+    else{const q=at(e.s),o=e.d*w.HW+e.off;x=q.x+q.nx*o;y=q.y+q.ny*o}
+    charge(x,y,w.tube?4.5:8,-1,show)});
+  plate(p0.x-(1-u)*20,p0.y,h,-1);plate(p1.x+(1-u)*20,p1.y,h,1);
+  if(step===3&&!rev)label('?',W/2,MY-40,60,P.mut);
+  if(step===4&&rev)label(halo?'Halogen: electrons held too tightly → insulator, no flow':'Metal: outer electrons easily taken → conductor, electrons flow',W/2,60,20,halo?'#d63a2f':'#1f5fd1');
+  if(step===5)label('tube of metal atoms',W/2,MY-60,17,P.mut);
+}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;P=pal();
+  const d=devicePixelRatio||1,cw=cv.clientWidth;if(cv.width!==Math.round(cw*d)){cv.width=Math.round(cw*d);cv.height=Math.round(cw*H/W*d)}
+  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.clearRect(0,0,W,H);
+  if(step<2)drawPair(dt);else if(step===2)drawAcross(dt);else drawWire(dt);
+  requestAnimationFrame(frame);
+}
+go(0);requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
