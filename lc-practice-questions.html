@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC Physics practice</title>
+<meta name="claude:search" content="A Leaving Certificate Physics practice tool that generates exam-style questions with fresh numbers each time. Students pick one topic, several topics or pot luck, then reveal the answer or the full worked solution. It looks like an exam answer page on graph paper, with topics listed by strand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161d);--ink:light-dark(#14202b,#e8eef4);--soft:light-dark(#5b6873,#9aa8b4);--line:light-dark(#d9dee3,#2a3540);--grid:light-dark(#e6ebf0,#1b2530);--blue:light-dark(#2f4f9f,#8fb0ff);--red:light-dark(#c8231b,#ff7b6e);--band:light-dark(#14202b,#0a0f14);--chip:light-dark(#f2f4f6,#18222c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 20px}
+header .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0}
+header p{margin:6px 0 0;color:#c7d0d8;max-width:60ch}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.modes button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700}
+.modes button[aria-pressed=true]{background:#fff;color:#14202b}
+</style>
+<header><div class="in">
+ <div><h1>LC Physics practice</h1><p>Exam-style questions with new numbers every time. Choose your topics, try the question, then check the answer or the full working.</p></div>
+ <div class="modes" role="group" aria-label="Question source">
+  <button id="mPot" aria-pressed="false">Pot luck – all topics</button>
+  <button id="mSel" aria-pressed="true">My topics</button>
+  <a class="jump" href="#topics">Choose topics ↓</a>
+ </div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.jump{display:none;color:#fff;align-self:center;font-weight:700}@media(max-width:900px){.jump{display:inline-flex;align-items:center;min-height:44px}}
+.card{border:2px solid var(--ink);border-radius:6px;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;padding:clamp(16px,3vw,30px)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:12px}
+.qn{font-weight:700;font-size:22px}
+.tag{font-weight:700}
+.lt{color:var(--blue);font-style:italic}
+.lt b{font-style:italic}
+.stem{margin:0 0 12px}
+ol.parts{list-style:none;margin:0;padding:0;counter-reset:p}
+ol.parts>li{position:relative;padding-left:44px;margin:10px 0}
+ol.parts>li::before{content:"(" counter(p,lower-roman) ")";counter-increment:p;position:absolute;left:0;font-weight:700}
+.tw{overflow-x:auto;margin:10px 0}
+.tw table{border-collapse:collapse;background:var(--bg)}
+.tw th,.tw td{border:1px solid var(--ink);padding:4px 10px;text-align:center;font-size:16px}
+.tw th{text-align:left;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.92em;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.nuc{display:inline-flex;align-items:center}.nuc>span{display:inline-flex;flex-direction:column;font-size:.7em;line-height:1;text-align:right;margin-right:1px}
+.nuc sup,.nuc sub{vertical-align:baseline;font-size:1em}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.acts button{min-height:46px;padding:0 18px;border-radius:6px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
+.acts .go{background:var(--ink);color:var(--bg)}
+.acts button[aria-expanded=true]{background:var(--chip)}
+.reveal{margin-top:18px;border-top:2px dashed var(--line);padding-top:14px;display:none}
+.reveal.on{display:block}
+.reveal h3{margin:0 0 6px;font-size:17px}
+#ans{color:var(--red)}#wk{color:var(--blue)}
+.reveal ol{margin:0;padding-left:44px}
+.reveal ol li{margin:6px 0}
+.reveal ol li::marker{font-weight:700}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--soft);font-size:15px;flex-wrap:wrap;gap:8px}
+.nav button{background:none;border:0;color:var(--soft);text-decoration:underline;min-height:44px;padding:0}
+.empty{color:var(--soft)}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+</style>
+<main>
+<section aria-live="polite">
+ <div class="card" id="card">
+  <div class="meta"><span class="qn" id="qn">Question</span><span class="tag" id="tag"></span><span class="lt" id="lt"></span></div>
+  <p class="stem" id="stem">Loading questions…</p>
+  <ol class="parts" id="parts"></ol>
+  <div class="acts">
+   <button id="bAns" aria-expanded="false" aria-controls="ans">Reveal answer</button>
+   <button id="bWk" aria-expanded="false" aria-controls="wk">Reveal workings</button>
+   <button id="bNext" class="go">Next question</button>
+  </div>
+  <div class="reveal" id="ans"><h3>Answers</h3><ol type="i" id="ansL"></ol></div>
+  <div class="reveal" id="wk"><h3>Workings</h3><ol type="i" id="wkL"></ol></div>
+ </div>
+ <div class="nav"><button id="bPrev">← Previous question</button><span id="cnt"></span><span>Keys: <kbd>A</kbd> answer · <kbd>W</kbd> workings · <kbd>N</kbd> next</span></div>
+</section>
+
+<style>
+#topics{border-top:4px solid var(--ink);padding-top:10px}
+#topics h2{font-size:20px;margin:0 0 4px}
+#topics .hint{color:var(--soft);font-size:15px;margin:0 0 10px}
+.strand{margin:14px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.strand b{font-size:16px}
+.strand button{border:0;background:none;color:var(--blue);text-decoration:underline;font-size:15px;min-height:36px;padding:0}
+.tl{display:flex;flex-direction:column;gap:4px}
+.tl label{display:flex;gap:10px;align-items:center;min-height:40px;padding:4px 10px;border-radius:6px;background:var(--chip);font-size:15px;line-height:1.3;cursor:pointer}
+.tl input{width:20px;height:20px;accent-color:var(--ink);flex:none}
+.tl .c{font-weight:700;min-width:2.4em}
+.tl label:has(input:checked){outline:2px solid var(--ink)}
+.allrow{display:flex;gap:14px;margin-top:14px}
+.allrow button{border:2px solid var(--ink);background:var(--bg);border-radius:6px;min-height:44px;padding:0 14px;font-weight:700}
+#topics[data-pot=true] .tl,#topics[data-pot=true] .strand button{opacity:.45}
+</style>
+<aside id="topics" aria-label="Topics">
+ <h2>Topics</h2>
+ <p class="hint" id="th">Tick one or more topics. Questions come at random from those you tick.</p>
+ <div id="tlist"></div>
+ <div class="allrow"><button id="bAll">Tick all</button><button id="bNone">Clear</button></div>
+</aside>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding:16px max(4vw,16px) 28px}
+footer div{max-width:1240px;margin:0 auto}
+</style>
+<footer><div>Topic numbers follow the 2025 Leaving Certificate Physics specification. Logtables pages refer to the Formulae and Tables booklet. Answers are given to 3 significant figures; small differences from rounding are fine.</div></footer>
+
+<script>
+// ===== helpers =====
+const TOPICS=[
+ ['U','Unifying','Units & dimensional analysis','p. 44'],
+ ['1.1','Forces & motion','Motion in a straight line, vectors & projectiles','pp. 50–57'],
+ ['1.2','Forces & motion','Forces, momentum, pressure & density','pp. 50–57'],
+ ['1.3','Forces & motion','Stretching & compressing (Hooke’s law)','pp. 50–57'],
+ ['1.4','Forces & motion','Work, energy & power','pp. 50–57'],
+ ['1.5','Forces & motion','Gravitational fields','pp. 46, 50–57'],
+ ['1.6','Forces & motion','Circular motion & satellites','pp. 50–57'],
+ ['2.1','Waves & energy','Heat & temperature','p. 58'],
+ ['2.2','Waves & energy','Travelling waves','p. 59'],
+ ['2.3','Waves & energy','Refraction & lenses','p. 60'],
+ ['2.4','Waves & energy','Electromagnetic energy','pp. 46, 59'],
+ ['2.5','Waves & energy','Sound energy','p. 59'],
+ ['2.6','Waves & energy','Stationary waves & strings','p. 59'],
+ ['2.7','Waves & energy','Interference, gratings & Doppler','p. 59'],
+ ['3.1','Electricity & magnetism','Charge interactions','pp. 46, 61'],
+ ['3.2','Electricity & magnetism','Electric fields','pp. 46, 61'],
+ ['3.3','Electricity & magnetism','Electric circuits','pp. 61–62'],
+ ['3.4','Electricity & magnetism','Magnetic fields','pp. 61–62'],
+ ['3.5','Electricity & magnetism','Force on a current-carrying conductor','pp. 61–62'],
+ ['3.6','Electricity & magnetism','Induction, AC & transformers','pp. 61–62'],
+ ['4.1','Modern physics','The electron','pp. 46, 61'],
+ ['4.2','Modern physics','Photoelectric effect & X-rays','pp. 46, 59'],
+ ['4.3','Modern physics','Models of the atom','pp. 46, 63'],
+ ['4.4','Modern physics','Radioactivity & binding energy','p. 63'],
+ ['4.5','Modern physics','Mass-energy & the Standard Model','pp. 46, 48'],
+ ['4.6','Modern physics','Fission & fusion','pp. 46, 63'],
+];
+const BANK=[];
+function add(t,name,fn){BANK.push({t,name,fn});}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function rn(a,b,st){const n=Math.round((b-a)/st);return +(a+st*ri(0,n)).toPrecision(12);}
+const M='−';
+function f(x,s=3){
+  if(!isFinite(x))return '?';
+  if(x===0)return '0';
+  const neg=x<0;const a=Math.abs(x);let out;
+  if(a>=1e5||a<1e-3){let e=Math.floor(Math.log10(a));let m=+(a/10**e).toPrecision(s);if(m>=10){m=+(m/10).toPrecision(s);e++;}
+    let ms=m.toPrecision(s);if(ms.includes('.')){ms=ms.replace(/0+$/,'');if(ms.endsWith('.'))ms+='0';}out=`${ms} × 10<sup>${e<0?M+(-e):e}</sup>`;}
+  else out=String(+a.toPrecision(s));
+  return (neg?M:'')+out;
+}
+const g4=x=>f(x,4);
+function un(s){return s.replace(/([A-Za-zµΩ°]+)(-?\d)/g,(m,a,b)=>`${a}<sup>${b.replace('-',M)}</sup>`);}
+const i=x=>`<i>${x}</i>`;
+const sub=(a,b)=>`<i>${a}</i><sub>${b}</sub>`;
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const rt=x=>`√(${x})`;
+const st=(...a)=>a.join('<br>');
+const DEG='°';
+const sind=d=>Math.sin(d*Math.PI/180),cosd=d=>Math.cos(d*Math.PI/180),tand=d=>Math.tan(d*Math.PI/180);
+const asind=x=>Math.asin(x)*180/Math.PI,atand=x=>Math.atan(x)*180/Math.PI;
+const g=9.8,G=6.7e-11,c=3.0e8,h=6.6e-34,e=1.6e-19,me=9.1e-31,eps=8.85e-12,ME=6.0e24,RE=6.4e6,mp=1.67e-27;
+// Concept helper: list of [question, answer, model working]
+function concept(t,name,list){add(t,name,()=>{const [q,a,w]=pick(list);return {stem:'',parts:[{q,a,w:w||a}]};});}
+
+// ===== U: Units & dimensional analysis =====
+add('U','Derive a unit in SI base units',()=>{
+  const L=[
+   ['force','F = ma','kg × m s-2','kg m s-2'],
+   ['energy (the joule)','W = Fs','(kg m s-2) × m','kg m2 s-2'],
+   ['pressure (the pascal)','P = F/A','(kg m s-2) ÷ m2','kg m-1 s-2'],
+   ['power (the watt)','P = W/t','(kg m2 s-2) ÷ s','kg m2 s-3'],
+   ['momentum','p = mv','kg × m s-1','kg m s-1'],
+   ['specific heat capacity','ΔE = mcΔθ, so c = ΔE/(mΔθ)','(kg m2 s-2) ÷ (kg × K)','m2 s-2 K-1'],
+   ['specific latent heat','E = ml, so l = E/m','(kg m2 s-2) ÷ kg','m2 s-2'],
+   ['charge (the coulomb)','Q = It','A × s','A s'],
+   ['potential difference (the volt)','V = W/Q','(kg m2 s-2) ÷ (A s)','kg m2 s-3 A-1'],
+   ['resistance (the ohm)','R = V/I','(kg m2 s-3 A-1) ÷ A','kg m2 s-3 A-2'],
+   ['the spring constant k','F = ks, so k = F/s','(kg m s-2) ÷ m','kg s-2'],
+   ['the U-value','P = UAΔθ, so U = P/(AΔθ)','(kg m2 s-3) ÷ (m2 × K)','kg s-3 K-1'],
+  ];
+  const [n,eq,sub_,ans]=pick(L);
+  return {stem:'',parts:[{q:`Starting from a suitable equation, express the unit of ${n} in SI base units only.`,a:un(ans),
+   w:st(`Use ${eq}.`,`Unit = ${un(sub_)}`,`= <b>${un(ans)}</b>`)}]};
+});
+add('U','Find the powers by dimensional analysis',()=>{
+  const L=[
+   {s:`The period <i>T</i> of a simple pendulum depends only on its length <i>l</i> and the acceleration due to gravity <i>g</i>, so that <i>T</i> = <i>k</i> <i>l</i><sup>x</sup> <i>g</i><sup>y</sup>, where <i>k</i> has no unit.`,v:'x and y',
+     w:st('Units: s = m<sup>x</sup> (m s<sup>−2</sup>)<sup>y</sup> = m<sup>x+y</sup> s<sup>−2y</sup>','Seconds: 1 = −2y, so y = −½','Metres: 0 = x + y, so x = ½'),a:'x = ½, y = −½, so T = k√(l/g)'},
+   {s:`The speed <i>v</i> of waves on deep water depends only on <i>g</i> and the wavelength λ, so that <i>v</i> = <i>k</i> <i>g</i><sup>a</sup> λ<sup>b</sup>, where <i>k</i> has no unit.`,v:'a and b',
+     w:st('Units: m s<sup>−1</sup> = (m s<sup>−2</sup>)<sup>a</sup> m<sup>b</sup>','Seconds: −1 = −2a, so a = ½','Metres: 1 = a + b, so b = ½'),a:'a = ½, b = ½, so v = k√(gλ)'},
+   {s:`The speed <i>v</i> of a wave on a string depends only on the tension <i>T</i> and the mass per unit length μ, so that <i>v</i> = <i>k</i> <i>T</i><sup>a</sup> μ<sup>b</sup>, where <i>k</i> has no unit.`,v:'a and b',
+     w:st('Units: m s<sup>−1</sup> = (kg m s<sup>−2</sup>)<sup>a</sup> (kg m<sup>−1</sup>)<sup>b</sup>','kg: 0 = a + b','s: −1 = −2a, so a = ½, and b = −½','Check m: a − b = ½ + ½ = 1 ✓'),a:'a = ½, b = −½, so v = k√(T/μ)'},
+   {s:`The escape velocity <i>v</i> from a planet depends only on <i>G</i>, the planet’s mass <i>M</i> and its radius <i>R</i>, so that <i>v</i> = <i>k</i> <i>G</i><sup>a</sup> <i>M</i><sup>b</sup> <i>R</i><sup>c</sup>, where <i>k</i> has no unit. (Unit of <i>G</i>: N m<sup>2</sup> kg<sup>−2</sup> = m<sup>3</sup> kg<sup>−1</sup> s<sup>−2</sup>)`,v:'a, b and c',
+     w:st('Units: m s<sup>−1</sup> = (m<sup>3</sup> kg<sup>−1</sup> s<sup>−2</sup>)<sup>a</sup> kg<sup>b</sup> m<sup>c</sup>','s: −1 = −2a, so a = ½','kg: 0 = −a + b, so b = ½','m: 1 = 3a + c, so c = −½'),a:'a = ½, b = ½, c = −½, so v = k√(GM/R)'},
+  ];
+  const o=pick(L);
+  return {stem:o.s,parts:[{q:`Use dimensional analysis to find ${o.v}.`,a:o.a,w:o.w}]};
+});
+add('U','Is the equation dimensionally consistent?',()=>{
+  const L=[
+   ['<i>s</i> = <i>ut</i> + ½<i>at</i><sup>2</sup>',true,'m = (m s<sup>−1</sup>)(s) + (m s<sup>−2</sup>)(s<sup>2</sup>) = m + m. Every term is in metres.'],
+   ['<i>v</i><sup>2</sup> = <i>u</i><sup>2</sup> + 2<i>as</i>',true,'m<sup>2</sup> s<sup>−2</sup> = m<sup>2</sup> s<sup>−2</sup> + (m s<sup>−2</sup>)(m). Every term is in m<sup>2</sup> s<sup>−2</sup>.'],
+   ['<i>E</i><sub>K</sub> = <i>mv</i>',false,'Left: J = kg m<sup>2</sup> s<sup>−2</sup>. Right: kg m s<sup>−1</sup>. The units do not match.'],
+   ['<i>P</i> = <i>Fv</i> (power = force × velocity)',true,'Left: W = kg m<sup>2</sup> s<sup>−3</sup>. Right: (kg m s<sup>−2</sup>)(m s<sup>−1</sup>) = kg m<sup>2</sup> s<sup>−3</sup>. They match.'],
+   ['<i>v</i> = <i>u</i> + <i>at</i><sup>2</sup>',false,'Left: m s<sup>−1</sup>. The last term: (m s<sup>−2</sup>)(s<sup>2</sup>) = m. The terms cannot be added.'],
+   ['<i>E</i><sub>P</sub> = <i>mgh</i>',true,'Left: kg m<sup>2</sup> s<sup>−2</sup>. Right: kg × m s<sup>−2</sup> × m = kg m<sup>2</sup> s<sup>−2</sup>. They match.'],
+   ['<i>F</i> = <i>mv</i>/<i>r</i><sup>2</sup>',false,'Left: kg m s<sup>−2</sup>. Right: (kg × m s<sup>−1</sup>) ÷ m<sup>2</sup> = kg m<sup>−1</sup> s<sup>−1</sup>. The units do not match (the correct form is F = mv²/r).'],
+   ['<i>c</i> = <i>f</i>λ',true,'Left: m s<sup>−1</sup>. Right: s<sup>−1</sup> × m = m s<sup>−1</sup>. They match.'],
+  ];
+  const [q,ok,w]=pick(L);
+  return {stem:'',parts:[{q:`Use units to decide whether the equation ${q} could be correct.`,a:ok?'Yes – it is dimensionally consistent.':'No – it is not dimensionally consistent.',w}]};
+});
+add('U','Prefixes and scientific notation',()=>{
+  const L=[['MJ',1e6,'J'],['kJ',1e3,'J'],['nm',1e-9,'m'],['mA',1e-3,'A'],['µC',1e-6,'C'],['GHz',1e9,'Hz'],['MHz',1e6,'Hz'],['mm',1e-3,'m'],['kW',1e3,'W'],['µm',1e-6,'m'],['g',1e-3,'kg'],['cm',1e-2,'m']];
+  const ps=[];let as=[],ws=[];
+  for(let k=0;k<3;k++){const [p,m,b]=pick(L);const v=rn(1.2,950,0.1);ps.push(`${v} ${p}`);as.push(`${f(v*m,4)} ${b}`);ws.push(`${v} ${p} = ${v} × ${f(m)} ${b} = ${f(v*m,4)} ${b}`);}
+  return {stem:'',parts:[{q:`Write each quantity in its SI unit, using scientific notation where needed: ${ps.join(';  ')}.`,a:as.join('; '),w:st(...ws)}]};
+});
+concept('U','Definitions from equations (one-one-one)',[
+ ['Starting from <i>F</i> = <i>ma</i>, define the newton.','One newton is the force that gives a mass of one kilogram an acceleration of one metre per second squared.','Set every quantity in F = ma to one: 1 N = 1 kg × 1 m s<sup>−2</sup>.'],
+ ['Starting from <i>W</i> = <i>Fs</i>, define the joule.','One joule is the work done when a force of one newton moves its point of application through one metre in the direction of the force.','Set every quantity in W = Fs to one: 1 J = 1 N × 1 m.'],
+ ['Starting from <i>P</i> = <i>W</i>/<i>t</i>, define the watt.','One watt is a rate of working of one joule per second.','Set every quantity in P = W/t to one: 1 W = 1 J ÷ 1 s.'],
+ ['Starting from <i>P</i> = <i>F</i>/<i>A</i>, define the pascal.','One pascal is a pressure of one newton per square metre.','Set every quantity in P = F/A to one: 1 Pa = 1 N ÷ 1 m<sup>2</sup>.'],
+ ['Starting from <i>Q</i> = <i>It</i>, define the coulomb.','One coulomb is the charge that passes a point when a current of one ampere flows for one second.','Set every quantity in Q = It to one: 1 C = 1 A × 1 s.'],
+ ['Starting from <i>R</i> = <i>V</i>/<i>I</i>, define the ohm.','One ohm is the resistance of a conductor that has a potential difference of one volt across it when a current of one ampere flows through it.','Set every quantity in R = V/I to one: 1 Ω = 1 V ÷ 1 A.'],
+]);
+
+// ===== 1.1 Motion =====
+add('1.1','Uniform acceleration (car)',()=>{
+  const u=rn(0,12,1),v=rn(15,32,1),t=rn(4,12,0.5);const a=(v-u)/t,s=(u+v)/2*t;
+  return {stem:`A car accelerates uniformly from ${u} m s<sup>−1</sup> to ${v} m s<sup>−1</sup> in ${t} s.`,parts:[
+   {q:'Calculate its acceleration.',a:`${f(a)} m s<sup>−2</sup>`,w:st('<i>v</i> = <i>u</i> + <i>at</i>',`${v} = ${u} + <i>a</i>(${t})`,`<i>a</i> = (${v} − ${u}) / ${t} = <b>${f(a)} m s<sup>−2</sup></b>`)},
+   {q:'Calculate the distance travelled in this time.',a:`${f(s)} m`,w:st('<i>s</i> = <i>ut</i> + ½<i>at</i><sup>2</sup>',`<i>s</i> = (${u})(${t}) + ½(${f(a,4)})(${t})<sup>2</sup> = <b>${f(s)} m</b>`)}]};
+});
+add('1.1','Braking distance',()=>{
+  const u=rn(14,30,1),a=rn(4,9,0.5);const s=u*u/(2*a),t=u/a;
+  return {stem:`A driver brakes and a car travelling at ${u} m s<sup>−1</sup> decelerates uniformly at ${a} m s<sup>−2</sup> until it stops.`,parts:[
+   {q:'Calculate the braking distance.',a:`${f(s)} m`,w:st('<i>v</i><sup>2</sup> = <i>u</i><sup>2</sup> + 2<i>as</i>, with v = 0 and a = −'+a,`0 = ${u}<sup>2</sup> − 2(${a})<i>s</i>`,`<i>s</i> = ${u*u} / ${2*a} = <b>${f(s)} m</b>`)},
+   {q:'Calculate the time taken to stop.',a:`${f(t)} s`,w:st('<i>v</i> = <i>u</i> + <i>at</i>',`0 = ${u} − ${a}<i>t</i>`,`<i>t</i> = <b>${f(t)} s</b>`)}]};
+});
+add('1.1','Free fall',()=>{
+  const hgt=rn(10,80,1);const t=Math.sqrt(2*hgt/g),v=g*t;
+  return {stem:`A stone is dropped from rest from the top of a cliff ${hgt} m high. Ignore air resistance (<i>g</i> = 9.8 m s<sup>−2</sup>).`,parts:[
+   {q:'How long does the stone take to reach the bottom?',a:`${f(t)} s`,w:st('<i>s</i> = <i>ut</i> + ½<i>at</i><sup>2</sup> with u = 0',`${hgt} = ½(9.8)<i>t</i><sup>2</sup>`,`<i>t</i> = √(${2*hgt}/9.8) = <b>${f(t)} s</b>`)},
+   {q:'Calculate its speed just before it lands.',a:`${f(v)} m s<sup>−1</sup>`,w:st('<i>v</i> = <i>u</i> + <i>at</i>',`<i>v</i> = 0 + 9.8 × ${f(t,4)} = <b>${f(v)} m s<sup>−1</sup></b>`)}]};
+});
+add('1.1','Horizontal projectile',()=>{
+  const hgt=rn(1.2,3.0,0.1),u=rn(8,30,1);const t=Math.sqrt(2*hgt/g),R=u*t,vy=g*t,vv=Math.hypot(u,vy);
+  const ctx=pick([`A tennis ball is hit horizontally at ${u} m s<sup>−1</sup> from a height of ${hgt} m.`,`A ball rolls off a table ${hgt} m high with a horizontal speed of ${u} m s<sup>−1</sup>.`,`A swimmer runs off a diving platform ${hgt} m above the water with a horizontal speed of ${u} m s<sup>−1</sup>.`]);
+  return {stem:ctx+' Ignore air resistance (<i>g</i> = 9.8 m s<sup>−2</sup>).',parts:[
+   {q:'Calculate the time taken to reach the ground (or water).',a:`${f(t)} s`,w:st('Vertical: u<sub>y</sub> = 0, a = 9.8 m s<sup>−2</sup>',`${hgt} = ½(9.8)<i>t</i><sup>2</sup>`,`<i>t</i> = <b>${f(t)} s</b>`)},
+   {q:'Calculate the horizontal distance travelled.',a:`${f(R)} m`,w:st('Horizontal speed is constant (no horizontal force).',`<i>s</i> = <i>ut</i> = ${u} × ${f(t,4)} = <b>${f(R)} m</b>`)},
+   {q:'Calculate its speed on landing.',a:`${f(vv)} m s<sup>−1</sup>`,w:st(`Vertical velocity: v<sub>y</sub> = 9.8 × ${f(t,4)} = ${f(vy)} m s<sup>−1</sup>`,`Speed = √(${u}<sup>2</sup> + ${f(vy,4)}<sup>2</sup>) = <b>${f(vv)} m s<sup>−1</sup></b>`)}]};
+});
+add('1.1','Projectile launched at an angle (golf ball)',()=>{
+  const v=rn(20,45,1),th=pick([25,30,35,40,45,50,55,60]);const ux=v*cosd(th),uy=v*sind(th);const tf=2*uy/g,R=ux*tf,H=uy*uy/(2*g);
+  return {stem:`A golf ball is struck with a velocity of ${v} m s<sup>−1</sup> at ${th}${DEG} to the horizontal ground. Ignore air resistance (<i>g</i> = 9.8 m s<sup>−2</sup>).`,parts:[
+   {q:'Calculate the horizontal and vertical components of the initial velocity.',a:`${f(ux)} m s<sup>−1</sup> horizontally, ${f(uy)} m s<sup>−1</sup> vertically`,w:st(`u<sub>x</sub> = ${v} cos ${th}${DEG} = <b>${f(ux)} m s<sup>−1</sup></b>`,`u<sub>y</sub> = ${v} sin ${th}${DEG} = <b>${f(uy)} m s<sup>−1</sup></b>`)},
+   {q:'Calculate the maximum height reached.',a:`${f(H)} m`,w:st('At the top, v<sub>y</sub> = 0. v<sup>2</sup> = u<sup>2</sup> + 2as',`0 = ${f(uy,4)}<sup>2</sup> − 2(9.8)<i>s</i>`,`<i>s</i> = <b>${f(H)} m</b>`)},
+   {q:'Calculate the horizontal range of the ball.',a:`${f(R)} m`,w:st(`Time of flight: <i>t</i> = 2u<sub>y</sub>/g = 2(${f(uy,4)})/9.8 = ${f(tf)} s`,`Range = u<sub>x</sub>t = ${f(ux,4)} × ${f(tf,4)} = <b>${f(R)} m</b>`)}]};
+});
+add('1.1','Adding perpendicular vectors (river crossing)',()=>{
+  const vb=rn(2,6,0.5),vr=rn(1,4,0.5),w=rn(20,120,5);const res=Math.hypot(vb,vr),ang=atand(vr/vb),t=w/vb,dn=vr*t;
+  return {stem:`A boat heads straight across a river ${w} m wide at ${vb} m s<sup>−1</sup> relative to the water. The river flows at ${vr} m s<sup>−1</sup> parallel to the banks.`,parts:[
+   {q:'Calculate the magnitude of the boat’s resultant velocity.',a:`${f(res)} m s<sup>−1</sup>`,w:st('The two velocities are perpendicular, so use Pythagoras.',`v = √(${vb}<sup>2</sup> + ${vr}<sup>2</sup>) = <b>${f(res)} m s<sup>−1</sup></b>`)},
+   {q:'Calculate the angle between the resultant velocity and the line straight across the river.',a:`${f(ang)}${DEG}`,w:st(`tan θ = ${vr}/${vb}`,`θ = <b>${f(ang)}${DEG}</b> downstream`)},
+   {q:'How far downstream does the boat land?',a:`${f(dn)} m`,w:st(`Time to cross = ${w} ÷ ${vb} = ${f(t)} s`,`Distance downstream = ${vr} × ${f(t,4)} = <b>${f(dn)} m</b>`)}]};
+});
+concept('1.1','Definitions and vectors',[
+ ['Distinguish between a vector quantity and a scalar quantity, giving one example of each.','A vector has magnitude and direction (e.g. velocity, force); a scalar has magnitude only (e.g. speed, mass).','Ask: does the direction matter? Displacement, velocity, acceleration, force and momentum are vectors; distance, speed, mass, energy and time are scalars.'],
+ ['Starting from <i>a</i> = (<i>v</i> − <i>u</i>)/<i>t</i>, define acceleration.','Acceleration is the rate of change of velocity: the change in velocity per unit time.','Read the equation: (v − u) is the change in velocity, divided by t gives the change per second. Unit: m s<sup>−1</sup> per s = m s<sup>−2</sup>.'],
+ ['Describe an experiment to show that vectors add like vectors in two dimensions.','Three spring balances (or a force board) tied at a knot in equilibrium; mark the directions of the strings and read the forces; draw the forces to scale; the resultant of any two is equal and opposite to the third.','Draw two of the forces to scale tail-to-head (or as a parallelogram). The diagonal (resultant) is measured and found to equal the third force in size and act opposite to it.'],
+]);
+
+// ===== 1.2 Forces =====
+add('1.2','Newton’s second law with friction',()=>{
+  const m=rn(800,1600,50),F=rn(2000,6000,100),fr_=rn(300,1200,50);const net=F-fr_,a=net/m;
+  return {stem:`A car of mass ${m} kg has a driving force of ${F} N. The total frictional force on it is ${fr_} N.`,parts:[
+   {q:'Calculate the resultant force on the car.',a:`${net} N`,w:`Resultant force = ${F} − ${fr_} = <b>${net} N</b>`},
+   {q:'Calculate the acceleration of the car.',a:`${f(a)} m s<sup>−2</sup>`,w:st('<i>F</i> = <i>ma</i>',`${net} = ${m}<i>a</i>`,`<i>a</i> = <b>${f(a)} m s<sup>−2</sup></b>`)}]};
+});
+add('1.2','Collision where objects stick together',()=>{
+  const m1=rn(0.5,4,0.5),u1=rn(2,8,0.5),m2=rn(0.5,4,0.5),u2=pick([0,0,rn(1,3,0.5)]);
+  const v=(m1*u1+m2*u2)/(m1+m2);const ke1=0.5*m1*u1*u1+0.5*m2*u2*u2,ke2=0.5*(m1+m2)*v*v;
+  return {stem:`A trolley of mass ${m1} kg moving at ${u1} m s<sup>−1</sup> collides with a trolley of mass ${m2} kg ${u2?`moving in the same direction at ${u2} m s<sup>−1</sup>`:'at rest'}. They stick together.`,parts:[
+   {q:'Calculate their common velocity after the collision.',a:`${f(v)} m s<sup>−1</sup>`,w:st('Momentum before = momentum after (conservation of momentum)',`(${m1})(${u1}) + (${m2})(${u2}) = (${m1} + ${m2})<i>v</i>`,`<i>v</i> = ${f(m1*u1+m2*u2,4)} / ${m1+m2} = <b>${f(v)} m s<sup>−1</sup></b>`)},
+   {q:'Calculate the kinetic energy lost in the collision.',a:`${f(ke1-ke2)} J`,w:st(`<i>E</i><sub>K</sub> before = ${f(ke1,4)} J`,`<i>E</i><sub>K</sub> after = ½(${m1+m2})(${f(v,4)})<sup>2</sup> = ${f(ke2,4)} J`,`Loss = <b>${f(ke1-ke2)} J</b>`)}]};
+});
+add('1.2','Recoil (swimmer and raft)',()=>{
+  const mp_=rn(45,80,1),mr=rn(20,150,5),v=rn(2,5,0.1);const vr=mp_*v/mr;
+  return {stem:`A swimmer of mass ${mp_} kg stands at rest on a raft of mass ${mr} kg floating at rest. The swimmer dives horizontally off the raft at ${v} m s<sup>−1</sup>.`,parts:[
+   {q:'State the principle of conservation of momentum.',a:'In a closed system, the total momentum before an interaction equals the total momentum after it.',w:'The total momentum of a system stays the same provided no external force acts on it.'},
+   {q:'Calculate the velocity of the raft just after the dive.',a:`${f(vr)} m s<sup>−1</sup> in the opposite direction`,w:st('Momentum before = 0',`0 = (${mp_})(${v}) + (${mr})<i>v</i><sub>raft</sub>`,`<i>v</i><sub>raft</sub> = −${f(mp_*v,4)}/${mr} = <b>${f(vr)} m s<sup>−1</sup></b> backwards`)}]};
+});
+add('1.2','Pressure under a liquid',()=>{
+  const d=rn(2,40,1),rho=pick([1000,1030]),A=rn(0.01,0.05,0.005);const P=rho*g*d,F=P*A;
+  return {stem:`A diver is ${d} m below the surface of ${rho===1000?'fresh water (density 1000 kg m<sup>−3</sup>)':'sea water (density 1030 kg m<sup>−3</sup>)'}.`,parts:[
+   {q:'Calculate the pressure on the diver due to the water.',a:`${f(P)} Pa`,w:st('<i>P</i> = ρ<i>gh</i>',`<i>P</i> = ${rho} × 9.8 × ${d} = <b>${f(P)} Pa</b>`)},
+   {q:`Calculate the force due to this pressure on the diver’s mask, of area ${A} m<sup>2</sup>.`,a:`${f(F)} N`,w:st('<i>P</i> = <i>F</i>/<i>A</i>, so <i>F</i> = <i>PA</i>',`<i>F</i> = ${f(P,4)} × ${A} = <b>${f(F)} N</b>`)}]};
+});
+add('1.2','Pressure and force (heel or tyre)',()=>{
+  const m=rn(50,90,1),A=rn(0.5,4,0.5);const F=m*g,P=F/(A*1e-4);
+  return {stem:`A person of mass ${m} kg stands on one stiletto heel with a contact area of ${A} cm<sup>2</sup>.`,parts:[
+   {q:'Calculate the pressure on the floor.',a:`${f(P)} Pa`,w:st(`Weight: <i>F</i> = <i>mg</i> = ${m} × 9.8 = ${f(F,4)} N`,`Area = ${A} cm<sup>2</sup> = ${f(A*1e-4)} m<sup>2</sup>`,`<i>P</i> = <i>F</i>/<i>A</i> = <b>${f(P)} Pa</b>`)}]};
+});
+add('1.2','Density',()=>{
+  const L=[['aluminium',2700],['copper',8900],['iron',7900],['lead',11300],['granite',2700],['ice',920]];const [mat,rho]=pick(L);const a=rn(2,12,0.5),b=rn(2,12,0.5),cc=rn(2,12,0.5);const V=a*b*cc*1e-6,m=+(rho*V).toPrecision(3),d=m/V;
+  return {stem:`A rectangular block of ${mat} measures ${a} cm × ${b} cm × ${cc} cm and has a mass of ${f(m)} kg.`,parts:[
+   {q:'Calculate the density of the material.',a:`${f(d)} kg m<sup>−3</sup>`,w:st(`Volume = ${a} × ${b} × ${cc} = ${f(a*b*cc,4)} cm<sup>3</sup> = ${f(V,4)} m<sup>3</sup>`,'ρ = <i>m</i>/<i>V</i>',`ρ = ${f(m)} ÷ ${f(V,4)} = <b>${f(d)} kg m<sup>−3</sup></b>`)},
+   {q:'Calculate the mass of 1.0 m<sup>3</sup> of this material and explain what the density tells you.',a:`${f(d)} kg; density is the mass of one cubic metre of the material`,w:'ρ = m/V: with V = 1 m<sup>3</sup>, m = ρ. The unit kg m<sup>−3</sup> reads as “kilograms in each cubic metre”.'}]};
+});
+add('1.2','Impulse',()=>{
+  const m=rn(0.05,0.5,0.01),u=rn(10,40,1),v=rn(10,40,1),t=rn(0.005,0.05,0.005);const dp=m*(v+u),F=dp/t;
+  return {stem:`A ball of mass ${m} kg moving at ${u} m s<sup>−1</sup> is hit straight back along its path at ${v} m s<sup>−1</sup>. The ball is in contact with the bat for ${t} s.`,parts:[
+   {q:'Calculate the change in momentum of the ball.',a:`${f(dp)} kg m s<sup>−1</sup>`,w:st('Take the final direction as positive.',`Δ<i>p</i> = <i>mv</i> − <i>mu</i> = (${m})(${v}) − (${m})(−${u}) = <b>${f(dp)} kg m s<sup>−1</sup></b>`)},
+   {q:'Calculate the average force on the ball.',a:`${f(F)} N`,w:st('<i>F</i> = Δ<i>p</i>/<i>t</i>',`<i>F</i> = ${f(dp,4)} / ${t} = <b>${f(F)} N</b>`)}]};
+});
+concept('1.2','Newton’s laws and momentum',[
+ ['State Newton’s second law of motion.','The rate of change of momentum of a body is proportional to the resultant force acting on it and takes place in the direction of the force.','With mass constant this leads to F = ma.'],
+ ['State Newton’s third law of motion and give an example.','When body A exerts a force on body B, B exerts an equal and opposite force on A. E.g. a swimmer pushes back on the water and the water pushes the swimmer forward.','The two forces act on different bodies, so they do not cancel.'],
+ ['Define momentum and state its unit.','Momentum is the product of an object’s mass and its velocity (p = mv). Unit: kg m s<sup>−1</sup>.','Units: kg × m s<sup>−1</sup>.'],
+ ['Describe an experiment to verify the principle of conservation of momentum.','Two trolleys on a friction-compensated track; one moving trolley collides and sticks to a stationary one; measure velocities before and after with light gates/motion sensor; calculate total momentum before and after – they are equal.','Measure masses with a balance; velocity = card length ÷ time through the light gate; compare m₁u₁ with (m₁ + m₂)v.'],
+ ['Explain why a car’s crumple zone reduces injury in a collision.','It increases the time over which the car stops, so for the same change in momentum the average force (F = Δp/t) is smaller.','Δp is fixed by the speed; a bigger t gives a smaller F.'],
+]);
+// ===== 1.3 Hooke's law =====
+add('1.3','Spring constant and extension',()=>{
+  const k=rn(20,400,5),m1=rn(0.1,1.5,0.1),m2=rn(0.2,2.0,0.1);const F1=m1*g,s1=F1/k,s2=m2*g/k;
+  return {stem:`A spring stretches by ${f(s1*100,3)} cm when a mass of ${m1} kg hangs from it (<i>g</i> = 9.8 m s<sup>−2</sup>).`,parts:[
+   {q:'State Hooke’s law.',a:'The restoring force of a spring is proportional to its extension (or compression), provided the elastic limit is not exceeded.',w:'F = −ks: the minus sign shows the restoring force acts opposite to the extension.'},
+   {q:'Calculate the spring constant.',a:`${f(k)} N m<sup>−1</sup>`,w:st(`Force = weight = ${m1} × 9.8 = ${f(F1,4)} N`,`Extension = ${f(s1*100,3)} cm = ${f(s1,3)} m`,`<i>k</i> = <i>F</i>/<i>s</i> = ${f(F1,4)} / ${f(s1,3)} = <b>${f(F1/+(s1).toPrecision(3))} N m<sup>−1</sup></b>`)},
+   {q:`Calculate the extension when a mass of ${m2} kg hangs from it.`,a:`${f(s2*100)} cm`,w:st(`<i>s</i> = <i>F</i>/<i>k</i> = (${m2} × 9.8) / ${f(k)}`,`<i>s</i> = ${f(s2,3)} m = <b>${f(s2*100)} cm</b>`)}]};
+});
+add('1.3','Spring constant from a graph of results',()=>{
+  const k=rn(15,60,1);const F=[0.5,1,1.5,2,2.5,3].map(x=>+(x*2).toFixed(1));
+  const s=F.map(Fv=>+(Fv/k*100*(1+(Math.random()-0.5)*0.04)).toFixed(1));
+  const sx=s.reduce((a,b)=>a+b,0)/s.length/100,fy=F.reduce((a,b)=>a+b,0)/F.length;const slope=fy/sx;
+  return {stem:`A student hung weights on a spring and measured its extension.<div class="tw"><table><tr><th>Force (N)</th>${F.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>Extension (cm)</th>${s.map(x=>`<td>${x}</td>`).join('')}</tr></table></div>`,parts:[
+   {q:'Draw a graph of force (y-axis) against extension (x-axis).',a:'A straight line through the origin.',w:'Convert extension to metres for the x-axis, label both axes with units, and draw the line of best fit through the origin.'},
+   {q:'Explain how the graph verifies Hooke’s law.',a:'It is a straight line through the origin, so force is proportional to extension.',w:'Proportional relationship = straight line through the origin.'},
+   {q:'Use the graph to find the spring constant.',a:`about ${f(slope,2)} N m<sup>−1</sup>`,w:st('Slope = <i>F</i>/<i>s</i> = <i>k</i>',`Using the averages: average F = ${f(fy,3)} N, average s = ${f(sx,3)} m`,`<i>k</i> ≈ ${f(fy,3)} / ${f(sx,3)} = <b>${f(slope,2)} N m<sup>−1</sup></b>`)}]};
+});
+add('1.3','Energy stored in a stretched spring (toy car)',()=>{
+  const k=rn(200,1500,50),s=rn(2,10,0.5),m=rn(0.05,0.4,0.01);const E=0.5*k*(s/100)**2,v=Math.sqrt(2*E/m);
+  return {stem:`A toy car of mass ${m} kg is launched by a spring of spring constant ${k} N m<sup>−1</sup> that is compressed by ${s} cm.`,parts:[
+   {q:'Calculate the energy stored in the compressed spring.',a:`${f(E)} J`,w:st('<i>E</i> = ½<i>ks</i><sup>2</sup>',`<i>E</i> = ½ × ${k} × (${f(s/100,3)})<sup>2</sup> = <b>${f(E)} J</b>`)},
+   {q:'Assuming all this energy becomes kinetic energy, calculate the launch speed of the car.',a:`${f(v)} m s<sup>−1</sup>`,w:st('<i>E</i><sub>K</sub> = ½<i>mv</i><sup>2</sup>',`${f(E,4)} = ½(${m})<i>v</i><sup>2</sup>`,`<i>v</i> = <b>${f(v)} m s<sup>−1</sup></b>`)}]};
+});
+concept('1.3','Hooke’s law experiment',[
+ ['Describe an experiment to verify Hooke’s law.','Hang a spring from a clamp beside a metre stick; add known weights; record the extension for each (length minus original length); plot force against extension – a straight line through the origin verifies the law.','Take readings at eye level; also remove the weights to check the spring returns to its original length (elastic limit not exceeded).'],
+ ['What is meant by the elastic limit of a spring?','The maximum force (or extension) beyond which the spring will not return to its original length when the force is removed.','Beyond it, Hooke’s law no longer applies.'],
+]);
+
+// ===== 1.4 Work, energy, power =====
+add('1.4','Work done and power',()=>{
+  const m=rn(20,300,10),hgt=rn(2,25,1),t=rn(4,40,1);const W=m*g*hgt,P=W/t;
+  return {stem:`A motor lifts a load of mass ${m} kg through a height of ${hgt} m in ${t} s.`,parts:[
+   {q:'Calculate the work done on the load.',a:`${f(W)} J`,w:st('Work = force × displacement; the force needed equals the weight.',`<i>W</i> = <i>mgh</i> = ${m} × 9.8 × ${hgt} = <b>${f(W)} J</b>`)},
+   {q:'Calculate the useful power output of the motor.',a:`${f(P)} W`,w:st('<i>P</i> = <i>W</i>/<i>t</i>',`<i>P</i> = ${f(W,4)} / ${t} = <b>${f(P)} W</b>`)}]};
+});
+add('1.4','Falling object: potential to kinetic energy',()=>{
+  const m=rn(0.2,5,0.1),hgt=rn(2,60,1);const Ep=m*g*hgt,v=Math.sqrt(2*g*hgt);
+  return {stem:`A ${m} kg object falls from rest through a height of ${hgt} m. Ignore air resistance.`,parts:[
+   {q:'Calculate the loss in potential energy.',a:`${f(Ep)} J`,w:st('<i>E</i><sub>P</sub> = <i>mgh</i>',`<i>E</i><sub>P</sub> = ${m} × 9.8 × ${hgt} = <b>${f(Ep)} J</b>`)},
+   {q:'Calculate its speed just before it lands.',a:`${f(v)} m s<sup>−1</sup>`,w:st('Loss in <i>E</i><sub>P</sub> = gain in <i>E</i><sub>K</sub>: <i>mgh</i> = ½<i>mv</i><sup>2</sup>',`<i>v</i> = √(2 × 9.8 × ${hgt}) = <b>${f(v)} m s<sup>−1</sup></b>`)}]};
+});
+add('1.4','Braking force from kinetic energy',()=>{
+  const m=rn(900,1800,50),v=rn(10,30,1),s=rn(20,80,1);const Ek=0.5*m*v*v,F=Ek/s;
+  return {stem:`A car of mass ${m} kg travelling at ${v} m s<sup>−1</sup> brakes to a stop in ${s} m.`,parts:[
+   {q:'Calculate the kinetic energy of the car before braking.',a:`${f(Ek)} J`,w:st('<i>E</i><sub>K</sub> = ½<i>mv</i><sup>2</sup>',`<i>E</i><sub>K</sub> = ½ × ${m} × ${v}<sup>2</sup> = <b>${f(Ek)} J</b>`)},
+   {q:'Calculate the average braking force.',a:`${f(F)} N`,w:st('Work done by brakes = kinetic energy lost: <i>Fs</i> = <i>E</i><sub>K</sub>',`<i>F</i> = ${f(Ek,4)} / ${s} = <b>${f(F)} N</b>`)}]};
+});
+add('1.4','Efficiency',()=>{
+  const m=rn(50,500,10),hgt=rn(3,20,1),Pin=rn(1000,5000,100),t=rn(5,30,1);const out=m*g*hgt,inp=Pin*t,eff=out/inp*100;
+  if(eff>=95)return BANK.find(b=>b.name==='Work done and power').fn();
+  return {stem:`An electric hoist of input power ${Pin} W lifts a load of ${m} kg through ${hgt} m in ${t} s.`,parts:[
+   {q:'Calculate the efficiency of the hoist.',a:`${f(eff)}%`,w:st(`Useful energy out = <i>mgh</i> = ${m} × 9.8 × ${hgt} = ${f(out,4)} J`,`Energy in = <i>Pt</i> = ${Pin} × ${t} = ${f(inp,4)} J`,`Efficiency = ${f(out,4)} / ${f(inp,4)} × 100 = <b>${f(eff)}%</b>`)},
+   {q:'Suggest where the wasted energy goes.',a:'Heat (friction in the motor and pulleys, and resistance in the wires) and sound.',w:'Energy is conserved: the input energy not stored as E<sub>P</sub> is converted to heat and sound.'}]};
+});
+concept('1.4','Energy definitions',[
+ ['State the principle of conservation of energy.','Energy cannot be created or destroyed, only converted from one form to another.','The total energy of a closed system stays constant.'],
+ ['Define power and state its unit.','Power is the rate at which work is done (energy per unit time). Unit: watt (W), equal to J s<sup>−1</sup>.','P = W/t.'],
+ ['Define work.','Work is the product of a force and the displacement in the direction of the force.','W = Fs; unit joule.'],
+]);
+
+// ===== 1.5 Gravitation =====
+add('1.5','Gravitational force between two bodies',()=>{
+  const L=[['the Earth','the Moon',6.0e24,7.4e22,3.84e8],['the Sun','the Earth',2.0e30,6.0e24,1.5e11],['the Earth','the ISS',6.0e24,4.2e5,6.8e6],['Jupiter','its moon Io',1.9e27,8.9e22,4.2e8]];
+  const [a,b,M1,M2,d]=pick(L);const F=G*M1*M2/(d*d);
+  return {stem:`The mass of ${a} is ${f(M1)} kg and the mass of ${b} is ${f(M2)} kg. Their centres are ${f(d)} m apart. (<i>G</i> = 6.7 × 10<sup>−11</sup> N m<sup>2</sup> kg<sup>−2</sup>)`,parts:[
+   {q:'State Newton’s law of universal gravitation.',a:'Any two point masses attract each other with a force proportional to the product of their masses and inversely proportional to the square of the distance between them.',w:'F = Gm₁m₂/d²'},
+   {q:'Calculate the gravitational force between them.',a:`${f(F)} N`,w:st(`<i>F</i> = ${fr('<i>Gm</i><sub>1</sub><i>m</i><sub>2</sub>','<i>d</i><sup>2</sup>')}`,`<i>F</i> = (6.7 × 10<sup>−11</sup>)(${f(M1)})(${f(M2)}) / (${f(d)})<sup>2</sup> = <b>${f(F)} N</b>`)}]};
+});
+add('1.5','Acceleration due to gravity on a planet',()=>{
+  const L=[['Mars',6.4e23,3.4e6],['the Moon',7.4e22,1.74e6],['Venus',4.9e24,6.05e6],['Mercury',3.3e23,2.44e6],['Jupiter',1.9e27,7.0e7]];
+  const [p,M_,R]=pick(L);const gp=G*M_/(R*R);const m=rn(50,90,1);
+  return {stem:`${p[0].toUpperCase()+p.slice(1)} has a mass of ${f(M_)} kg and a radius of ${f(R)} m. (<i>G</i> = 6.7 × 10<sup>−11</sup> N m<sup>2</sup> kg<sup>−2</sup>)`,parts:[
+   {q:`Calculate the acceleration due to gravity at the surface of ${p}.`,a:`${f(gp)} m s<sup>−2</sup>`,w:st(`<i>g</i> = ${fr('<i>GM</i>','<i>R</i><sup>2</sup>')}`,`<i>g</i> = (6.7 × 10<sup>−11</sup>)(${f(M_)}) / (${f(R)})<sup>2</sup> = <b>${f(gp)} m s<sup>−2</sup></b>`)},
+   {q:`Calculate the weight of a ${m} kg astronaut on ${p}.`,a:`${f(m*gp)} N`,w:st('<i>W</i> = <i>mg</i>',`<i>W</i> = ${m} × ${f(gp,4)} = <b>${f(m*gp)} N</b>`)}]};
+});
+add('1.5','Escape velocity',()=>{
+  const L=[['the Earth',6.0e24,6.4e6],['Mars',6.4e23,3.4e6],['the Moon',7.4e22,1.74e6],['Jupiter',1.9e27,7.0e7]];
+  const [p,M_,R]=pick(L);const v=Math.sqrt(2*G*M_/R);
+  return {stem:`A space probe is launched from ${p} (mass ${f(M_)} kg, radius ${f(R)} m). (<i>G</i> = 6.7 × 10<sup>−11</sup> N m<sup>2</sup> kg<sup>−2</sup>)`,parts:[
+   {q:'What is meant by escape velocity?',a:'The minimum speed an object needs at the surface to escape the planet’s gravitational field without further propulsion.',w:'Its kinetic energy must equal the work needed to take it to infinity.'},
+   {q:'Calculate the escape velocity.',a:`${f(v)} m s<sup>−1</sup>`,w:st('<i>v</i> = √(2<i>GM</i>/<i>R</i>)',`<i>v</i> = √(2 × 6.7 × 10<sup>−11</sup> × ${f(M_)} / ${f(R)}) = <b>${f(v)} m s<sup>−1</sup></b>`)}]};
+});
+
+// ===== 1.6 Circular motion =====
+add('1.6','Angular velocity and speed (carousel)',()=>{
+  const r=rn(2,8,0.5),T=rn(4,20,1),m=rn(20,80,1);const w=2*Math.PI/T,v=r*w,F=m*v*v/r;
+  return {stem:`A child of mass ${m} kg sits ${r} m from the centre of a carousel that makes one revolution every ${T} s.`,parts:[
+   {q:'Calculate the angular velocity of the carousel.',a:`${f(w)} rad s<sup>−1</sup>`,w:st('ω = θ/<i>t</i>, one revolution = 2π rad',`ω = 2π / ${T} = <b>${f(w)} rad s<sup>−1</sup></b>`)},
+   {q:'Calculate the linear speed of the child.',a:`${f(v)} m s<sup>−1</sup>`,w:st('<i>v</i> = <i>r</i>ω',`<i>v</i> = ${r} × ${f(w,4)} = <b>${f(v)} m s<sup>−1</sup></b>`)},
+   {q:'Calculate the centripetal force on the child.',a:`${f(F)} N`,w:st('<i>F</i> = <i>mv</i><sup>2</sup>/<i>r</i>',`<i>F</i> = ${m} × ${f(v,4)}<sup>2</sup> / ${r} = <b>${f(F)} N</b>`)}]};
+});
+add('1.6','Car on a bend',()=>{
+  const m=rn(800,1600,50),v=rn(10,30,1),r=rn(40,200,10);const F=m*v*v/r;
+  return {stem:`A car of mass ${m} kg travels at a constant ${v} m s<sup>−1</sup> around a bend of radius ${r} m.`,parts:[
+   {q:'Explain why the car is accelerating even though its speed is constant.',a:'Its direction, and so its velocity, is changing; the acceleration is towards the centre of the bend.',w:'Velocity is a vector; a change in direction is a change in velocity.'},
+   {q:'Calculate the centripetal force needed, and say what provides it.',a:`${f(F)} N, provided by friction between the tyres and the road`,w:st('<i>F</i> = <i>mv</i><sup>2</sup>/<i>r</i>',`<i>F</i> = ${m} × ${v}<sup>2</sup> / ${r} = <b>${f(F)} N</b>`)}]};
+});
+add('1.6','Satellite orbit period',()=>{
+  const alt=rn(300,2000,50)*1e3;const R=RE+alt;const T=Math.sqrt(4*Math.PI**2*R**3/(G*ME));const v=2*Math.PI*R/T;
+  return {stem:`A satellite orbits the Earth at a height of ${f(alt/1e3,4)} km above the surface. (Mass of Earth = 6.0 × 10<sup>24</sup> kg, radius of Earth = 6.4 × 10<sup>6</sup> m, <i>G</i> = 6.7 × 10<sup>−11</sup> N m<sup>2</sup> kg<sup>−2</sup>)`,parts:[
+   {q:'Calculate the radius of the orbit.',a:`${f(R)} m`,w:`<i>R</i> = 6.4 × 10<sup>6</sup> + ${f(alt)} = <b>${f(R)} m</b>`},
+   {q:'Calculate the period of the satellite.',a:`${f(T)} s (${f(T/60)} minutes)`,w:st('<i>T</i><sup>2</sup> = 4π<sup>2</sup><i>R</i><sup>3</sup>/(<i>GM</i>)',`<i>T</i><sup>2</sup> = 4π<sup>2</sup>(${f(R,4)})<sup>3</sup> / (6.7 × 10<sup>−11</sup> × 6.0 × 10<sup>24</sup>) = ${f(T*T)}`,`<i>T</i> = <b>${f(T)} s</b>`)},
+   {q:'Calculate the speed of the satellite.',a:`${f(v)} m s<sup>−1</sup>`,w:st('<i>v</i> = 2π<i>R</i>/<i>T</i>',`<i>v</i> = 2π × ${f(R,4)} / ${f(T,4)} = <b>${f(v)} m s<sup>−1</sup></b>`)}]};
+});
+add('1.6','Kepler’s third law: mass of a planet from a moon',()=>{
+  const L=[['Jupiter','Europa',6.71e8,3.07e5],['Saturn','Titan',1.22e9,1.38e6],['Mars','Phobos',9.38e6,2.76e4],['the Earth','the Moon',3.84e8,2.36e6]];
+  const [p,mo,R,T]=pick(L);const Mp=4*Math.PI**2*R**3/(G*T*T);
+  return {stem:`${mo} orbits ${p} with an orbital radius of ${f(R)} m and a period of ${f(T)} s. (<i>G</i> = 6.7 × 10<sup>−11</sup> N m<sup>2</sup> kg<sup>−2</sup>)`,parts:[
+   {q:'State Kepler’s third law.',a:'The square of the period of an orbiting body is proportional to the cube of its orbital radius (T² ∝ R³).',w:'T² = 4π²R³/(GM), so T²/R³ is the same for every body orbiting the same central mass.'},
+   {q:`Calculate the mass of ${p}.`,a:`${f(Mp)} kg`,w:st('<i>T</i><sup>2</sup> = 4π<sup>2</sup><i>R</i><sup>3</sup>/(<i>GM</i>), so <i>M</i> = 4π<sup>2</sup><i>R</i><sup>3</sup>/(<i>GT</i><sup>2</sup>)',`<i>M</i> = 4π<sup>2</sup>(${f(R)})<sup>3</sup> / (6.7 × 10<sup>−11</sup> × (${f(T)})<sup>2</sup>) = <b>${f(Mp)} kg</b>`)}]};
+});
+concept('1.6','Circular motion definitions',[
+ ['Define angular velocity and state its unit.','Angular velocity is the angle swept out per unit time (ω = θ/t). Unit: rad s<sup>−1</sup>.','Read ω = θ/t as “angle per second”.'],
+ ['What is centripetal force?','The resultant force acting towards the centre of a circle that keeps a body moving in circular motion.','F = mv²/r = mrω².'],
+ ['Explain what is meant by a geostationary satellite.','A satellite with a period of 24 hours orbiting above the equator in the same direction as the Earth spins, so it stays above the same point on the surface.','Used for communications and TV broadcasting.'],
+]);
+
+// ===== 2.1 Heat =====
+add('2.1','Heating water in a kettle',()=>{
+  const m=rn(0.3,1.7,0.1),t0=rn(8,20,1),P=rn(1.5,3,0.1);const E=m*4180*(100-t0),t=E/(P*1000);
+  return {stem:`A ${P} kW kettle contains ${m} kg of water at ${t0} °C. (Specific heat capacity of water = 4180 J kg<sup>−1</sup> K<sup>−1</sup>)`,parts:[
+   {q:'Calculate the energy needed to bring the water to 100 °C.',a:`${f(E)} J`,w:st('Δ<i>E</i> = <i>mc</i>Δθ',`Δ<i>E</i> = ${m} × 4180 × (100 − ${t0}) = <b>${f(E)} J</b>`)},
+   {q:'Assuming no heat losses, how long does this take?',a:`${f(t)} s`,w:st('<i>P</i> = <i>E</i>/<i>t</i>, so <i>t</i> = <i>E</i>/<i>P</i>',`<i>t</i> = ${f(E,4)} / ${P*1000} = <b>${f(t)} s</b>`)},
+   {q:'Give one reason why the actual time is longer.',a:'Heat is lost to the kettle itself and to the surroundings.',w:'Some energy heats the element and kettle body, and some is lost to the air.'}]};
+});
+add('2.1','Mixing: hot metal in water',()=>{
+  const L=[['copper',390],['aluminium',900],['iron',450],['brass',380]];const [mat,cm]=pick(L);
+  const mm=rn(0.1,0.5,0.05),mw=rn(0.1,0.4,0.05),tw=rn(10,20,1),th=pick([100,100,90,80]);
+  const T=(mm*cm*th+mw*4180*tw)/(mm*cm+mw*4180);
+  return {stem:`A ${mm} kg block of ${mat} at ${th} °C is placed in ${mw} kg of water at ${tw} °C in an insulated container of negligible heat capacity. (c of ${mat} = ${cm} J kg<sup>−1</sup> K<sup>−1</sup>; c of water = 4180 J kg<sup>−1</sup> K<sup>−1</sup>)`,parts:[
+   {q:'Calculate the final temperature of the water.',a:`${f(T)} °C`,w:st('Heat lost by block = heat gained by water',`${mm} × ${cm} × (${th} − θ) = ${mw} × 4180 × (θ − ${tw})`,`${f(mm*cm,4)}(${th} − θ) = ${f(mw*4180,4)}(θ − ${tw})`,`θ = (${f(mm*cm*th,5)} + ${f(mw*4180*tw,5)}) / (${f(mm*cm,4)} + ${f(mw*4180,4)}) = <b>${f(T)} °C</b>`)}]};
+});
+add('2.1','Ice melting in water',()=>{
+  const mi=rn(0.01,0.06,0.005),mw=rn(0.15,0.5,0.05),tw=rn(20,40,1);const Lf=3.34e5;
+  const T=(mw*4180*tw-mi*Lf)/(mw*4180+mi*4180);
+  if(T<=1)return BANK.find(b=>b.name==='Heating water in a kettle').fn();
+  return {stem:`${f(mi*1000,3)} g of ice at 0 °C is added to ${f(mw*1000,3)} g of water at ${tw} °C in a polystyrene cup of negligible heat capacity. (Specific latent heat of fusion of ice = 3.34 × 10<sup>5</sup> J kg<sup>−1</sup>; c of water = 4180 J kg<sup>−1</sup> K<sup>−1</sup>)`,parts:[
+   {q:'Calculate the energy needed to melt the ice.',a:`${f(mi*Lf)} J`,w:st('<i>E</i> = <i>ml</i>',`<i>E</i> = ${mi} × 3.34 × 10<sup>5</sup> = <b>${f(mi*Lf)} J</b>`)},
+   {q:'Calculate the final temperature of the water.',a:`${f(T)} °C`,w:st('Heat lost by warm water = heat to melt ice + heat to warm the melted ice',`${mw} × 4180 × (${tw} − θ) = ${f(mi*Lf,4)} + ${mi} × 4180 × θ`,`${f(mw*4180*tw,5)} − ${f(mw*4180,4)}θ = ${f(mi*Lf,4)} + ${f(mi*4180,4)}θ`,`θ = <b>${f(T)} °C</b>`)}]};
+});
+add('2.1','Water heated to steam',()=>{
+  const m=rn(0.2,5,0.1),t0=rn(10,25,1);const E1=m*4180*(100-t0),E2=m*2.26e6;
+  return {stem:`${m} kg of water at ${t0} °C is heated until it has all turned to steam at 100 °C. (c of water = 4180 J kg<sup>−1</sup> K<sup>−1</sup>; specific latent heat of vaporisation of water = 2.26 × 10<sup>6</sup> J kg<sup>−1</sup>)`,parts:[
+   {q:'Calculate the energy needed to raise the water to 100 °C.',a:`${f(E1)} J`,w:st('Δ<i>E</i> = <i>mc</i>Δθ',`Δ<i>E</i> = ${m} × 4180 × ${100-t0} = <b>${f(E1)} J</b>`)},
+   {q:'Calculate the total energy needed.',a:`${f(E1+E2)} J`,w:st(`To boil: <i>E</i> = <i>ml</i> = ${m} × 2.26 × 10<sup>6</sup> = ${f(E2)} J`,`Total = ${f(E1)} + ${f(E2)} = <b>${f(E1+E2)} J</b>`)}]};
+});
+add('2.1','Steam condensing',()=>{
+  const mw=rn(0.2,1,0.1),t1=rn(10,25,1),t2=rn(40,70,5);const need=mw*4180*(t2-t1),per=2.26e6+4180*(100-t2),ms=need/per;
+  return {stem:`Steam at 100 °C is bubbled into ${mw} kg of water at ${t1} °C until the water reaches ${t2} °C. (c of water = 4180 J kg<sup>−1</sup> K<sup>−1</sup>; specific latent heat of vaporisation = 2.26 × 10<sup>6</sup> J kg<sup>−1</sup>)`,parts:[
+   {q:'Calculate the mass of steam that condensed.',a:`${f(ms)} kg`,w:st(`Heat gained by water = ${mw} × 4180 × ${t2-t1} = ${f(need)} J`,`Heat given out by each kg of steam = condensing + cooling to ${t2} °C = 2.26 × 10<sup>6</sup> + 4180 × ${100-t2} = ${f(per,4)} J`,`<i>m</i> = ${f(need,4)} / ${f(per,4)} = <b>${f(ms)} kg</b>`)}]};
+});
+add('2.1','U-value: heat loss through a window',()=>{
+  const U=pick([5.2,2.8,1.6,0.8]),a=rn(0.5,2,0.1),b=rn(0.5,2,0.1),ti=rn(18,22,1),to=rn(-2,8,1),hrs=pick([1,8,12,24]),cost=pick([25,30,35]);
+  const A=a*b,P=U*A*(ti-to),E=P*hrs*3600,kwh=P*hrs/1000;
+  return {stem:`A window of ${a} m × ${b} m has a U-value of ${U} W m<sup>−2</sup> K<sup>−1</sup>. The inside temperature is ${ti} °C and the outside temperature is ${to} °C.`,parts:[
+   {q:'Explain what is meant by U-value.',a:'The rate of heat loss through one square metre of a material for each 1 K temperature difference across it.',w:'From P = UAΔθ: U = P/(AΔθ), watts per square metre per kelvin.'},
+   {q:`Calculate the heat energy lost through the window in ${hrs} hour${hrs>1?'s':''}.`,a:`${f(E)} J`,w:st('Rate of heat loss: <i>P</i> = <i>UA</i>Δθ',`<i>P</i> = ${U} × ${f(A,4)} × ${ti-to} = ${f(P)} W`,`<i>E</i> = <i>Pt</i> = ${f(P,4)} × ${hrs*3600} = <b>${f(E)} J</b>`)},
+   {q:`Electricity costs ${cost}c per kWh. Calculate the cost of replacing this heat.`,a:`${f(kwh*cost)}c`,w:st(`Energy in kWh = ${f(P,4)} W × ${hrs} h ÷ 1000 = ${f(kwh)} kWh`,`Cost = ${f(kwh,4)} × ${cost} = <b>${f(kwh*cost)}c</b>`)}]};
+});
+add('2.1','Heat pump: coefficient of performance',()=>{
+  const Pin=rn(1,4,0.5),cop=rn(2.5,5,0.5);const Pout=Pin*cop;
+  return {stem:`A heat pump delivers ${f(Pout)} kW of heat to a house while using ${Pin} kW of electrical power.`,parts:[
+   {q:'Calculate the coefficient of performance (COP) of the heat pump.',a:`${f(cop)}`,w:st('COP = useful heat delivered ÷ electrical energy used',`COP = ${f(Pout)} / ${Pin} = <b>${f(cop)}</b>`)},
+   {q:'Explain how a heat pump can deliver more heat than the electrical energy it uses.',a:'It does not make the heat: it uses the electrical energy to move heat from a cold place (outside air or ground) to a warmer place (the house).',w:'The fluid evaporates outside, taking in latent heat from the cold surroundings; the compressor raises its pressure and temperature; it condenses inside, giving out that heat.'}]};
+});
+concept('2.1','Heat definitions and experiments',[
+ ['Distinguish between heat and temperature.','Heat is a form of energy, measured in joules. Temperature is a measure of how hot a body is, measured in °C or K.','Heat flows because of a temperature difference.'],
+ ['Starting from Δ<i>E</i> = <i>mc</i>Δθ, define specific heat capacity.','The heat energy needed to raise the temperature of 1 kg of a substance by 1 K.','c = ΔE/(mΔθ): energy per unit mass per unit temperature rise. Unit J kg<sup>−1</sup> K<sup>−1</sup>.'],
+ ['Starting from <i>E</i> = <i>ml</i>, define specific latent heat of fusion.','The heat energy needed to change 1 kg of a solid to liquid without any change in temperature.','l = E/m: energy per unit mass. Unit J kg<sup>−1</sup>.'],
+ ['Distinguish between conduction and convection.','Conduction: heat passes from particle to particle with no movement of the material. Convection: the heated fluid expands, becomes less dense and rises, carrying heat with it.','Conduction happens in solids; convection only in liquids and gases.'],
+ ['Describe an experiment to measure the specific latent heat of fusion of ice.','Add dried crushed ice to warm water in a lagged copper calorimeter; record the initial and final temperatures; find the mass of ice from the final mass; heat lost by water and calorimeter = m<sub>ice</sub>l + m<sub>ice</sub>c<sub>w</sub>Δθ.','Precaution: start about 10 °C above room temperature and finish about 10 °C below, so gains and losses cancel.'],
+ ['Describe an experiment to measure the specific heat capacity of water by an electrical method.','Heat a known mass of water in a lagged calorimeter with an immersion heater; record the energy supplied (joulemeter, or VIt) and the temperature rise; c = E/(mΔθ).','Stir, use a thermometer reading to 0.1 °C, and lag the calorimeter.'],
+ ['Explain why houses are lagged and double-glazed.','To reduce heat loss: lagging traps air (a poor conductor) and reduces conduction and convection; double glazing traps a layer of air or gas between the panes.','Lower U-value means less heat lost per second.'],
+]);
+
+// ===== 2.2 Travelling waves =====
+add('2.2','Wave speed, frequency and wavelength',()=>{
+  const L=[['a radio station broadcasting at',rn(88,108,0.1),'MHz',1e6,3e8,'radio waves','The speed of radio waves is 3.0 × 10<sup>8</sup> m s<sup>−1</sup>.'],['a sound of frequency',rn(200,2000,10),'Hz',1,340,'sound','The speed of sound in air is 340 m s<sup>−1</sup>.'],['a water wave of frequency',rn(0.5,3,0.1),'Hz',1,rn(1,4,0.5),'water wave',null],['ultrasound of frequency',rn(1,5,0.5),'MHz',1e6,1540,'ultrasound','The speed of sound in soft tissue is 1540 m s<sup>−1</sup>.']];
+  const [d,fv,uu,mul,v,nm,sp]=pick(L);const lam=v/(fv*mul);
+  return {stem:`Consider ${d} ${fv} ${uu}${sp?'. '+sp:` travelling at ${v} m s<sup>−1</sup>.`}`,parts:[
+   {q:`Calculate the wavelength of the ${nm}${nm=='ultrasound'?' in tissue':''}.`,a:`${f(lam)} m`,w:st('<i>c</i> = <i>f</i>λ, so λ = <i>c</i>/<i>f</i>',`λ = ${f(v)} / ${f(fv*mul)} = <b>${f(lam)} m</b>`)}]};
+});
+add('2.2','Signal travel time',()=>{
+  const L=[['a geostationary satellite',3.6e7],['the Moon',3.84e8],['the International Space Station',4.1e5],['Mars (at closest approach)',5.5e10]];
+  const [p,d]=pick(L);const t=d/c;
+  return {stem:`A radio signal is sent from the Earth to ${p}, a distance of ${f(d)} m. (Speed of light = 3.0 × 10<sup>8</sup> m s<sup>−1</sup>)`,parts:[
+   {q:'Calculate how long the signal takes to arrive.',a:`${f(t)} s`,w:st('<i>t</i> = distance ÷ speed',`<i>t</i> = ${f(d)} / 3.0 × 10<sup>8</sup> = <b>${f(t)} s</b>`)}]};
+});
+concept('2.2','Wave definitions',[
+ ['Distinguish between transverse and longitudinal waves, giving an example of each.','Transverse: vibrations are perpendicular to the direction the wave travels (light, water waves). Longitudinal: vibrations are parallel to it (sound).','Only transverse waves can be polarised.'],
+ ['Define frequency and wavelength.','Frequency is the number of waves passing a point per second (Hz). Wavelength is the distance between two successive points in phase, e.g. crest to crest (m).','c = fλ links them.'],
+ ['Define amplitude.','The maximum displacement of a particle from its rest position.','Larger amplitude means more energy carried.'],
+]);
+
+// ===== 2.3 Refraction & lenses =====
+add('2.3','Snell’s law and speed of light in a medium',()=>{
+  const n=rn(1.3,1.7,0.01),ang=pick([25,30,35,40,45,50,55,60,65,70]);const r=asind(sind(ang)/n),v=c/n,C=asind(1/n);
+  return {stem:`A ray of light passes from air into a transparent block with an angle of incidence of ${ang}${DEG}. The refractive index of the block is ${n}.`,parts:[
+   {q:'Calculate the angle of refraction.',a:`${f(r)}${DEG}`,w:st('<i>n</i> = sin <i>i</i> / sin <i>r</i>',`sin <i>r</i> = sin ${ang}${DEG} / ${n} = ${f(sind(ang)/n,4)}`,`<i>r</i> = <b>${f(r)}${DEG}</b>`)},
+   {q:'Calculate the speed of light in the block.',a:`${f(v)} m s<sup>−1</sup>`,w:st('<i>n</i> = <i>c</i><sub>air</sub>/<i>c</i><sub>block</sub>',`<i>c</i> = 3.0 × 10<sup>8</sup> / ${n} = <b>${f(v)} m s<sup>−1</sup></b>`)},
+   {q:'Calculate the critical angle of the block.',a:`${f(C)}${DEG}`,w:st('<i>n</i> = 1/sin <i>C</i>',`sin <i>C</i> = 1/${n}`,`<i>C</i> = <b>${f(C)}${DEG}</b>`)}]};
+});
+add('2.3','Refractive index from angles',()=>{
+  const n=rn(1.33,1.65,0.01),ang=pick([30,40,50,60]);const r=+asind(sind(ang)/n).toFixed(0);const nn=sind(ang)/sind(r);
+  return {stem:`A student shines a ray of light into a glass block. The angle of incidence is ${ang}${DEG} and the angle of refraction is ${r}${DEG}.`,parts:[
+   {q:'Explain what is meant by refraction.',a:'The bending of light as it passes from one medium into another, because its speed changes.',w:'One side of the wavefront changes speed before the other, so the wavefront swings round.'},
+   {q:'Calculate the refractive index of the glass.',a:`${f(nn)}`,w:st('<i>n</i> = sin <i>i</i> / sin <i>r</i>',`<i>n</i> = sin ${ang}${DEG} / sin ${r}${DEG} = <b>${f(nn)}</b>`)},
+   {q:'Explain why refractive index has no unit.',a:'It is a ratio of two speeds (or of two sines), so the units cancel.',w:'n = c₁/c₂: m s<sup>−1</sup> ÷ m s<sup>−1</sup>.'}]};
+});
+add('2.3','Converging lens: real image',()=>{
+  const fl=rn(5,25,1),u=+(fl*rn(1.3,4,0.1)).toFixed(0);if(u<=fl)return BANK.find(b=>b.name.startsWith('Converging lens: virtual')).fn();const v=1/(1/fl-1/u),m=v/u,hh=rn(1,5,0.5);
+  return {stem:`An object ${hh} cm tall is placed ${u} cm from a converging lens of focal length ${fl} cm.`,parts:[
+   {q:'Calculate the image distance.',a:`${f(v)} cm`,w:st(`${fr(1,'<i>f</i>')} = ${fr(1,'<i>u</i>')} + ${fr(1,'<i>v</i>')}`,`1/<i>v</i> = 1/${fl} − 1/${u} = ${f(1/v,4)}`,`<i>v</i> = <b>${f(v)} cm</b>`)},
+   {q:'Calculate the magnification and the height of the image.',a:`m = ${f(m)}; image height ${f(m*hh)} cm`,w:st('<i>m</i> = <i>v</i>/<i>u</i>',`<i>m</i> = ${f(v,4)} / ${u} = <b>${f(m)}</b>`,`Height = ${f(m,4)} × ${hh} = <b>${f(m*hh)} cm</b>`)},
+   {q:'State two properties of the image.',a:`Real, inverted, ${m>1?'magnified':'diminished'}`,w:'v is positive, so the image is real (and therefore inverted).'},
+   {q:'Calculate the power of the lens.',a:`${f(100/fl)} m<sup>−1</sup> (D)`,w:st('<i>P</i> = 1/<i>f</i>, with <i>f</i> in metres',`<i>P</i> = 1/${f(fl/100,3)} = <b>${f(100/fl)} m<sup>−1</sup></b>`)}]};
+});
+add('2.3','Converging lens: virtual image (magnifying glass)',()=>{
+  const fl=rn(8,25,1),u=+(fl*rn(0.3,0.8,0.05)).toFixed(1);const v=1/(1/fl-1/u),m=Math.abs(v)/u;
+  return {stem:`A converging lens of focal length ${fl} cm is used as a magnifying glass. The object is ${u} cm from the lens.`,parts:[
+   {q:'Calculate the position of the image.',a:`${f(Math.abs(v))} cm from the lens, on the same side as the object (v = ${f(v)} cm)`,w:st('1/<i>f</i> = 1/<i>u</i> + 1/<i>v</i>',`1/<i>v</i> = 1/${fl} − 1/${u} = ${f(1/v,4)}`,`<i>v</i> = <b>${f(v)} cm</b> (negative: virtual, same side as object)`)},
+   {q:'Calculate the magnification.',a:`${f(m)}`,w:st('<i>m</i> = |<i>v</i>|/<i>u</i>',`<i>m</i> = ${f(Math.abs(v),4)} / ${u} = <b>${f(m)}</b>`)},
+   {q:'Could this image be formed on a screen? Explain.',a:'No – it is virtual; the rays only appear to come from it.',w:'A virtual image is formed where rays seem to diverge from, so no light actually reaches that point.'}]};
+});
+add('2.3','Snell’s window',()=>{
+  const d=rn(2,20,0.5),n=pick([1.33,1.3,1.34]);const C=asind(1/n),r=d*tand(C),A=Math.PI*r*r;
+  return {stem:`A diver ${d} m below a calm water surface looks up and sees a circle of light (Snell’s window). The refractive index of the water is ${n}.`,parts:[
+   {q:'Calculate the critical angle of the water.',a:`${f(C)}${DEG}`,w:st('sin <i>C</i> = 1/<i>n</i>',`<i>C</i> = sin<sup>−1</sup>(1/${n}) = <b>${f(C)}${DEG}</b>`)},
+   {q:'Calculate the area of the circle of light.',a:`${f(A)} m<sup>2</sup>`,w:st('Light reaching the diver enters the water no more than C from the vertical.',`Radius = ${d} × tan ${f(C,4)}${DEG} = ${f(r)} m`,`Area = π<i>r</i><sup>2</sup> = <b>${f(A)} m<sup>2</sup></b>`)}]};
+});
+add('2.3','Total internal reflection in an optical fibre',()=>{
+  const n=rn(1.45,1.6,0.01),a=pick([35,40,45,50,55,60,65,70,75]);const C=asind(1/n);
+  return {stem:`Light travels along an optical fibre with a core of refractive index ${n}. It meets the side of the core at an angle of incidence of ${a}${DEG} (core surrounded by air).`,parts:[
+   {q:'Calculate the critical angle of the core.',a:`${f(C)}${DEG}`,w:st('sin <i>C</i> = 1/<i>n</i>',`<i>C</i> = sin<sup>−1</sup>(1/${n}) = <b>${f(C)}${DEG}</b>`)},
+   {q:'Will the light be totally internally reflected? Explain.',a:a>C?`Yes – ${a}${DEG} is greater than the critical angle.`:`No – ${a}${DEG} is less than the critical angle, so some light escapes.`,w:'Total internal reflection needs light in the denser medium to meet the boundary at more than the critical angle.'}]};
+});
+concept('2.3','Refraction and lens experiments',[
+ ['Describe an experiment to verify Snell’s law.','Ray box and glass block on paper; trace incident and emergent rays for several angles; draw the normal and the refracted ray; measure i and r; plot sin i against sin r – a straight line through the origin verifies Snell’s law, and its slope is n.','The slope of sin i vs sin r is the refractive index.'],
+ ['Describe an experiment to measure the focal length of a converging lens.','Lamp-box object, lens and screen on a metre stick; move the screen until a sharp image forms; measure u and v; use 1/f = 1/u + 1/v; repeat for several u and average f.','An approximate f can first be found by focusing a distant window onto a screen.'],
+ ['State the laws of refraction.','1. The incident ray, refracted ray and normal all lie in the same plane. 2. sin i / sin r is constant for two given media (Snell’s law).','The constant is the refractive index.'],
+ ['What is total internal reflection? Give one application.','When light in a denser medium meets the boundary at more than the critical angle, all of it is reflected back. Applications: optical fibres, endoscopes, prism binoculars.','No light is refracted out.'],
+ ['What is meant by polarisation, and what does it show about light?','Restricting the vibrations of a wave to one plane. It shows that light is a transverse wave.','Longitudinal waves such as sound cannot be polarised.'],
+]);
+// ===== 2.4 Electromagnetic energy =====
+add('2.4','Photon energy',()=>{
+  const L=[['red light',rn(620,700,5),'nm',1e-9],['blue light',rn(440,490,5),'nm',1e-9],['ultraviolet radiation',rn(100,380,10),'nm',1e-9],['X-rays',rn(0.05,5,0.05),'nm',1e-9],['microwaves',rn(1,12,0.5),'cm',1e-2]];
+  const [nm,lv,uu,mul]=pick(L);const lam=lv*mul,fq=c/lam,E=h*fq;
+  return {stem:`Consider ${nm} of wavelength ${lv} ${uu}. (<i>c</i> = 3.0 × 10<sup>8</sup> m s<sup>−1</sup>, <i>h</i> = 6.6 × 10<sup>−34</sup> J s)`,parts:[
+   {q:'Calculate the frequency of the radiation.',a:`${f(fq)} Hz`,w:st('<i>c</i> = <i>f</i>λ',`<i>f</i> = 3.0 × 10<sup>8</sup> / ${f(lam)} = <b>${f(fq)} Hz</b>`)},
+   {q:'Calculate the energy of one photon.',a:`${f(E)} J`,w:st('<i>E</i> = <i>hf</i>',`<i>E</i> = 6.6 × 10<sup>−34</sup> × ${f(fq,4)} = <b>${f(E)} J</b>`)}]};
+});
+add('2.4','Solar panel and irradiance',()=>{
+  const I=rn(600,1000,50),A=rn(1.2,20,0.1),eff=rn(15,23,1),hrs=rn(2,8,1);const Pin=I*A,Pout=Pin*eff/100,kwh=Pout*hrs/1000;
+  return {stem:`Solar panels of total area ${A} m<sup>2</sup> receive sunlight with an irradiance of ${I} W m<sup>−2</sup>. The panels are ${eff}% efficient.`,parts:[
+   {q:'What is meant by solar irradiance?',a:'The power from the Sun received per square metre of surface.',w:'Unit W m<sup>−2</sup>: watts on each square metre.'},
+   {q:'Calculate the electrical power output of the panels.',a:`${f(Pout)} W`,w:st(`Power in = ${I} × ${A} = ${f(Pin)} W`,`Power out = ${f(Pin,4)} × ${eff}/100 = <b>${f(Pout)} W</b>`)},
+   {q:`Calculate the electrical energy produced in ${hrs} hours, in kWh.`,a:`${f(kwh)} kWh`,w:`${f(Pout,4)} W × ${hrs} h = ${f(Pout*hrs,4)} Wh = <b>${f(kwh)} kWh</b>`}]};
+});
+add('2.4','Identify the region of the EM spectrum',()=>{
+  const L=[['1.0 × 10<sup>−12</sup> m','gamma rays'],['1.0 × 10<sup>−10</sup> m','X-rays'],['250 nm','ultraviolet'],['550 nm','visible light (green)'],['10 µm','infrared'],['3 cm','microwaves'],['300 m','radio waves']];
+  const [w,a]=pick(L);
+  return {stem:'',parts:[{q:`Name the region of the electromagnetic spectrum with a wavelength of ${w}, and give one use of it.`,a,w:'Order of increasing wavelength: gamma, X-ray, ultraviolet, visible, infrared, microwave, radio.'},{q:'State two properties common to all electromagnetic waves.',a:'They travel at 3.0 × 10<sup>8</sup> m s<sup>−1</sup> in a vacuum; they are transverse; they can travel through a vacuum; they can be reflected, refracted, diffracted and polarised.',w:'Any two.'}]};
+});
+
+// ===== 2.5 Sound =====
+add('2.5','Echo sounding',()=>{
+  const L=[['A ship’s sonar sends a pulse down to the sea bed',1500,'water'],['A bat emits a click towards a wall',340,'air'],['An ultrasound probe sends a pulse into the body; it reflects from an organ',1540,'tissue']];
+  const [ctx,v,mat]=pick(L);const t=v===1500?rn(0.1,2,0.05):v===340?rn(0.01,0.1,0.005):rn(5e-5,2e-4,5e-6);const d=v*t/2;
+  return {stem:`${ctx}. The echo returns after ${f(t)} s. The speed of sound in ${mat} is ${v} m s<sup>−1</sup>.`,parts:[
+   {q:'Calculate the distance to the reflecting surface.',a:`${f(d)} m`,w:st('The sound travels there and back, so distance = speed × time ÷ 2',`<i>d</i> = ${v} × ${f(t)} / 2 = <b>${f(d)} m</b>`)}]};
+});
+add('2.5','Ultrasound wavelength',()=>{
+  const fq=rn(1,10,0.5),v=1540;const lam=v/(fq*1e6);
+  return {stem:`An ultrasound scanner uses a frequency of ${fq} MHz. The speed of sound in soft tissue is 1540 m s<sup>−1</sup>.`,parts:[
+   {q:'Calculate the wavelength of the ultrasound in tissue.',a:`${f(lam)} m`,w:st('<i>c</i> = <i>f</i>λ',`λ = 1540 / ${f(fq*1e6)} = <b>${f(lam)} m</b>`)},
+   {q:'Why is ultrasound used for scanning a foetus rather than X-rays?',a:'Ultrasound is not ionising, so it does not damage cells.',w:'X-rays are ionising radiation and can damage DNA.'}]};
+});
+concept('2.5','Sound',[
+ ['Explain why sound cannot travel through a vacuum.','Sound is a longitudinal wave that needs particles to pass on the vibrations; a vacuum has no particles.','Demonstration: a bell in a bell jar goes quiet as the air is pumped out.'],
+ ['What is meant by the natural frequency of an object?','The frequency at which an object vibrates when it is disturbed and left to vibrate freely.','Driving it at this frequency causes resonance.'],
+ ['What is resonance?','The transfer of energy between two objects with the same natural frequency, causing a large amplitude of vibration.','E.g. a tuning fork making a sonometer wire vibrate.'],
+ ['Distinguish between the pitch and loudness of a note.','Pitch depends on frequency; loudness depends on amplitude (intensity).','Higher frequency → higher pitch.'],
+]);
+
+// ===== 2.6 Stationary waves & strings =====
+add('2.6','Fundamental frequency of a stretched string',()=>{
+  const l=rn(0.3,1.2,0.05),mg=rn(1,10,0.5),L_=rn(1,2.5,0.5),T=rn(20,200,5);const mu=mg/1000/L_,fq=1/(2*l)*Math.sqrt(T/mu),v=Math.sqrt(T/mu);
+  return {stem:`A ${L_} m length of wire has a mass of ${mg} g. A ${l} m section of it is stretched with a tension of ${T} N.`,parts:[
+   {q:'Calculate the mass per unit length of the wire.',a:`${f(mu)} kg m<sup>−1</sup>`,w:`μ = ${f(mg/1000)} kg ÷ ${L_} m = <b>${f(mu)} kg m<sup>−1</sup></b>`},
+   {q:'Calculate the fundamental frequency of the stretched section.',a:`${f(fq)} Hz`,w:st(`<i>f</i> = ${fr(1,'2<i>l</i>')}√(<i>T</i>/μ)`,`<i>f</i> = 1/(2 × ${l}) × √(${T} / ${f(mu,4)}) = <b>${f(fq)} Hz</b>`)},
+   {q:'Calculate the speed of the wave on the wire.',a:`${f(v)} m s<sup>−1</sup>`,w:st('Fundamental: λ = 2<i>l</i>',`<i>v</i> = <i>f</i>λ = ${f(fq,4)} × ${f(2*l)} = <b>${f(v)} m s<sup>−1</sup></b>`)}]};
+});
+add('2.6','Harmonics on a string',()=>{
+  const l=rn(0.4,1,0.05),f0=rn(100,400,10),n=pick([2,3,4]);const fn=n*f0,lam=2*l/n;
+  return {stem:`A guitar string of vibrating length ${l} m has a fundamental frequency of ${f0} Hz.`,parts:[
+   {q:`Calculate the frequency of the ${['','','2nd','3rd','4th'][n]} harmonic.`,a:`${f(fn)} Hz`,w:`The nth harmonic has n times the fundamental frequency: ${n} × ${f0} = <b>${f(fn)} Hz</b>`},
+   {q:'Calculate the wavelength of this harmonic on the string.',a:`${f(lam)} m`,w:st(`${n} loops fit on the string, each half a wavelength`,`λ = 2<i>l</i>/${n} = 2 × ${l} / ${n} = <b>${f(lam)} m</b>`)},
+   {q:'How many nodes and antinodes are there?',a:`${n+1} nodes and ${n} antinodes`,w:`Each loop has one antinode; the nodes include both fixed ends.`}]};
+});
+add('2.6','Tuning a string by changing the tension',()=>{
+  const f1=rn(200,600,2),T1=rn(30,120,5),f2=+(f1*rn(1.03,1.15,0.01)).toFixed(0);const T2=T1*(f2/f1)**2;
+  return {stem:`A guitar string vibrates at ${f1} Hz when under a tension of ${T1} N. It should vibrate at ${f2} Hz.`,parts:[
+   {q:'State how the frequency depends on the tension, giving a reason from f = (1/2l)√(T/μ).',a:'f ∝ √T',w:'T is above the line inside the square root, so as T increases f increases, in proportion to √T.'},
+   {q:'Calculate the tension needed.',a:`${f(T2)} N`,w:st('f ∝ √T, so T ∝ f²',`<i>T</i><sub>2</sub> = ${T1} × (${f2}/${f1})<sup>2</sup> = <b>${f(T2)} N</b>`)}]};
+});
+add('2.6','Mass per unit length from a graph of f against 1/l',()=>{
+  const T=rn(20,80,5),mu=pick([5e-4,8e-4,1e-3,2e-3,4e-3]);const ls=[0.3,0.4,0.5,0.6,0.7,0.8];const v=Math.sqrt(T/mu);
+  const fs=ls.map(l=>Math.round(v/(2*l)*(1+(Math.random()-0.5)*0.03)));const slope=v/2;
+  return {stem:`A student investigated how the fundamental frequency of a stretched string depends on its length, keeping the tension at ${T} N.<div class="tw"><table><tr><th>l (m)</th>${ls.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>f (Hz)</th>${fs.map(x=>`<td>${x}</td>`).join('')}</tr></table></div>`,parts:[
+   {q:'Explain why a graph of f against 1/l should be a straight line through the origin.',a:'f = [½√(T/μ)] × (1/l); with T and μ constant, f is proportional to 1/l.',w:'l is below the line, so f ∝ 1/l: plotting f against 1/l gives a proportional (straight line through origin) graph.'},
+   {q:'Draw the graph and find its slope.',a:`slope ≈ ${f(slope,2)} Hz m (= m s<sup>−1</sup>)`,w:st(`1/l values: ${ls.map(x=>f(1/x,3)).join(', ')} m<sup>−1</sup>`,'Slope = f ÷ (1/l) = fl',`Slope ≈ <b>${f(slope,2)} Hz m</b>`)},
+   {q:'Use the slope to calculate μ, the mass per unit length.',a:`about ${f(mu,2)} kg m<sup>−1</sup>`,w:st('Slope = ½√(T/μ), so μ = T/(4 × slope²)',`μ = ${T} / (4 × ${f(slope,3)}<sup>2</sup>) = <b>${f(T/(4*slope*slope),2)} kg m<sup>−1</sup></b>`)}]};
+});
+concept('2.6','Stationary waves',[
+ ['What is a stationary (standing) wave and how is it formed?','A wave whose crests and troughs do not move along. It forms when two waves of the same frequency and amplitude travelling in opposite directions superpose (e.g. a wave and its reflection).','It has fixed nodes (no displacement) and antinodes (maximum displacement).'],
+ ['State three factors that affect the fundamental frequency of a stretched string.','Length (f ∝ 1/l), tension (f ∝ √T), mass per unit length (f ∝ 1/√μ).','Read each from f = (1/2l)√(T/μ): above the line increases f, below the line decreases it.'],
+ ['Describe an experiment to investigate how the frequency of a stretched string depends on its length.','Sonometer with fixed tension; for each tuning fork, adjust the bridges until a paper rider on the wire jumps off (resonance); measure l; plot f against 1/l – a straight line through the origin.','Keep the tension constant with a fixed hanging mass or newton balance.'],
+ ['Distinguish between a node and an antinode.','A node is a point of zero displacement; an antinode is a point of maximum displacement.','The distance between adjacent nodes is λ/2.'],
+]);
+
+// ===== 2.7 Wave effects =====
+add('2.7','Doppler effect: moving source',()=>{
+  const f0=rn(300,1200,10),u=rn(10,40,1),v=pick([330,340]);const fa=f0*v/(v-u),fr_=f0*v/(v+u);
+  const ctx=pick([`An ambulance siren emits a note of ${f0} Hz while the ambulance travels at ${u} m s<sup>−1</sup>.`,`A train’s whistle has a frequency of ${f0} Hz. The train travels at ${u} m s<sup>−1</sup>.`,`A loudspeaker emitting ${f0} Hz is swung in a circle at a speed of ${u} m s<sup>−1</sup>.`]);
+  return {stem:`${ctx} The speed of sound in air is ${v} m s<sup>−1</sup>.`,parts:[
+   {q:'What is the Doppler effect?',a:'The apparent change in frequency of a wave due to the relative motion of the source and the observer.',w:'Approaching: waves bunch up, higher frequency. Receding: lower frequency.'},
+   {q:'Calculate the frequency heard by a stationary observer as the source approaches.',a:`${f(fa)} Hz`,w:st(`<i>f</i>′ = ${fr('<i>fc</i>','<i>c</i> − <i>u</i>')}`,`<i>f</i>′ = ${f0} × ${v} / (${v} − ${u}) = <b>${f(fa)} Hz</b>`)},
+   {q:'Calculate the frequency heard as the source moves away.',a:`${f(fr_)} Hz`,w:st(`<i>f</i>′ = ${fr('<i>fc</i>','<i>c</i> + <i>u</i>')}`,`<i>f</i>′ = ${f0} × ${v} / (${v} + ${u}) = <b>${f(fr_)} Hz</b>`)}]};
+});
+add('2.7','Doppler effect: speed of the source',()=>{
+  const f0=rn(400,1000,10),u=rn(10,35,1),v=340;const fa=Math.round(f0*v/(v-u));const uu=v-f0*v/fa;
+  return {stem:`A car horn emits a frequency of ${f0} Hz. A stationary observer hears ${fa} Hz as the car approaches. The speed of sound is 340 m s<sup>−1</sup>.`,parts:[
+   {q:'Calculate the speed of the car.',a:`${f(uu)} m s<sup>−1</sup>`,w:st('<i>f</i>′ = <i>fc</i>/(<i>c</i> − <i>u</i>)',`${fa} = ${f0} × 340 / (340 − <i>u</i>)`,`340 − <i>u</i> = ${f0} × 340 / ${fa} = ${f(f0*340/fa,4)}`,`<i>u</i> = <b>${f(uu)} m s<sup>−1</sup></b>`)}]};
+});
+add('2.7','Red shift of a galaxy',()=>{
+  const lam0=pick([656.3,486.1,434.0]),z=rn(0.002,0.03,0.001);const lam=+(lam0*(1+z)).toFixed(1);const v=c*(lam-lam0)/lam0;
+  return {stem:`A line in the hydrogen spectrum has a wavelength of ${lam0} nm in the laboratory. In the light from a distant galaxy the same line is measured at ${lam} nm.`,parts:[
+   {q:'Is the galaxy moving towards or away from the Earth? Explain.',a:'Away – the wavelength is longer (red shift).',w:'A receding source stretches the waves, increasing the wavelength.'},
+   {q:'Calculate the speed of the galaxy.',a:`${f(v)} m s<sup>−1</sup>`,w:st('Δλ/λ = <i>u</i>/<i>c</i> (for speeds much less than c)',`<i>u</i> = 3.0 × 10<sup>8</sup> × (${lam} − ${lam0}) / ${lam0} = <b>${f(v)} m s<sup>−1</sup></b>`)}]};
+});
+add('2.7','Diffraction grating',()=>{
+  const N=pick([100,300,500,600]),lam=rn(450,690,5);const d=1e-3/N,s1=lam*1e-9/d,th1=asind(s1),nmax=Math.floor(d/(lam*1e-9));
+  return {stem:`Monochromatic light of wavelength ${lam} nm falls normally on a diffraction grating with ${N} lines per mm.`,parts:[
+   {q:'Calculate the grating spacing d.',a:`${f(d)} m`,w:`d = 1 mm ÷ ${N} = ${f(1e-3)} / ${N} = <b>${f(d)} m</b>`},
+   {q:'Calculate the angle of the first-order image.',a:`${f(th1)}${DEG}`,w:st('<i>n</i>λ = <i>d</i> sin θ',`sin θ = (1)(${lam} × 10<sup>−9</sup>) / ${f(d)} = ${f(s1,4)}`,`θ = <b>${f(th1)}${DEG}</b>`)},
+   {q:'What is the highest order image that can be seen?',a:`${nmax}`,w:st('sin θ cannot exceed 1, so n ≤ d/λ',`d/λ = ${f(d)} / ${lam} × 10<sup>−9</sup> = ${f(d/(lam*1e-9),3)}`,`Highest order = <b>${nmax}</b>`)}]};
+});
+add('2.7','Wavelength from a grating measurement',()=>{
+  const N=pick([300,500,600]),lam=rn(500,680,5),n=pick([1,2]);const d=1e-3/N;const th=+asind(n*lam*1e-9/d).toFixed(1);if(!isFinite(th))return BANK.find(b=>b.name==='Diffraction grating').fn();const lm=d*sind(th)/n;
+  return {stem:`Laser light falls on a grating of ${N} lines per mm. The ${n===1?'first':'second'}-order image is at ${th}${DEG} to the central (zero-order) image.`,parts:[
+   {q:'Calculate the wavelength of the laser light.',a:`${f(lm)} m (${f(lm*1e9)} nm)`,w:st('<i>n</i>λ = <i>d</i> sin θ',`d = 10<sup>−3</sup>/${N} = ${f(d)} m`,`λ = ${f(d)} × sin ${th}${DEG} / ${n} = <b>${f(lm)} m</b>`)},
+   {q:'Explain how the grating produces bright images.',a:'Light diffracts through each slit; the waves interfere constructively where the path difference is a whole number of wavelengths.',w:'Path difference = d sin θ = nλ for constructive interference.'}]};
+});
+concept('2.7','Interference and diffraction',[
+ ['State the principle of superposition.','When two or more waves meet, the resultant displacement at any point is the sum of the individual displacements.','This leads to interference.'],
+ ['What is meant by interference? Distinguish constructive and destructive interference.','Interference is the meeting of two waves to give a combined effect. Constructive: crest meets crest, giving a larger amplitude. Destructive: crest meets trough, giving a smaller or zero amplitude.','Constructive when path difference = nλ; destructive when it is (n + ½)λ.'],
+ ['What is diffraction, and when is it most noticeable?','The spreading of a wave as it passes through a gap or around an obstacle. It is greatest when the gap is about the same size as the wavelength.','This is why long-wave radio diffracts around hills.'],
+ ['What are coherent sources?','Sources with the same frequency and a constant phase difference.','Needed for a steady interference pattern.'],
+ ['Explain why interference shows that light is a wave.','Only waves can superpose to give regions of reinforcement and cancellation (bright and dark fringes).','Particles would simply add, never cancel.'],
+]);
+// ===== 3.1 Charge interactions =====
+add('3.1','Charge sharing between identical spheres',()=>{
+  const q1=rn(-8,12,1)||5;let q2=rn(-8,12,1)||-3;if(q1+q2===0)q2+=2;const q=(q1+q2)/2;
+  return {stem:`Two identical metal spheres on insulating stands carry charges of ${q1>0?'+':''}${f(q1)} µC and ${q2>0?'+':''}${f(q2)} µC. They are touched together and then separated.`,parts:[
+   {q:'Calculate the charge on each sphere after they are separated.',a:`${f(q)} µC each`,w:st('Charge is conserved and shared equally between identical spheres.',`Each = (${f(q1)} + (${f(q2)})) / 2 = <b>${f(q)} µC</b>`)},
+   {q:'How many electrons does this charge correspond to?',a:`${f(Math.abs(q)*1e-6/e)} electrons ${q<0?'in excess':'missing'}`,w:st('<i>n</i> = <i>Q</i>/<i>e</i>',`<i>n</i> = ${f(Math.abs(q))} × 10<sup>−6</sup> / 1.6 × 10<sup>−19</sup> = <b>${f(Math.abs(q)*1e-6/e)}</b>`)}]};
+});
+add('3.1','Force between two point charges',()=>{
+  const q1=rn(1,9,1),q2=rn(1,9,1),d=rn(2,30,1);const F=q1*1e-6*q2*1e-6/(4*Math.PI*eps*(d/100)**2);const att=Math.random()<0.5;
+  return {stem:`Two small charged spheres carry charges of +${q1} µC and ${att?M:'+'}${q2} µC. Their centres are ${d} cm apart in air. (ε<sub>0</sub> = 8.85 × 10<sup>−12</sup> F m<sup>−1</sup>)`,parts:[
+   {q:'Calculate the force between them and state whether it is attractive or repulsive.',a:`${f(F)} N, ${att?'attractive':'repulsive'}`,w:st(`<i>F</i> = ${fr('<i>q</i><sub>1</sub><i>q</i><sub>2</sub>','4πε<sub>0</sub><i>d</i><sup>2</sup>')}`,`<i>F</i> = (${q1} × 10<sup>−6</sup>)(${q2} × 10<sup>−6</sup>) / (4π × 8.85 × 10<sup>−12</sup> × ${f(d/100)}<sup>2</sup>) = <b>${f(F)} N</b>`,att?'Opposite charges, so the force is attractive.':'Like charges, so the force is repulsive.')},
+   {q:'What would the force become if the distance between them were doubled?',a:`${f(F/4)} N (a quarter)`,w:'F ∝ 1/d² (d is below the line, squared): doubling d divides F by 4.'}]};
+});
+concept('3.1','Charging and conductors',[
+ ['Describe how to charge a metal sphere positively by induction.','Bring a negatively charged rod near the sphere; earth the sphere (touch it) so electrons are repelled to earth; remove the earth connection; then remove the rod. The sphere is left positive.','The order matters: break the earth connection before removing the rod.'],
+ ['Distinguish between a conductor and an insulator.','A conductor has free charges (electrons) that can move through it; an insulator has no free charges.','Metals conduct; plastic, glass and rubber insulate.'],
+ ['Explain why a lightning conductor protects a building.','Charge concentrates at its sharp point, ionising the air and discharging the cloud gradually (point discharge), or giving lightning a low-resistance path to earth.','Charge density is greatest where curvature is greatest.'],
+ ['Where does charge reside on a hollow conductor, and how is this demonstrated?','On the outside surface. Touch a proof plane to the inside and outside of a charged can and test each with a gold leaf electroscope: only the outside gives a deflection.','This is why a Faraday cage shields its contents.'],
+]);
+
+// ===== 3.2 Electric fields =====
+add('3.2','Electric field strength from a point charge',()=>{
+  const q=rn(1,20,1),r=rn(5,50,5);const E=q*1e-9/(4*Math.PI*eps*(r/100)**2);const qt=rn(1,5,1);
+  return {stem:`A point charge of +${q} nC is in air. (ε<sub>0</sub> = 8.85 × 10<sup>−12</sup> F m<sup>−1</sup>)`,parts:[
+   {q:'Define electric field strength.',a:'The force per unit positive charge placed at a point in the field (E = F/q).',w:'Unit N C<sup>−1</sup>.'},
+   {q:`Calculate the electric field strength ${r} cm from the charge.`,a:`${f(E)} N C<sup>−1</sup>`,w:st(`<i>E</i> = ${fr('<i>Q</i>','4πε<sub>0</sub><i>r</i><sup>2</sup>')}`,`<i>E</i> = ${q} × 10<sup>−9</sup> / (4π × 8.85 × 10<sup>−12</sup> × ${f(r/100)}<sup>2</sup>) = <b>${f(E)} N C<sup>−1</sup></b>`)},
+   {q:`Calculate the force on a +${qt} nC charge placed there.`,a:`${f(E*qt*1e-9)} N`,w:st('<i>F</i> = <i>qE</i>',`<i>F</i> = ${qt} × 10<sup>−9</sup> × ${f(E,4)} = <b>${f(E*qt*1e-9)} N</b>`)}]};
+});
+add('3.2','Electron between parallel plates',()=>{
+  const V=rn(50,500,10),d=rn(1,5,0.5);const E=V/(d/100),F=e*E,a=F/me,v=Math.sqrt(2*e*V/me);
+  return {stem:`Two parallel plates ${d} cm apart have a potential difference of ${V} V between them. An electron is released from rest at the negative plate. (e = 1.6 × 10<sup>−19</sup> C, m<sub>e</sub> = 9.1 × 10<sup>−31</sup> kg)`,parts:[
+   {q:'Calculate the electric field strength between the plates.',a:`${f(E)} V m<sup>−1</sup>`,w:st('Uniform field: <i>E</i> = <i>V</i>/<i>d</i>',`<i>E</i> = ${V} / ${f(d/100)} = <b>${f(E)} V m<sup>−1</sup></b>`)},
+   {q:'Calculate the force on the electron and its acceleration.',a:`${f(F)} N; ${f(a)} m s<sup>−2</sup>`,w:st(`<i>F</i> = <i>eE</i> = 1.6 × 10<sup>−19</sup> × ${f(E,4)} = <b>${f(F)} N</b>`,`<i>a</i> = <i>F</i>/<i>m</i> = <b>${f(a)} m s<sup>−2</sup></b>`)},
+   {q:'Calculate the speed of the electron when it reaches the positive plate.',a:`${f(v)} m s<sup>−1</sup>`,w:st('Work done = <i>eV</i> = ½<i>mv</i><sup>2</sup>',`<i>v</i> = √(2 × 1.6 × 10<sup>−19</sup> × ${V} / 9.1 × 10<sup>−31</sup>) = <b>${f(v)} m s<sup>−1</sup></b>`)}]};
+});
+add('3.2','Work done moving a charge (Van de Graaff)',()=>{
+  const V=rn(50,400,10)*1e3,q=rn(1,10,1);const W=q*1e-9*V;
+  return {stem:`The dome of a Van de Graaff generator is at a potential of ${f(V)} V relative to earth.`,parts:[
+   {q:'Define potential difference.',a:'The work done per unit charge in moving a charge between two points (V = W/q).',w:'One volt = one joule per coulomb.'},
+   {q:`Calculate the work done in moving a charge of ${q} nC from earth to the dome.`,a:`${f(W)} J`,w:st('<i>W</i> = <i>qV</i>',`<i>W</i> = ${q} × 10<sup>−9</sup> × ${f(V)} = <b>${f(W)} J</b>`)}]};
+});
+concept('3.2','Electric fields',[
+ ['Draw the electric field pattern between two parallel charged plates, and describe it.','Parallel, evenly spaced lines from the positive to the negative plate (uniform field), curving slightly at the edges.','Equal spacing means equal field strength.'],
+ ['Draw the field around a positive point charge.','Radial lines pointing outwards, getting further apart with distance.','Field strength falls as 1/r².'],
+ ['What is meant by an electric field?','A region of space where a charge experiences a force.','Direction: the direction of the force on a positive charge.'],
+]);
+
+// ===== 3.3 Electric circuits =====
+add('3.3','Series and parallel resistors',()=>{
+  const R1=rn(2,20,1),R2=rn(10,60,2),R3=rn(10,60,2),V=pick([6,9,12,24]);const Rp=1/(1/R2+1/R3),Rt=R1+Rp,I=V/Rt,Vp=I*Rp,I2=Vp/R2;
+  return {stem:`A ${R1} Ω resistor is connected in series with a parallel pair of ${R2} Ω and ${R3} Ω resistors. The combination is connected to a ${V} V supply of negligible internal resistance.`,parts:[
+   {q:'Calculate the effective resistance of the parallel pair.',a:`${f(Rp)} Ω`,w:st('1/<i>R</i> = 1/<i>R</i><sub>1</sub> + 1/<i>R</i><sub>2</sub>',`1/<i>R</i> = 1/${R2} + 1/${R3}`,`<i>R</i> = <b>${f(Rp)} Ω</b>`)},
+   {q:'Calculate the total resistance and the current from the supply.',a:`${f(Rt)} Ω; ${f(I)} A`,w:st(`Total = ${R1} + ${f(Rp,4)} = <b>${f(Rt)} Ω</b>`,`<i>I</i> = <i>V</i>/<i>R</i> = ${V} / ${f(Rt,4)} = <b>${f(I)} A</b>`)},
+   {q:`Calculate the current through the ${R2} Ω resistor.`,a:`${f(I2)} A`,w:st(`p.d. across the parallel pair = ${f(I,4)} × ${f(Rp,4)} = ${f(Vp)} V`,`<i>I</i> = ${f(Vp,4)} / ${R2} = <b>${f(I2)} A</b>`)}]};
+});
+add('3.3','Resistivity of a wire',()=>{
+  const L=[['nichrome',1.1e-6],['copper',1.7e-8],['constantan',4.9e-7],['tungsten',5.6e-8]];const [mat,rho]=pick(L);
+  const dm=rn(0.2,1,0.05),l=rn(0.5,5,0.5);const A=Math.PI*(dm/2e3)**2,R=rho*l/A;
+  return {stem:`A ${mat} wire has a length of ${l} m and a diameter of ${dm} mm. (Resistivity of ${mat} = ${f(rho)} Ω m)`,parts:[
+   {q:'Calculate the cross-sectional area of the wire.',a:`${f(A)} m<sup>2</sup>`,w:st(`Radius = ${dm}/2 mm = ${f(dm/2e3)} m`,`<i>A</i> = π<i>r</i><sup>2</sup> = <b>${f(A)} m<sup>2</sup></b>`)},
+   {q:'Calculate the resistance of the wire.',a:`${f(R)} Ω`,w:st('ρ = <i>RA</i>/<i>l</i>, so <i>R</i> = ρ<i>l</i>/<i>A</i>',`<i>R</i> = ${f(rho)} × ${l} / ${f(A,4)} = <b>${f(R)} Ω</b>`)},
+   {q:'State what would happen to the resistance if the diameter were doubled.',a:'It would be a quarter of the value.',w:'A ∝ d², and R ∝ 1/A (A is below the line), so doubling d makes A four times larger and R four times smaller.'}]};
+});
+add('3.3','Electrical power and energy cost',()=>{
+  const P=rn(0.5,3,0.1)*1000,V=230,hrs=rn(0.5,6,0.5),cost=pick([25,30,35]);const I=P/V,R=V*V/P,kwh=P/1000*hrs;
+  const app=pick(['kettle','electric heater','hair dryer','iron','toaster']);
+  return {stem:`A ${f(P)} W ${app} is connected to the 230 V mains.`,parts:[
+   {q:'Calculate the current it draws.',a:`${f(I)} A`,w:st('<i>P</i> = <i>VI</i>',`<i>I</i> = ${f(P)} / 230 = <b>${f(I)} A</b>`)},
+   {q:'Calculate its resistance when working.',a:`${f(R)} Ω`,w:st('<i>R</i> = <i>V</i>/<i>I</i> (or V²/P)',`<i>R</i> = 230<sup>2</sup> / ${f(P)} = <b>${f(R)} Ω</b>`)},
+   {q:`Calculate the cost of using it for ${hrs} hours at ${cost}c per kWh.`,a:`${f(kwh*cost)}c`,w:st(`Energy = ${f(P/1000)} kW × ${hrs} h = ${f(kwh)} kWh`,`Cost = ${f(kwh,4)} × ${cost} = <b>${f(kwh*cost)}c</b>`)}]};
+});
+add('3.3','Potential divider',()=>{
+  const V=pick([6,9,12]),R1=rn(1,20,1)*1000,R2=rn(1,20,1)*1000;const Vo=V*R2/(R1+R2);
+  return {stem:`A potential divider is made from a ${f(R1/1000)} kΩ resistor and a ${f(R2/1000)} kΩ resistor in series across a ${V} V supply.`,parts:[
+   {q:`Calculate the voltage across the ${f(R2/1000)} kΩ resistor.`,a:`${f(Vo)} V`,w:st('The voltage divides in the ratio of the resistances.',`<i>V</i> = ${V} × ${f(R2)} / (${f(R1)} + ${f(R2)}) = <b>${f(Vo)} V</b>`)},
+   {q:`The ${f(R1/1000)} kΩ resistor is replaced with an LDR. Describe what happens to this output voltage as the light gets brighter.`,a:'The LDR’s resistance falls, so the LDR takes a smaller share of the voltage and the output voltage rises.',w:'Brighter light → lower LDR resistance → larger fraction of V across the fixed resistor.'}]};
+});
+add('3.3','EMF and internal resistance',()=>{
+  const E=pick([1.5,4.5,6,9,12]),r=rn(0.2,3,0.1),R=rn(2,30,1);const I=E/(R+r),V=I*R;
+  return {stem:`A battery of emf ${E} V and internal resistance ${r} Ω is connected to a ${R} Ω resistor.`,parts:[
+   {q:'Calculate the current in the circuit.',a:`${f(I)} A`,w:st('<i>E</i> = <i>I</i>(<i>R</i> + <i>r</i>)',`<i>I</i> = ${E} / (${R} + ${r}) = <b>${f(I)} A</b>`)},
+   {q:'Calculate the potential difference across the battery’s terminals.',a:`${f(V)} V`,w:st('<i>V</i> = <i>IR</i>',`<i>V</i> = ${f(I,4)} × ${R} = <b>${f(V)} V</b> (the rest, ${f(E-V)} V, is “lost” inside the battery)`)}]};
+});
+add('3.3','Charge, current and electrons',()=>{
+  const I=rn(0.1,5,0.1),t=rn(10,600,10);const Q=I*t,n=Q/e;
+  return {stem:`A current of ${I} A flows through a lamp for ${t} s.`,parts:[
+   {q:'Calculate the charge that passes through the lamp.',a:`${f(Q)} C`,w:st('<i>Q</i> = <i>It</i>',`<i>Q</i> = ${I} × ${t} = <b>${f(Q)} C</b>`)},
+   {q:'How many electrons is this?',a:`${f(n)}`,w:st('<i>n</i> = <i>Q</i>/<i>e</i>',`<i>n</i> = ${f(Q)} / 1.6 × 10<sup>−19</sup> = <b>${f(n)}</b>`)}]};
+});
+concept('3.3','Circuits, semiconductors and safety',[
+ ['Starting from <i>R</i> = <i>V</i>/<i>I</i>, define resistance.','Resistance is the ratio of the potential difference across a conductor to the current flowing through it (voltage per unit current).','Unit: ohm, V A<sup>−1</sup>.'],
+ ['State Ohm’s law.','The current through a conductor is proportional to the potential difference across it, provided its temperature is constant.','Graph of I against V is a straight line through the origin.'],
+ ['Describe how the resistance of a metal and of a thermistor change as temperature rises.','Metal: resistance increases (atoms vibrate more, impeding electrons). Thermistor (NTC): resistance decreases (more free charge carriers are released).','Investigate by heating each in a water bath and measuring R with an ohmmeter.'],
+ ['What is meant by doping a semiconductor? Distinguish n-type and p-type.','Adding small amounts of impurity to increase conductivity. n-type: impurity adds free electrons (e.g. phosphorus); p-type: impurity creates holes (e.g. boron).','Majority carriers: electrons in n-type, holes in p-type.'],
+ ['Explain what happens at a p-n junction when it is forward biased and reverse biased.','Forward bias: the depletion layer narrows and current flows easily. Reverse bias: the depletion layer widens and almost no current flows.','So a diode conducts in one direction only.'],
+ ['Explain how a transistor can be used as a switch in a light-operated circuit.','An LDR in a potential divider feeds the base; when it gets dark the LDR’s resistance rises, the base voltage exceeds about 0.7 V, the transistor turns on, and current flows through the lamp in the collector circuit.','A small base current controls a larger collector current.'],
+ ['Explain the purpose of the earth wire and of an MCB in a mains circuit.','Earth wire: connects the metal casing to earth, so a fault current flows to earth instead of through a person. MCB: switches off the circuit automatically when the current exceeds a set value.','An RCD trips when the live and neutral currents differ.'],
+]);
+
+// ===== 3.4 Magnetic fields =====
+concept('3.4','Magnetic fields',[
+ ['Describe the magnetic field around a long straight current-carrying wire.','Concentric circles centred on the wire, in a plane perpendicular to it; the direction is given by the right-hand grip rule.','The field is stronger closer to the wire and with greater current.'],
+ ['Describe the magnetic field of a current-carrying solenoid.','Like that of a bar magnet: uniform and parallel inside, with N and S poles at the ends.','Grip rule: fingers curl with the current, thumb points to the N pole.'],
+ ['Describe an experiment to show the magnetic field pattern around a straight wire.','Pass the wire vertically through a horizontal card; sprinkle iron filings on the card; switch on a large current and tap the card – the filings form circles. Plotting compasses show the direction.','Reverse the current: the compasses reverse.'],
+ ['What is meant by a magnetic field?','A region of space where a magnetic pole (or a moving charge) experiences a force.','Field lines run from N to S outside a magnet.'],
+]);
+add('3.4','Force on a moving charge',()=>{
+  const B=rn(0.01,0.5,0.01),v=rn(1,9,0.5)*1e6;const F=e*v*B,r=me*v/(e*B);
+  return {stem:`An electron travels at ${f(v)} m s<sup>−1</sup> at right angles to a uniform magnetic field of flux density ${B} T. (e = 1.6 × 10<sup>−19</sup> C, m<sub>e</sub> = 9.1 × 10<sup>−31</sup> kg)`,parts:[
+   {q:'Calculate the magnetic force on the electron.',a:`${f(F)} N`,w:st('<i>F</i> = <i>qvB</i>',`<i>F</i> = 1.6 × 10<sup>−19</sup> × ${f(v)} × ${B} = <b>${f(F)} N</b>`)},
+   {q:'Explain why the electron moves in a circle, and calculate the radius.',a:`The force is always perpendicular to its velocity; r = ${f(r)} m`,w:st('The magnetic force provides the centripetal force: <i>qvB</i> = <i>mv</i><sup>2</sup>/<i>r</i>',`<i>r</i> = <i>mv</i>/(<i>qB</i>) = 9.1 × 10<sup>−31</sup> × ${f(v)} / (1.6 × 10<sup>−19</sup> × ${B}) = <b>${f(r)} m</b>`)}]};
+});
+
+// ===== 3.5 Force on a current-carrying conductor =====
+add('3.5','Force on a wire in a magnetic field',()=>{
+  const B=rn(0.05,0.8,0.05),I=rn(0.5,8,0.5),l=rn(5,50,5);const F=B*I*l/100;
+  return {stem:`A wire carrying a current of ${I} A lies at right angles to a uniform magnetic field of ${B} T. ${l} cm of the wire is in the field.`,parts:[
+   {q:'Calculate the force on the wire.',a:`${f(F)} N`,w:st('<i>F</i> = <i>BIl</i>',`<i>F</i> = ${B} × ${I} × ${f(l/100)} = <b>${f(F)} N</b>`)},
+   {q:'State two ways to increase the force.',a:'Increase the current; increase the magnetic flux density (stronger magnet); increase the length of wire in the field.',w:'F = BIl: every quantity is above the line, so increasing any one increases F.'}]};
+});
+add('3.5','Nichrome wire: resistance then force',()=>{
+  const l=rn(0.2,1,0.1),dm=rn(0.2,0.6,0.1),V=rn(1.5,6,0.5),B=rn(0.05,0.4,0.05),lf=rn(3,10,1);const rho=1.1e-6,A=Math.PI*(dm/2e3)**2,R=rho*l/A,I=V/R,F=B*I*lf/100;
+  return {stem:`A nichrome wire of length ${l} m and diameter ${dm} mm is connected to a ${V} V supply. (Resistivity of nichrome = 1.1 × 10<sup>−6</sup> Ω m)`,parts:[
+   {q:'Calculate the resistance of the wire.',a:`${f(R)} Ω`,w:st(`<i>A</i> = π(${f(dm/2e3)})<sup>2</sup> = ${f(A)} m<sup>2</sup>`,`<i>R</i> = ρ<i>l</i>/<i>A</i> = <b>${f(R)} Ω</b>`)},
+   {q:'Calculate the current in the wire.',a:`${f(I)} A`,w:`<i>I</i> = <i>V</i>/<i>R</i> = ${V} / ${f(R,4)} = <b>${f(I)} A</b>`},
+   {q:`${lf} cm of the wire is placed at right angles to a magnetic field of ${B} T. Calculate the force on it.`,a:`${f(F)} N`,w:`<i>F</i> = <i>BIl</i> = ${B} × ${f(I,4)} × ${f(lf/100)} = <b>${f(F)} N</b>`}]};
+});
+concept('3.5','Motors',[
+ ['Explain the principle of operation of a simple DC motor.','A current-carrying coil in a magnetic field experiences forces on its sides in opposite directions, producing a turning effect; a split-ring commutator reverses the current every half turn so the coil keeps turning the same way.','The force on each side is F = BIl.'],
+ ['Describe an experiment to show that a current-carrying conductor experiences a force in a magnetic field.','Place a loose wire (or a light aluminium rod on rails) between the poles of a magnet; pass a current through it – it moves. Reversing the current or the field reverses the motion.','The force is greatest when the wire is at right angles to the field.'],
+ ['State two ways to increase the speed of a DC motor.','Increase the current; use a stronger magnet; use more turns on the coil.','Each increases the turning force.'],
+]);
+
+// ===== 3.6 Induction, AC & transformers =====
+add('3.6','Faraday’s law: emf in a coil',()=>{
+  const N=rn(50,1000,50),B1=rn(0,0.2,0.05),B2=rn(0.3,1,0.05),A=rn(5,50,5),t=rn(0.05,1,0.05);const dPhi=(B2-B1)*A*1e-4,E=N*dPhi/t;
+  return {stem:`A coil of ${N} turns and area ${A} cm<sup>2</sup> is placed at right angles to a magnetic field. The field increases from ${B1} T to ${B2} T in ${t} s.`,parts:[
+   {q:'State Faraday’s law of electromagnetic induction.',a:'The size of the induced emf is proportional to the rate of change of magnetic flux.',w:'E = −dΦ/dt (the minus sign is Lenz’s law).'},
+   {q:'Calculate the change in magnetic flux through one turn.',a:`${f(dPhi)} Wb`,w:st('Φ = <i>BA</i>',`ΔΦ = (${B2} − ${B1}) × ${f(A*1e-4)} = <b>${f(dPhi)} Wb</b>`)},
+   {q:'Calculate the average emf induced in the coil.',a:`${f(E)} V`,w:st('<i>E</i> = <i>N</i>ΔΦ/Δ<i>t</i>',`<i>E</i> = ${N} × ${f(dPhi,4)} / ${t} = <b>${f(E)} V</b>`)}]};
+});
+add('3.6','Transformer',()=>{
+  const Vp=230,Vs=pick([5,6,9,12,24]),Np=rn(1000,5000,100),Ps=rn(5,60,5);const Ns=Np*Vs/Vp,Is=Ps/Vs,Ip=Ps/Vp;
+  return {stem:`A phone charger contains a transformer that steps 230 V AC down to ${Vs} V. The primary coil has ${Np} turns.`,parts:[
+   {q:'Calculate the number of turns on the secondary coil.',a:`${Math.round(Ns)} turns`,w:st(`${fr('<i>V</i><sub>s</sub>','<i>V</i><sub>p</sub>')} = ${fr('<i>N</i><sub>s</sub>','<i>N</i><sub>p</sub>')}`,`<i>N</i><sub>s</sub> = ${Np} × ${Vs} / 230 = <b>${Math.round(Ns)}</b>`)},
+   {q:`The output power is ${Ps} W. Assuming the transformer is 100% efficient, calculate the current in each coil.`,a:`secondary ${f(Is)} A; primary ${f(Ip)} A`,w:st(`Secondary: <i>I</i> = <i>P</i>/<i>V</i> = ${Ps}/${Vs} = <b>${f(Is)} A</b>`,`Primary: <i>I</i> = ${Ps}/230 = <b>${f(Ip)} A</b>`)},
+   {q:'Why must the input to a transformer be AC?',a:'A transformer needs a changing magnetic flux in the core to induce an emf in the secondary; DC gives a steady flux.',w:'No change in flux → no induced emf.'}]};
+});
+add('3.6','RMS values',()=>{
+  const V0=rn(100,400,10),R=rn(10,200,10);const Vr=V0/Math.SQRT2,I0=V0/R,Ir=Vr/R,P=Vr*Ir;
+  return {stem:`An AC supply with a peak voltage of ${V0} V is connected to a ${R} Ω resistor.`,parts:[
+   {q:'Calculate the rms voltage.',a:`${f(Vr)} V`,w:st(`<i>V</i><sub>rms</sub> = ${fr('<i>V</i><sub>0</sub>','√2')}`,`<i>V</i><sub>rms</sub> = ${V0}/√2 = <b>${f(Vr)} V</b>`)},
+   {q:'Calculate the peak current and the rms current.',a:`peak ${f(I0)} A; rms ${f(Ir)} A`,w:st(`<i>I</i><sub>0</sub> = ${V0}/${R} = <b>${f(I0)} A</b>`,`<i>I</i><sub>rms</sub> = ${f(I0,4)}/√2 = <b>${f(Ir)} A</b>`)},
+   {q:'Calculate the average power dissipated.',a:`${f(P)} W`,w:st('<i>P</i> = <i>V</i><sub>rms</sub><i>I</i><sub>rms</sub>',`<i>P</i> = ${f(Vr,4)} × ${f(Ir,4)} = <b>${f(P)} W</b>`)}]};
+});
+add('3.6','Power transmission losses',()=>{
+  const P=rn(10,200,10)*1e6,V1=pick([20e3,38e3]),V2=pick([220e3,400e3]),R=rn(2,20,1);const I1=P/V1,I2=P/V2,L1=I1*I1*R,L2=I2*I2*R;
+  return {stem:`A power station sends ${f(P/1e6)} MW along transmission lines of total resistance ${R} Ω.`,parts:[
+   {q:`Calculate the current and the power lost in the lines if it is transmitted at ${f(V1/1e3)} kV.`,a:`${f(I1)} A; ${f(L1)} W`,w:st(`<i>I</i> = <i>P</i>/<i>V</i> = ${f(P)} / ${f(V1)} = <b>${f(I1)} A</b>`,`Loss = <i>I</i><sup>2</sup><i>R</i> = ${f(I1,4)}<sup>2</sup> × ${R} = <b>${f(L1)} W</b>`)},
+   {q:`Calculate the power lost if it is transmitted at ${f(V2/1e3)} kV instead.`,a:`${f(L2)} W`,w:st(`<i>I</i> = ${f(P)} / ${f(V2)} = ${f(I2)} A`,`Loss = ${f(I2,4)}<sup>2</sup> × ${R} = <b>${f(L2)} W</b>`)},
+   {q:'Explain why electricity is transmitted at high voltage.',a:'For the same power, a higher voltage means a smaller current, and the heat loss I²R falls with the square of the current.',w:'P = VI, so I = P/V; loss = I²R.'}]};
+});
+add('3.6','EMF in a moving conductor',()=>{
+  const B=rn(0.1,1,0.05),l=rn(0.1,1,0.05),v=rn(1,20,1);const E=B*l*v;
+  return {stem:`A metal rod of length ${l} m moves at ${v} m s<sup>−1</sup> at right angles to a magnetic field of ${B} T.`,parts:[
+   {q:'Calculate the emf induced across the ends of the rod.',a:`${f(E)} V`,w:st('<i>E</i> = <i>Blv</i>',`<i>E</i> = ${B} × ${l} × ${v} = <b>${f(E)} V</b>`)},
+   {q:'State Lenz’s law.',a:'The direction of an induced current is always such as to oppose the change causing it.',w:'This is a consequence of conservation of energy.'}]};
+});
+concept('3.6','Induction and generators',[
+ ['Describe an experiment to demonstrate Faraday’s law.','Connect a coil to a sensitive galvanometer; move a magnet in and out – the needle deflects; moving faster gives a bigger deflection; holding the magnet still gives none.','The emf depends on the rate of change of flux.'],
+ ['Explain how an AC generator works.','A coil rotates in a magnetic field, so the flux through it changes continuously and an alternating emf is induced; slip rings and brushes connect the coil to the outside circuit.','The emf is greatest when the coil’s plane is parallel to the field.'],
+ ['Distinguish between AC and DC.','DC flows in one direction only; AC reverses direction many times a second (50 Hz in Ireland).','AC can be stepped up and down with transformers.'],
+]);
+// ===== 4.1 The electron =====
+add('4.1','Electron gun',()=>{
+  const V=rn(1,10,0.5)*1e3;const Ek=e*V,v=Math.sqrt(2*Ek/me);
+  return {stem:`In a cathode ray tube, electrons are emitted from a hot filament and accelerated through a potential difference of ${f(V)} V. (e = 1.6 × 10<sup>−19</sup> C, m<sub>e</sub> = 9.1 × 10<sup>−31</sup> kg)`,parts:[
+   {q:'Name the process by which electrons are emitted from the hot filament.',a:'Thermionic emission.',w:'Heating gives electrons enough energy to escape from the metal surface.'},
+   {q:'Calculate the kinetic energy gained by each electron.',a:`${f(Ek)} J`,w:st('<i>E</i><sub>K</sub> = <i>eV</i>',`<i>E</i><sub>K</sub> = 1.6 × 10<sup>−19</sup> × ${f(V)} = <b>${f(Ek)} J</b>`)},
+   {q:'Calculate the speed of the electrons.',a:`${f(v)} m s<sup>−1</sup>`,w:st('½<i>mv</i><sup>2</sup> = <i>eV</i>',`<i>v</i> = √(2 × ${f(Ek,4)} / 9.1 × 10<sup>−31</sup>) = <b>${f(v)} m s<sup>−1</sup></b>`)}]};
+});
+add('4.1','Millikan’s oil drop',()=>{
+  const n=ri(1,8),E=rn(1,6,0.5)*1e5;const q=n*e,m=q*E/g;
+  return {stem:`An oil drop of mass ${f(m)} kg is held stationary between two horizontal charged plates where the electric field strength is ${f(E)} N C<sup>−1</sup>.`,parts:[
+   {q:'Explain why the drop is stationary.',a:'The upward electric force on it (qE) equals its weight (mg).',w:'Resultant force = 0, so it stays at rest.'},
+   {q:'Calculate the charge on the drop, and how many electrons it has gained.',a:`${f(q)} C; ${n} electrons`,w:st('<i>qE</i> = <i>mg</i>, so <i>q</i> = <i>mg</i>/<i>E</i>',`<i>q</i> = ${f(m)} × 9.8 / ${f(E)} = <b>${f(q)} C</b>`,`Number of electrons = ${f(q)} / 1.6 × 10<sup>−19</sup> = <b>${n}</b>`)}]};
+});
+concept('4.1','The electron',[
+ ['What are cathode rays?','Streams of high-speed electrons.','They travel in straight lines, are deflected by electric and magnetic fields, and cause fluorescence.'],
+ ['What did Millikan’s oil drop experiment show?','That charge is quantised: every charge is a whole-number multiple of the charge on the electron, e = 1.6 × 10<sup>−19</sup> C.','He found the charges on many drops were all multiples of one value.'],
+ ['What is the electronvolt?','The energy gained by an electron accelerated through a potential difference of one volt: 1 eV = 1.6 × 10<sup>−19</sup> J.','From W = qV with q = e and V = 1 V.'],
+]);
+
+// ===== 4.2 Photoelectric effect & X-rays =====
+add('4.2','Photoelectric effect',()=>{
+  const L=[['caesium',2.1],['potassium',2.3],['sodium',2.3],['calcium',2.9],['zinc',4.3]];const [mat,phi]=pick(L);
+  const lam=rn(150,phi>3?250:480,10);const fq=c/(lam*1e-9),E=h*fq,W=phi*e,Ek=E-W,f0=W/h;
+  if(Ek<=0)return BANK.find(b=>b.name==='Photon energy').fn();
+  return {stem:`Light of wavelength ${lam} nm shines on a clean ${mat} surface. The work function of ${mat} is ${phi} eV. (h = 6.6 × 10<sup>−34</sup> J s, c = 3.0 × 10<sup>8</sup> m s<sup>−1</sup>, e = 1.6 × 10<sup>−19</sup> C)`,parts:[
+   {q:'What is meant by the work function of a metal?',a:'The minimum energy needed to remove an electron from the surface of the metal.',w:'If a photon has less energy than this, no electron is emitted, however bright the light.'},
+   {q:'Calculate the threshold frequency of the metal.',a:`${f(f0)} Hz`,w:st('Φ = <i>hf</i><sub>0</sub>',`<i>f</i><sub>0</sub> = ${phi} × 1.6 × 10<sup>−19</sup> / 6.6 × 10<sup>−34</sup> = <b>${f(f0)} Hz</b>`)},
+   {q:'Calculate the maximum kinetic energy of the emitted electrons.',a:`${f(Ek)} J`,w:st('<i>hf</i> = Φ + ½<i>mv</i><sup>2</sup><sub>max</sub>',`Photon energy = 6.6 × 10<sup>−34</sup> × ${f(fq,4)} = ${f(E)} J`,`Φ = ${f(W)} J`,`<i>E</i><sub>K</sub> max = <b>${f(Ek)} J</b>`)}]};
+});
+add('4.2','X-ray tube',()=>{
+  const V=rn(20,120,5)*1e3,I=rn(5,50,5);const fm=e*V/h,lm=c/fm,n=I*1e-3/e;
+  return {stem:`An X-ray tube operates with an accelerating voltage of ${f(V/1e3)} kV and a tube current of ${I} mA.`,parts:[
+   {q:'Calculate the maximum frequency of the X-rays produced.',a:`${f(fm)} Hz`,w:st('All of an electron’s energy can become one photon: <i>eV</i> = <i>hf</i><sub>max</sub>',`<i>f</i> = 1.6 × 10<sup>−19</sup> × ${f(V)} / 6.6 × 10<sup>−34</sup> = <b>${f(fm)} Hz</b>`)},
+   {q:'Calculate the minimum wavelength of the X-rays.',a:`${f(lm)} m`,w:`λ = <i>c</i>/<i>f</i> = 3.0 × 10<sup>8</sup> / ${f(fm,4)} = <b>${f(lm)} m</b>`},
+   {q:'How many electrons hit the target each second?',a:`${f(n)}`,w:`<i>n</i> = <i>I</i>/<i>e</i> = ${f(I*1e-3)} / 1.6 × 10<sup>−19</sup> = <b>${f(n)}</b>`}]};
+});
+add('4.2','Photons per second from a laser',()=>{
+  const P=rn(1,10,0.5),lam=pick([532,633,650,405]);const E=h*c/(lam*1e-9),n=P*1e-3/E;
+  return {stem:`A ${P} mW laser emits light of wavelength ${lam} nm.`,parts:[
+   {q:'Calculate the energy of each photon.',a:`${f(E)} J`,w:st('<i>E</i> = <i>hf</i> = <i>hc</i>/λ',`<i>E</i> = 6.6 × 10<sup>−34</sup> × 3.0 × 10<sup>8</sup> / ${lam} × 10<sup>−9</sup> = <b>${f(E)} J</b>`)},
+   {q:'Calculate the number of photons emitted per second.',a:`${f(n)}`,w:st('Number per second = power ÷ energy per photon',`<i>n</i> = ${f(P*1e-3)} / ${f(E,4)} = <b>${f(n)}</b>`)}]};
+});
+concept('4.2','Photoelectric effect and X-rays',[
+ ['Describe an experiment to demonstrate the photoelectric effect.','Place a clean zinc plate on a negatively charged gold leaf electroscope; shine UV light on it – the leaf falls as electrons are emitted. Visible light, however bright, has no effect.','Shows a threshold frequency.'],
+ ['Explain why the photoelectric effect supports the particle theory of light.','Electrons are emitted only if each photon has enough energy (hf ≥ Φ); increasing brightness without raising the frequency does not help, which a wave theory cannot explain.','Energy comes in packets: E = hf.'],
+ ['Describe how X-rays are produced in an X-ray tube.','Electrons from a hot cathode are accelerated through a high voltage and strike a tungsten target; their kinetic energy is converted to X-rays (about 1%) and heat.','The target is cooled, e.g. by oil, and often rotates.'],
+ ['Explain why X-ray production is called the inverse of the photoelectric effect.','In the photoelectric effect a photon gives its energy to an electron; in an X-ray tube an electron’s kinetic energy becomes a photon.','Both obey E = hf.'],
+]);
+
+// ===== 4.3 Models of the atom =====
+add('4.3','Energy levels and emitted light',()=>{
+  const L=[[-1.51,-3.40,'n = 3 to n = 2 in hydrogen'],[-0.85,-3.40,'n = 4 to n = 2 in hydrogen'],[-3.40,-13.6,'n = 2 to n = 1 in hydrogen'],[-0.54,-3.40,'n = 5 to n = 2 in hydrogen'],[-1.51,-13.6,'n = 3 to n = 1 in hydrogen']];
+  const [E2,E1,d]=pick(L);const dE=(E2-E1)*e,fq=dE/h,lam=c/fq;
+  return {stem:`An electron in an atom falls from an energy level of ${f(E2)} eV to one of ${f(E1)} eV (${d}). (h = 6.6 × 10<sup>−34</sup> J s, e = 1.6 × 10<sup>−19</sup> C)`,parts:[
+   {q:'Calculate the energy of the emitted photon in joules.',a:`${f(dE)} J`,w:st(`Energy difference = ${f(E2)} − (${f(E1)}) = ${f(E2-E1)} eV`,`× 1.6 × 10<sup>−19</sup> = <b>${f(dE)} J</b>`)},
+   {q:'Calculate the wavelength of the light emitted.',a:`${f(lam)} m (${f(lam*1e9)} nm)`,w:st('<i>hf</i> = <i>E</i><sub>2</sub> − <i>E</i><sub>1</sub>',`<i>f</i> = ${f(dE,4)} / 6.6 × 10<sup>−34</sup> = ${f(fq)} Hz`,`λ = <i>c</i>/<i>f</i> = <b>${f(lam)} m</b>`)},
+   {q:'In which region of the spectrum is this radiation?',a:lam>4e-7&&lam<7e-7?'visible':lam<=4e-7?'ultraviolet':'infrared',w:'Visible light: about 400–700 nm.'}]};
+});
+concept('4.3','Models of the atom',[
+ ['Describe the Rutherford (gold foil) experiment and its observations.','Alpha particles were fired at thin gold foil. Most passed straight through, a few were deflected, and about 1 in 8000 bounced back.','A detector (zinc sulfide screen) counted the alpha particles at different angles.'],
+ ['What did Rutherford conclude from his experiment?','The atom is mostly empty space, with its positive charge and most of its mass concentrated in a tiny nucleus.','Large deflections need a strong force from a small, dense, positive centre.'],
+ ['Describe Thomson’s model of the atom.','The “plum pudding” model: a sphere of positive charge with electrons embedded in it.','It was replaced after the gold foil experiment.'],
+ ['Explain how line emission spectra show that atoms have energy levels.','Each element emits only certain wavelengths; each line comes from an electron falling between two definite energy levels, releasing a photon of energy hf = E₂ − E₁.','Bohr model: electrons occupy fixed energy levels.'],
+]);
+
+// ===== 4.4 Radioactivity =====
+add('4.4','Half-life: fraction remaining',()=>{
+  const L=[['iodine-131',8,'days'],['radon-222',3.8,'days'],['cobalt-60',5.3,'years'],['caesium-137',30,'years'],['technetium-99m',6,'hours'],['carbon-14',5730,'years'],['radium-226',1600,'years']];
+  const [iso,T,un_]=pick(L);const n=ri(2,5);const N0=pick([800,1600,3200,6400,2000,4000])*(un_==='years'?1:1);const t=n*T;const N=N0/2**n;
+  return {stem:`A sample of ${iso} (half-life ${T} ${un_}) has an initial activity of ${N0} Bq.`,parts:[
+   {q:'Define half-life.',a:'The time taken for half the nuclei in a sample to decay.',w:'After each half-life the activity halves.'},
+   {q:`Calculate the activity after ${f(t,4)} ${un_}.`,a:`${f(N)} Bq`,w:st(`${f(t,4)} ${un_} = ${n} half-lives`,`Activity = ${N0} × (½)<sup>${n}</sup> = <b>${f(N)} Bq</b>`)}]};
+});
+add('4.4','Decay constant and activity',()=>{
+  const L=[['iodine-131',8.0*86400],['cobalt-60',5.27*3.15e7],['strontium-90',28.8*3.15e7],['radon-222',3.82*86400],['americium-241',432*3.15e7]];
+  const [iso,T]=pick(L);const N=rn(1,9,0.5)*10**ri(15,22);const lam=Math.log(2)/T,A=lam*N;
+  return {stem:`A sample contains ${f(N)} nuclei of ${iso}, which has a half-life of ${f(T)} s.`,parts:[
+   {q:'Calculate the decay constant.',a:`${f(lam)} s<sup>−1</sup>`,w:st('<i>T</i><sub>½</sub> = ln 2 / λ',`λ = 0.693 / ${f(T)} = <b>${f(lam)} s<sup>−1</sup></b>`)},
+   {q:'Calculate the activity of the sample.',a:`${f(A)} Bq`,w:st('<i>A</i> = λ<i>N</i>',`<i>A</i> = ${f(lam,4)} × ${f(N)} = <b>${f(A)} Bq</b>`)}]};
+});
+add('4.4','Complete the nuclear equation',()=>{
+  const L=[
+   ['radium','Ra',226,88,'α','radon','Rn',222,86],['uranium','U',238,92,'α','thorium','Th',234,90],['polonium','Po',210,84,'α','lead','Pb',206,82],['americium','Am',241,95,'α','neptunium','Np',237,93],
+   ['carbon','C',14,6,'β','nitrogen','N',14,7],['strontium','Sr',90,38,'β','yttrium','Y',90,39],['iodine','I',131,53,'β','xenon','Xe',131,54],['cobalt','Co',60,27,'β','nickel','Ni',60,28],['sodium','Na',24,11,'β','magnesium','Mg',24,12],['caesium','Cs',137,55,'β','barium','Ba',137,56]];
+  const [n1,s1,A1,Z1,typ,n2,s2,A2,Z2]=pick(L);const nuc=(s,A,Z)=>`<span class="nuc"><span><sup>${A}</sup><sub>${Z}</sub></span>${s}</span>`;
+  const part=typ==='α'?nuc('He',4,2):nuc('e',0,`${M}1`);
+  return {stem:`${n1[0].toUpperCase()+n1.slice(1)}-${A1} (${nuc(s1,A1,Z1)}) decays by ${typ==='α'?'alpha':'beta'} emission.`,parts:[
+   {q:'Write the nuclear equation for this decay and name the new element.',a:`${nuc(s1,A1,Z1)} → ${nuc(s2,A2,Z2)} + ${part}; ${n2}`,w:st(typ==='α'?'An alpha particle is a helium nucleus (A = 4, Z = 2): A falls by 4 and Z by 2.':'In beta decay a neutron becomes a proton and an electron: A stays the same and Z rises by 1.',`Mass number: ${A1} → ${A2}; atomic number: ${Z1} → ${Z2} (${n2})`)},
+   {q:`Compare the penetrating ability and ionising ability of ${typ==='α'?'alpha':'beta'} radiation with the other types.`,a:typ==='α'?'Alpha is the most ionising and least penetrating (stopped by paper).':'Beta is moderately ionising and penetrating (stopped by a few mm of aluminium).',w:'Gamma is the least ionising and most penetrating (reduced by thick lead or concrete).'}]};
+});
+add('4.4','Binding energy',()=>{
+  const L=[['helium-4',2,2,4.001506],['lithium-7',3,4,7.014358],['carbon-12',6,6,11.996709],['oxygen-16',8,8,15.990526],['iron-56',26,30,55.920668]];
+  const [n,Z,N,mn_]=pick(L);const mp_=1.007276,mnn=1.008665;const tot=Z*mp_+N*mnn,dm=tot-mn_,E=dm*931.5,per=E/(Z+N);
+  return {stem:`The mass of ${/^[aeiou]/.test(n)?'an':'a'} ${n} nucleus is ${mn_} u. (mass of proton = 1.007276 u, mass of neutron = 1.008665 u, 1 u ≡ 931.5 MeV)`,parts:[
+   {q:'Calculate the mass defect.',a:`${f(dm,4)} u`,w:st(`Mass of separate nucleons = ${Z} × 1.007276 + ${N} × 1.008665 = ${f(tot,7)} u`,`Mass defect = ${f(tot,7)} − ${mn_} = <b>${f(dm,4)} u</b>`)},
+   {q:'Calculate the binding energy, and the binding energy per nucleon, in MeV.',a:`${f(E)} MeV; ${f(per)} MeV per nucleon`,w:st(`<i>E</i> = ${f(dm,4)} × 931.5 = <b>${f(E)} MeV</b>`,`Per nucleon: ${f(E,4)} / ${Z+N} = <b>${f(per)} MeV</b>`)}]};
+});
+concept('4.4','Radioactivity',[
+ ['What is meant by radioactivity?','The spontaneous disintegration of unstable nuclei with the emission of one or more types of radiation (alpha, beta, gamma).','It is random and unaffected by temperature or chemistry.'],
+ ['Define the becquerel.','One becquerel is an activity of one disintegration per second.','A = λN.'],
+ ['What are isotopes?','Atoms of the same element (same number of protons) with different numbers of neutrons.','E.g. carbon-12 and carbon-14.'],
+ ['Give two uses of radioisotopes.','Medical tracers (e.g. technetium-99m), radiotherapy (cobalt-60), smoke detectors (americium-241), carbon dating, sterilising equipment, thickness gauges.','Any two.'],
+ ['Give two precautions when handling radioactive sources.','Use tongs; store in lead-lined containers; keep exposure time short; keep distance; wear a film badge.','Any two.'],
+]);
+
+// ===== 4.5 Mass-energy & Standard Model =====
+add('4.5','Annihilation',()=>{
+  const L=[['an electron','a positron',9.1e-31],['a proton','an antiproton',1.67e-27]];const [a,b,m]=pick(L);const E=m*c*c,fq=E/h;
+  return {stem:`${a[0].toUpperCase()+a.slice(1)} and ${b}, both at rest, annihilate to produce two photons of equal energy. (mass of each particle = ${f(m)} kg, c = 3.0 × 10<sup>8</sup> m s<sup>−1</sup>, h = 6.6 × 10<sup>−34</sup> J s)`,parts:[
+   {q:'Why are two photons produced rather than one?',a:'To conserve momentum: the total momentum before is zero, so two photons must travel in opposite directions.',w:'A single photon would carry momentum away.'},
+   {q:'Calculate the energy of each photon.',a:`${f(E)} J`,w:st('<i>E</i> = <i>mc</i><sup>2</sup>; each photon gets the energy of one particle',`<i>E</i> = ${f(m)} × (3.0 × 10<sup>8</sup>)<sup>2</sup> = <b>${f(E)} J</b>`)},
+   {q:'Calculate the frequency of each photon.',a:`${f(fq)} Hz`,w:`<i>f</i> = <i>E</i>/<i>h</i> = ${f(E,4)} / 6.6 × 10<sup>−34</sup> = <b>${f(fq)} Hz</b>`}]};
+});
+add('4.5','Quark composition and charge',()=>{
+  const L=[['proton','uud'],['neutron','udd'],['π<sup>+</sup> meson','ud̄'],['π<sup>−</sup> meson','u\u0304d'],['K<sup>+</sup> meson','us̄'],['K<sup>0</sup> meson','ds̄'],['Λ<sup>0</sup> baryon','uds'],['Σ<sup>+</sup> baryon','uus'],['Ω<sup>−</sup> baryon','sss'],['Ξ<sup>0</sup> baryon','uss']];
+  const [nm,qs]=pick(L);const ch={'u':2/3,'d':-1/3,'s':-1/3};let tot=0;const parts=[];const arr=[...qs];
+  for(let k=0;k<arr.length;k++){const q=arr[k];if(q==='̄')continue;const anti=arr[k+1]==='̄';const v=ch[q]*(anti?-1:1);tot+=v;parts.push(`${q}${anti?'̄':''}: ${v>0?'+':M}${Math.abs(v)===2/3?'⅔':'⅓'}`);}
+  const totS=Math.abs(tot)<1e-9?'0':(tot>0?'+':M)+Math.round(Math.abs(tot));
+  return {stem:`The ${nm} has the quark composition ${qs}.`,parts:[
+   {q:'Is it a baryon or a meson? Explain.',a:arr.filter(x=>x!=='̄').length===3?'A baryon – it is made of three quarks.':'A meson – it is made of a quark and an antiquark.',w:'Baryons: three quarks. Mesons: one quark and one antiquark. Both are hadrons.'},
+   {q:'Use the quark charges to find its charge.',a:`${totS} (in units of e)`,w:st('u = +⅔, d = −⅓, s = −⅓; antiquarks have the opposite charge.',parts.join(';  '),`Total = <b>${totS}</b>`)}]};
+});
+add('4.5','Cockcroft and Walton',()=>{
+  const v=rn(0.5,5,0.5)*1e5;
+  return {stem:'In 1932 Cockcroft and Walton bombarded lithium-7 with accelerated protons: <sup>7</sup><sub>3</sub>Li + <sup>1</sup><sub>1</sub>p → 2 <sup>4</sup><sub>2</sub>He. (mass of Li-7 = 7.016004 u, H-1 = 1.007825 u, He-4 = 4.002603 u; 1 u ≡ 931.5 MeV)',parts:[
+   {q:'Calculate the energy released in the reaction.',a:'17.3 MeV',w:st('Mass before = 7.016004 + 1.007825 = 8.023829 u','Mass after = 2 × 4.002603 = 8.005206 u','Mass lost = 0.018623 u','<i>E</i> = 0.018623 × 931.5 = <b>17.3 MeV</b>')},
+   {q:'Why was this experiment historically important?',a:'It was the first artificial splitting of a nucleus using accelerated particles, and the first experimental check of E = mc².',w:'The kinetic energy of the alpha particles matched the mass lost.'},
+   {q:`A proton is accelerated through ${f(v)} V. Calculate the energy it gains in joules.`,a:`${f(e*v)} J`,w:st('<i>E</i> = <i>qV</i>',`<i>E</i> = 1.6 × 10<sup>−19</sup> × ${f(v)} = <b>${f(e*v)} J</b>`)}]};
+});
+concept('4.5','The Standard Model',[
+ ['Name the four fundamental forces of nature in order of increasing strength.','Gravitational, weak nuclear, electromagnetic, strong nuclear.','The strong force holds quarks (and nucleons) together; the weak force is involved in beta decay.'],
+ ['What is antimatter?','Particles with the same mass as their matter partners but opposite charge (and other quantum numbers), e.g. the positron.','When a particle meets its antiparticle they annihilate, producing energy.'],
+ ['What is pair production?','A high-energy photon turns into a particle and its antiparticle (e.g. an electron and a positron).','Photon energy must be at least 2mc².'],
+ ['What is a lepton? Give two examples.','A fundamental particle not affected by the strong force, e.g. the electron and the neutrino (also the muon and tau).','Leptons are not made of quarks.'],
+ ['Why was the neutrino proposed?','In beta decay the emitted electrons had a range of energies; a third, undetected particle was needed to conserve energy and momentum.','Pauli proposed it; Fermi named it.'],
+]);
+
+// ===== 4.6 Fission & fusion =====
+add('4.6','Energy from a fission reaction',()=>{
+  const L=[['<sup>141</sup><sub>56</sub>Ba + <sup>92</sup><sub>36</sub>Kr + 3 <sup>1</sup><sub>0</sub>n',140.914411,91.926156,3],['<sup>140</sup><sub>54</sub>Xe + <sup>94</sup><sub>38</sub>Sr + 2 <sup>1</sup><sub>0</sub>n',139.921640,93.915361,2]];
+  const [prod,m1,m2,nn]=pick(L);const before=235.043930+1.008665,after=m1+m2+nn*1.008665,dm=before-after,E=dm*931.5,J=E*1.6e-13;
+  return {stem:`A uranium-235 nucleus absorbs a neutron and splits: <sup>235</sup><sub>92</sub>U + <sup>1</sup><sub>0</sub>n → ${prod}. (masses: U-235 = 235.043930 u, neutron = 1.008665 u, products ${m1} u and ${m2} u; 1 u ≡ 931.5 MeV)`,parts:[
+   {q:'Calculate the energy released in one fission.',a:`${f(E)} MeV (${f(J)} J)`,w:st(`Mass before = ${f(before,9)} u`,`Mass after = ${m1} + ${m2} + ${nn} × 1.008665 = ${f(after,9)} u`,`Mass defect = ${f(dm,5)} u`,`<i>E</i> = ${f(dm,5)} × 931.5 = <b>${f(E)} MeV</b> = ${f(J)} J`)},
+   {q:'Explain how a chain reaction occurs.',a:`Each fission releases ${nn} neutrons, which can go on to cause further fissions of U-235 nuclei.`,w:'In a reactor, control rods absorb neutrons so that on average one neutron from each fission causes another.'}]};
+});
+add('4.6','Fusion of hydrogen isotopes',()=>{
+  const L=[['<sup>2</sup><sub>1</sub>H + <sup>3</sup><sub>1</sub>H → <sup>4</sup><sub>2</sub>He + <sup>1</sup><sub>0</sub>n',[2.014102,3.016049],[4.002603,1.008665]],['<sup>2</sup><sub>1</sub>H + <sup>2</sup><sub>1</sub>H → <sup>3</sup><sub>2</sub>He + <sup>1</sup><sub>0</sub>n',[2.014102,2.014102],[3.016029,1.008665]]];
+  const [eq,b,a]=pick(L);const mb=b[0]+b[1],ma=a[0]+a[1],dm=mb-ma,E=dm*931.5;
+  return {stem:`A fusion reaction: ${eq}. (masses in u: ${b.join(', ')} → ${a.join(', ')}; 1 u ≡ 931.5 MeV)`,parts:[
+   {q:'Calculate the energy released.',a:`${f(E)} MeV`,w:st(`Mass before = ${f(mb,7)} u`,`Mass after = ${f(ma,7)} u`,`Mass defect = ${f(dm,4)} u`,`<i>E</i> = ${f(dm,4)} × 931.5 = <b>${f(E)} MeV</b>`)},
+   {q:'Why does fusion need very high temperatures?',a:'The nuclei are both positive and repel; they need very high kinetic energies to get close enough for the strong force to fuse them.',w:'Temperatures of about 10<sup>8</sup> K are needed.'}]};
+});
+add('4.6','Fissions per second in a power station',()=>{
+  const P=rn(200,1500,50),E=rn(180,210,5),eff=rn(30,40,1);const Pin=P*1e6/(eff/100),Ej=E*1.6e-13,n=Pin/Ej;
+  return {stem:`A nuclear power station produces ${P} MW of electrical power with an efficiency of ${eff}%. Each fission releases ${E} MeV.`,parts:[
+   {q:'Calculate the energy released per fission in joules.',a:`${f(Ej)} J`,w:`${E} MeV × 1.6 × 10<sup>−13</sup> J/MeV = <b>${f(Ej)} J</b>`},
+   {q:'Calculate the number of fissions per second in the reactor.',a:`${f(n)}`,w:st(`Thermal power = ${P} MW ÷ ${eff/100} = ${f(Pin)} W`,`Fissions per second = ${f(Pin,4)} / ${f(Ej,4)} = <b>${f(n)}</b>`)}]};
+});
+concept('4.6','Nuclear reactors',[
+ ['State the function of the moderator and of the control rods in a nuclear reactor.','Moderator (e.g. water or graphite): slows the neutrons so they can cause fission. Control rods (e.g. boron): absorb neutrons to control the rate of fission.','Pushing the control rods in slows the reaction.'],
+ ['Distinguish between nuclear fission and nuclear fusion.','Fission: a heavy nucleus splits into two smaller nuclei. Fusion: light nuclei join to form a heavier nucleus. Both release energy because mass is lost (E = mc²).','Fusion powers the Sun.'],
+ ['Give one advantage and one disadvantage of nuclear power.','Advantage: no carbon dioxide emissions / large output from little fuel. Disadvantage: long-lived radioactive waste / risk of accidents.','Any one of each.'],
+ ['What is the function of the coolant in a reactor?','To carry heat away from the core to the heat exchanger, where it makes steam to drive the turbines.','Water or CO₂ is commonly used.'],
+]);
+// ===== Leave out constants that are in the Formulae & Tables (p. 46) so students look them up =====
+(()=>{const K=[/9\.8 m s/,/6\.7 × 10<sup>−11/,/3\.0 × 10<sup>8<\/sup> m s/,/6\.6 × 10<sup>−34/,/1\.6 × 10<sup>−19<\/sup> C/,/9\.1 × 10<sup>−31/,/8\.85 × 10<sup>−12/];
+ const isK=s=>K.some(k=>k.test(s));
+ const clean=s=>s
+  .replace(/ The speed of radio waves is 3\.0 × 10<sup>8<\/sup> m s<sup>−1<\/sup>\./,'')
+  .replace(/\s*\(([^()]*(?:<[^>]*>[^()]*)*)\)/g,(m,inner)=>{const items=inner.split(/,\s|;\s/);const keep=items.filter(x=>!isK(x));
+    if(keep.length==items.length)return m; if(!keep.length)return ''; return ' ('+keep.join(', ')+')';})
+  .replace(/resistance\./,'resistance.').replace(/\s+\./g,'.').replace(/resistance$/,'resistance.');
+ for(const t of BANK){const fn=t.fn;t.fn=()=>{const r=fn();r.stem=clean(r.stem);return r;};}})();
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='lcphys-topics-v1';
+let sel=new Set(['U','2.1','2.2','2.3','2.5','2.6','2.7']),pot=false;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){sel=new Set(s.sel);pot=!!s.pot;}}catch(_){}
+const hot=window.claude?.hot?.data;if(hot&&hot.sel){sel=new Set(hot.sel);pot=!!hot.pot;}
+window.claude?.hot?.snapshot?.(()=>({sel:[...sel],pot}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({sel:[...sel],pot}));}catch(_){}};
+const count={};BANK.forEach(b=>count[b.t]=(count[b.t]||0)+1);
+const strands=[...new Set(TOPICS.map(t=>t[1]))];
+function drawTopics(){
+  $('tlist').innerHTML=strands.map(s=>`<div class="strand"><b>${s}</b><button data-s="${s}">Tick all</button></div><div class="tl">${TOPICS.filter(t=>t[1]===s).map(t=>`<label><input type="checkbox" id="t-${t[0].replace('.','-')}" data-t="${t[0]}" ${sel.has(t[0])?'checked':''}><span class="c">${t[0]}</span><span>${t[2]}</span></label>`).join('')}</div>`).join('');
+  $('topics').dataset.pot=pot;$('mPot').setAttribute('aria-pressed',pot);$('mSel').setAttribute('aria-pressed',!pot);
+  $('th').textContent=pot?'Pot luck is on: questions come from every topic. Choose “My topics” to pick your own.':'Tick one or more topics. Questions come at random from those you tick.';
+}
+let bag=[];const hist=[];let pos=-1;
+function pool(){return BANK.filter(b=>pot||sel.has(b.t));}
+function nextTemplate(){const p=pool();if(!p.length)return null;bag=bag.filter(b=>p.includes(b));if(!bag.length){bag=p.slice();for(let k=bag.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[bag[k],bag[j]]=[bag[j],bag[k]];}}return bag.pop();}
+function makeQ(){const b=nextTemplate();if(!b)return null;let o;for(let k=0;k<5;k++){try{o=b.fn();break;}catch(_){}}if(!o)return null;const t=TOPICS.find(x=>x[0]===b.t);return {t,o};}
+function show(){
+  const q=hist[pos];
+  ['ans','wk'].forEach(k=>$(k).classList.remove('on'));$('bAns').setAttribute('aria-expanded','false');$('bWk').setAttribute('aria-expanded','false');
+  $('bAns').textContent='Reveal answer';$('bWk').textContent='Reveal workings';
+  if(!q){$('qn').textContent='No topics chosen';$('tag').textContent='';$('lt').innerHTML='';$('stem').innerHTML='<span class="empty">Tick at least one topic, or choose Pot luck.</span>';$('parts').innerHTML='';$('ansL').innerHTML='';$('wkL').innerHTML='';$('cnt').textContent='';return;}
+  const {t,o}=q;
+  $('qn').textContent=`Question ${pos+1}`;$('tag').textContent=`${t[0]} ${t[2]}`;$('lt').innerHTML=`<b>Logtables:</b> ${t[3]}`;
+  $('stem').innerHTML=o.stem||'';$('stem').style.display=o.stem?'':'none';
+  const one=o.parts.length===1;  $('parts').innerHTML=o.parts.map(p=>`<li${one?' style="padding-left:0"':''}>${p.q}</li>`).join('');
+  $('parts').classList.toggle('single',one);
+  $('ansL').innerHTML=o.parts.map(p=>`<li>${p.a}</li>`).join('');
+  $('wkL').innerHTML=o.parts.map(p=>`<li>${p.w}</li>`).join('');
+  [$('ansL'),$('wkL')].forEach(l=>{l.style.listStyle=one?'none':'';l.style.paddingLeft=one?'0':'';});
+  $('cnt').textContent=`${hist.length} question${hist.length>1?'s':''} this session`;
+  $('bPrev').style.visibility=pos>0?'visible':'hidden';
+}
+function next(){if(pos<hist.length-1){pos++;show();return;}const q=makeQ();if(!q){hist.length=0;pos=-1;show();return;}hist.push(q);pos=hist.length-1;show();}
+function newSet(){hist.length=0;pos=-1;bag=[];next();}
+function tog(k){const on=!$(k).classList.contains('on');$(k).classList.toggle('on',on);const b=k==='ans'?$('bAns'):$('bWk');b.setAttribute('aria-expanded',on);b.textContent=(on?'Hide ':'Reveal ')+(k==='ans'?'answer':'workings');}
+const style=document.createElement('style');style.textContent='ol.parts.single>li::before{content:none}';document.head.appendChild(style);
+$('tlist').addEventListener('change',ev=>{const t=ev.target.dataset.t;if(!t)return;ev.target.checked?sel.add(t):sel.delete(t);if(pot){pot=false;}save();drawTopics();newSet();});
+$('tlist').addEventListener('click',ev=>{const s=ev.target.dataset.s;if(!s)return;TOPICS.filter(t=>t[1]===s).forEach(t=>sel.add(t[0]));pot=false;save();drawTopics();newSet();});
+$('bAll').onclick=()=>{TOPICS.forEach(t=>sel.add(t[0]));pot=false;save();drawTopics();newSet();};
+$('bNone').onclick=()=>{sel.clear();pot=false;save();drawTopics();newSet();};
+$('mPot').onclick=()=>{pot=true;save();drawTopics();newSet();};
+$('mSel').onclick=()=>{pot=false;save();drawTopics();newSet();};
+$('bAns').onclick=()=>tog('ans');$('bWk').onclick=()=>tog('wk');$('bNext').onclick=next;
+$('bPrev').onclick=()=>{if(pos>0){pos--;show();}};
+document.addEventListener('keydown',ev=>{if(ev.target.closest('input,textarea')||ev.metaKey||ev.ctrlKey||ev.altKey)return;const k=ev.key.toLowerCase();if(k==='a')tog('ans');else if(k==='w')tog('wk');else if(k==='n')next();});
+drawTopics();newSet();
+}
+</script>
+</body>
+</html>
