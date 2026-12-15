@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading vernier scales</title>
+<meta name="claude:search" content="An interactive trainer for reading vernier scales: vernier callipers with external and internal jaws, an angular vernier like a spectrometer's, and a micrometer screw gauge. Each instrument has a step-by-step walkthrough on a random reading, including zero error, and a ten-question test. Engineering-style diagrams with a zoomed scale and colour-coded lines. Physics practical skills, measurement, least count.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f161c);--ink:light-dark(#14212b,#e6edf2);--mut:light-dark(#55636e,#9fb0bc);--card:light-dark(#f1f4f6,#17222b);--line:light-dark(#d3dbe0,#2c3c48);--band:#12324a;--acc:#e4572e;--blue:#2563eb;--grn:#16a34a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Barlow,Inter,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:28px 16px 0}
+header p{color:#c9d8e4;max-width:68ch;margin:10px 0 18px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border:0;border-radius:10px 10px 0 0;font-family:Barlow,Inter,sans-serif;font-weight:700;font-size:18px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="wrap">
+<h1 style="font-size:clamp(32px,5vw,48px)">Reading vernier scales</h1>
+<p>Three instruments, one method. Check the scale and the zero, find where the zero sits on the main scale, find the line that lines up, then add the two and correct for zero error.</p>
+<nav role="tablist" id="tabs">
+<button role="tab" data-i="cal" aria-selected="true">Vernier callipers</button>
+<button role="tab" data-i="ang" aria-selected="false">Angular vernier</button>
+<button role="tab" data-i="mic" aria-selected="false">Micrometer screw gauge</button>
+</nav>
+</div></header>
+
+<style>
+main{padding:18px 16px 48px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:16px}
+select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 10px;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
+label.ck input{width:20px;height:20px;accent-color:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{background:#eef2f4;border-radius:12px;padding:8px;margin-bottom:10px;color:#14212b}
+.fig h3{font:600 14px/1.3 Inter,sans-serif;margin:4px 6px 6px;color:#3b4a54}
+.sc{overflow-x:auto}
+svg{display:block;width:100%;height:auto}
+.mag{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 8px}
+.mag button{min-height:36px;padding:0 12px;font-size:14px}
+.mag button[aria-pressed=true]{background:var(--band);color:#fff}
+.panel{background:var(--card);border-radius:12px;padding:18px}
+@media(min-width:901px){.panel{position:sticky;top:12px}}
+.steps{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:6px}
+.steps button{min-height:36px;padding:0 10px;font-size:14px}
+.steps button[aria-current=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.panel h2{font-size:26px;margin-bottom:8px}
+.panel p{margin:0 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin-top:12px}
+.key i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+#qf{display:flex;gap:8px;flex-wrap:wrap}
+#qa{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px;width:12em}
+.ok{color:var(--grn);font-weight:600}.no{color:var(--acc);font-weight:600}
+.score{font:700 40px/1 Barlow,sans-serif}
+.res{background:var(--bg);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:15px}
+</style>
+<main><div class="wrap">
+<div class="bar">
+  <select id="type" aria-label="Vernier type"></select>
+  <select id="jaw" aria-label="Jaws in use"><option value="r">Random jaws</option><option value="ext">External jaws</option><option value="int">Internal jaws</option></select>
+  <label class="ck" id="zl"><input type="checkbox" id="zero" checked> Include zero error</label>
+  <div class="seg" role="group" aria-label="Mode"><button id="mLearn" aria-pressed="true">Walkthrough</button><button id="mTest" aria-pressed="false">Test me</button></div>
+  <button id="new">New random reading</button>
+</div>
+
+<div class="grid">
+<div>
+  <div class="fig"><h3 id="ovT">The instrument</h3><div id="ov"></div></div>
+  <div class="fig" id="zfw"><h3 id="zT">Zero check — jaws closed</h3><div class="sc"><div id="zf"></div></div></div>
+  <div class="fig"><h3>Scale, magnified</h3>
+    <div class="mag">Magnify <span id="magB"></span></div>
+    <div class="sc"><div id="mf"></div></div></div>
+</div>
+
+<aside class="panel">
+  <div id="learn">
+    <ol class="steps" id="pills"></ol>
+    <h2 id="stT"></h2>
+    <div id="stX"></div>
+    <div class="row"><button id="prev">Back</button><button id="next" class="pri">Next step</button></div>
+    <div class="key"><span><i style="background:#2563eb"></i>main-scale reading</span><span><i style="background:#e4572e"></i>vernier zero</span><span><i style="background:#16a34a"></i>lines that line up</span></div>
+  </div>
+  <div id="test" hidden>
+    <p id="qn" style="color:var(--mut);font-size:14px"></p>
+    <h2 id="qh"></h2>
+    <p id="qp"></p>
+    <form id="qf"><input id="qa" inputmode="decimal" autocomplete="off" aria-label="Your answer"><button class="pri">Check</button></form>
+    <div id="fb"></div>
+    <div class="row"><button id="qnext" class="pri" hidden>Next question</button></div>
+  </div>
+</aside>
+</div>
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ink='#14212b',BL='#2563eb',RD='#e4572e',GR='#16a34a';
+const mod=(a,b)=>((a%b)+b)%b, ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), f1=x=>x.toFixed(1);
+const L=(x1,y1,x2,y2,c=ink,w=1)=>`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}"/>`;
+const T=(x,y,s,o={})=>`<text x="${f1(x)}" y="${f1(y)}" font-size="${o.fs||13}" text-anchor="${o.a||'middle'}" fill="${o.c||ink}"${o.w?` font-weight="${o.w}"`:''}${o.r?` transform="rotate(${o.r.toFixed(2)} ${f1(x)} ${f1(y)})"`:''}>${s}</text>`;
+const badge=(x,y,s,c,a='middle',W=880)=>{const w=s.length*7.3+18;let x0=a=='start'?x:a=='end'?x-w:x-w/2;x0=Math.max(2,Math.min(W-w-2,x0));return `<rect x="${f1(x0)}" y="${f1(y-15)}" width="${f1(w)}" height="22" rx="11" fill="${c}"/>`+T(x0+w/2,y+1,s,{c:'#fff',fs:13,w:600})};
+const svg=(W,H,g)=>`<svg viewBox="0 0 ${W} ${H}" font-family="Inter,system-ui,sans-serif" role="img">${g}</svg>`;
+
+/* ---------- scale types ---------- */
+const CALT={
+ a:{name:'0–1 vernier · main 1 mm · 10 divisions',mainDiv:1,N:10,lE:1,dp:1},
+ b:{name:'0–1 vernier · main 1 mm · 20 divisions',mainDiv:1,N:20,lE:2,dp:2},
+ c:{name:'0–0.5 vernier · main 0.5 mm · 25 divisions',mainDiv:.5,N:25,lE:5,dp:2}};
+const ANGT={
+ a:{name:'0–1 vernier · main 1° · 10 divisions',mainDiv:1,N:10,lE:1,dp:1},
+ b:{name:'0–0.5 vernier · main 0.5° · 10 divisions',mainDiv:.5,N:10,lE:2,dp:2},
+ c:{name:'0–60′ vernier · main 1° · 12 divisions',mainDiv:1,N:12,lE:2,min:1},
+ d:{name:'0–30′ vernier · main 0.5° · 30 divisions',mainDiv:.5,N:30,lE:5,min:1}};
+for(const t of [...Object.values(CALT),...Object.values(ANGT)]){t.lc=t.mainDiv/t.N;t.vl=j=>t.min?String(Math.round(j*t.lc*60)):String(+(j*t.lc).toFixed(3));}
+
+/* ---------- linear / arc vernier drawing ---------- */
+function vzoom(cfg,n,o={}){
+ const D=cfg.mainDiv,N=cfg.N,lc=cfg.lc,vd=D-lc,R=n*lc,span=N*vd,k=mod(n,N),M=Math.floor(n/N)*D;
+ const W=880,arc=!!o.arc,H=arc?290:215,Yb=112,units=span+7*D,px=W/units,x0=R-(units-span)/2,Rc=1500;
+ const X=v=>(v-x0)*px;
+ const P=(x,y)=>{if(!arc)return[x,y];const th=(x-W/2)/Rc,r=Rc+(Yb-y);return[W/2+r*Math.sin(th),Yb+Rc-r*Math.cos(th)]};
+ const rot=x=>arc?(x-W/2)/Rc*180/Math.PI:0;
+ const ln=(x,ya,yb,c,w)=>{const a=P(x,ya),b=P(x,yb);return L(a[0],a[1],b[0],b[1],c,w)};
+ const tx=(x,y,s,op={})=>{const a=P(x,y);return T(a[0],a[1],s,{...op,r:rot(x)})};
+ const poly=(xa,xb,ya,yb,fill,stroke='#8a979f')=>{const p=[];for(let i=0;i<=40;i++)p.push(P(xa+(xb-xa)*i/40,ya));for(let i=40;i>=0;i--)p.push(P(xa+(xb-xa)*i/40,yb));return `<polygon points="${p.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="${fill}" stroke="${stroke}"/>`};
+ const min0=o.min0??-1e9,lab=o.lab||(v=>v),h=o.hl||{};
+ let g=poly(Math.max(-90,X(min0)-24),W+90,Yb-88,Yb,'#e6ecef');
+ g+=poly(X(R)-24,X(R+span)+24,Yb,Yb+70,'#c9d3da');
+ if(h.main&&M>=min0-1e-9)g+=poly(X(M),X(R),Yb-9,Yb+9,'rgba(37,99,235,.18)','none');
+ for(let i=Math.ceil(x0/D);i*D<=x0+units;i++){
+  const v=+(i*D).toFixed(4);if(v<min0-1e-9)continue;
+  const len=v%10==0?34:v%5==0?26:Number.isInteger(v)?18:11;
+  g+=ln(X(v),Yb-len,Yb,ink,v%5==0?1.4:1);
+  if(v%5==0)g+=tx(X(v),Yb-len-6,lab(v),{fs:v%10==0?16:13,w:v%10==0?700:400});
+ }
+ for(let j=0;j<=N;j++){const x=X(R+j*vd),big=j%cfg.lE==0;
+  g+=ln(x,Yb,Yb+(big?26:16),ink,big?1.4:1);
+  if(big)g+=tx(x,Yb+42,cfg.vl(j));}
+ const top=x=>P(x,Yb-96),bot=x=>P(x,Yb+92);
+ if(h.div){
+  const a=(Math.ceil(Math.max(x0,min0)/D)+1)*D,ya=Yb-64,p1=P(X(a),ya),p2=P(X(a+D),ya);
+  g+=ln(X(a),ya-6,ya+6,RD,2)+ln(X(a+D),ya-6,ya+6,RD,2)+L(p1[0],p1[1],p2[0],p2[1],RD,2);
+  g+=badge(p1[0],top(X(a))[1],'1 main division = '+o.dTxt,RD,'start');
+  const yv=Yb+56,q1=P(X(R),yv),q2=P(X(R+span),yv);
+  g+=ln(X(R),yv-6,yv+6,RD,2)+ln(X(R+span),yv-6,yv+6,RD,2)+L(q1[0],q1[1],q2[0],q2[1],RD,2);
+  const mx=(X(R)+X(R+span))/2;g+=badge(P(mx,0)[0],bot(mx)[1],N+' vernier divisions',RD);
+ }
+ if(h.main&&M>=min0-1e-9){g+=ln(X(M),Yb-40,Yb,BL,3.5);const p=top(X(M));g+=badge(p[0],p[1],o.tMain,BL)}
+ if(h.zero){g+=ln(X(R),Yb-6,Yb+30,RD,3.5);if(!h.noZB){const p=bot(X(R));g+=badge(p[0]+8,p[1],'vernier zero',RD,'end')}}
+ if(h.coin){const xc=X(R+k*vd),c=P(xc,Yb);g+=ln(xc,Yb-30,Yb+30,GR,3.5)+`<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="11" fill="none" stroke="${GR}" stroke-width="2.5"/>`;const p=bot(xc);g+=badge(p[0]-8,p[1],o.tCoin,GR,'start')}
+ return svg(W,H,g);
+}
+
+/* ---------- micrometer drawing ---------- */
+function mzoom(n,o={}){
+ const W=880,H=270,Yd=135,px=o.px||40,xe=560,R=n/100,X=v=>xe-(R-v)*px,h=o.hl||{},t=mod(n,50);
+ let g=`<defs><linearGradient id="th${o.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3b0b8"/><stop offset=".5" stop-color="#f1f4f6"/><stop offset="1" stop-color="#a3b0b8"/></linearGradient></defs>`;
+ g+=`<rect x="-10" y="${Yd-52}" width="${xe+20}" height="104" fill="#e6ecef" stroke="#8a979f"/>`;
+ g+=L(0,Yd,xe,Yd,ink,1.4)+T(14,Yd+40,'datum line',{a:'start',fs:12,c:'#55636e'});
+ let last=null;
+ for(let k=0;k<=50;k++){if(k*50>=n)break;const v=k/2,x=X(v);last=k;if(x<-5)continue;
+  if(k%2==0){g+=L(x,Yd-24,x,Yd,ink,1.3);if(v%5==0)g+=T(x,Yd-31,v,{fs:15,w:700})}
+  else g+=L(x,Yd,x,Yd+16,ink,1.3);}
+  g+=`<rect x="${xe}" y="${Yd-112}" width="300" height="224" rx="8" fill="url(#th${o.id})" stroke="#7d8a93"/><rect x="${xe}" y="${Yd-112}" width="12" height="224" fill="#000" opacity=".1"/>`;
+ for(let d=t-13;d<=t+13;d++){const ph=(d-t)*7.2*Math.PI/180;if(Math.abs(ph)>1.42)continue;
+  const y=Yd-104*Math.sin(ph),big=mod(d,5)==0,c=Math.cos(ph);
+  g+=L(xe,y,xe+(big?30:18),y,ink,.5+.8*c);
+  if(big)g+=T(xe+36,y+5*c,mod(d,50),{a:'start',fs:Math.max(7,15*c)});}
+ if(h.main&&last!=null){const x=X(last/2),up=last%2==0;g+=L(x,up?Yd-26:Yd,x,up?Yd:Yd+18,BL,3.5)+badge(Math.min(x,xe-10),Yd-74,o.tMain,BL,'end')}
+ if(h.coin){g+=L(xe-50,Yd,xe+30,Yd,GR,3.5)+badge(xe+80,Yd+6,o.tCoin,GR,'start')}
+ if(h.div){g+=badge(20,Yd-74,'1 mm marks above the line',RD,'start')+badge(20,Yd+76,'0.5 mm marks below',RD,'start')+badge(xe+80,Yd-84,'50 divisions = 0.5 mm per turn',RD,'start')}
+ return svg(W,H,g);
+}
+
+/* ---------- overviews ---------- */
+function calOver(R,jaw){
+ const s=5,x0=90,xm=x0+R*s;
+ let g=`<defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f2b84b"/><line x1="0" y1="0" x2="0" y2="6" stroke="#a87412" stroke-width="2"/></pattern></defs>`;
+ if(jaw=='ext')g+=`<rect x="${x0}" y="112" width="${f1(R*s)}" height="56" fill="#f2b84b" stroke="#a87412"/>`+T(x0+R*s/2,145,'object',{fs:12,c:'#6b4a0a'});
+ else g+=`<rect x="${x0-36}" y="4" width="36" height="42" fill="url(#hat)" stroke="#a87412"/><rect x="${f1(xm)}" y="4" width="36" height="42" fill="url(#hat)" stroke="#a87412"/>`+T(xm+44,30,'tube wall (inside diameter)',{a:'start',fs:12,c:'#6b4a0a'});
+ g+=`<rect x="40" y="50" width="830" height="32" fill="#d5dde2" stroke="#7d8a93"/>`;
+ for(let m=0;m<=150;m++){const x=x0+m*s,l=m%10==0?12:m%5==0?8:5;g+=L(x,82-l,x,82,ink,.8);if(m%10==0&&m>0)g+=T(x,64,m/10,{fs:10})}
+ const jc='#5d6c76';
+ g+=`<polygon points="${x0-50},82 ${x0},82 ${x0},178 ${x0-12},186 ${x0-50},118" fill="${jc}"/>`;
+ g+=`<polygon points="${x0},50 ${x0+14},50 ${x0+7},10 ${x0},4" fill="${jc}"/>`;
+ g+=`<rect x="${f1(xm-10)}" y="40" width="112" height="52" rx="4" fill="#9aa8b1" stroke="#5d6c76"/>`;
+ g+=`<polygon points="${f1(xm)},92 ${f1(xm+40)},92 ${f1(xm+40)},120 ${f1(xm+12)},186 ${f1(xm)},178" fill="${jc}"/>`;
+ g+=`<polygon points="${f1(xm-14)},40 ${f1(xm)},40 ${f1(xm)},4 ${f1(xm-7)},10" fill="${jc}"/>`;
+ g+=`<rect x="${f1(xm-6)}" y="70" width="98" height="20" fill="none" stroke="${RD}" stroke-width="2" stroke-dasharray="5 3"/>`+T(xm+96,104,'vernier — magnified below',{a:'start',fs:12,c:RD});
+ if(jaw=='ext')g+=L(x0,82,x0,178,RD,3)+L(xm,92,xm,178,RD,3)+T(x0-56,190,'external jaws',{a:'start',fs:12});
+ else g+=L(x0,4,x0,50,RD,3)+L(xm,4,xm,40,RD,3)+T(x0-56,190,'internal jaws (top)',{a:'start',fs:12});
+ return svg(880,200,g);
+}
+function micOver(R){
+ const s=6,ax=150,sx=ax+R*s,xe=470+R*s;
+ let g=`<path d="M130 100 V172 H418 V114" fill="none" stroke="#3b4a54" stroke-width="22" stroke-linejoin="round"/>`;
+ g+=`<rect x="114" y="86" width="36" height="28" fill="#7d8a93"/>`;
+ g+=`<rect x="${ax}" y="80" width="${f1(R*s)}" height="40" fill="#f2b84b" stroke="#a87412"/>`;
+ g+=`<rect x="${f1(sx)}" y="91" width="${f1(450-sx)}" height="18" fill="#b8c3ca" stroke="#7d8a93"/>`;
+ g+=`<rect x="410" y="84" width="${f1(xe-410)}" height="32" fill="#e6ecef" stroke="#7d8a93"/>`+L(410,100,xe,100,ink,1);
+ g+=`<rect x="${f1(xe)}" y="70" width="150" height="60" rx="6" fill="#c3cdd3" stroke="#5d6c76"/><rect x="${f1(xe+150)}" y="82" width="40" height="36" rx="4" fill="#8e9ba4"/>`;
+ g+=`<rect x="${f1(xe-62)}" y="66" width="104" height="68" fill="none" stroke="${RD}" stroke-width="2" stroke-dasharray="5 3"/>`;
+ g+=T(132,74,'anvil',{fs:12})+T(sx+8,140,'spindle',{fs:12,a:'start'})+T(440,160,'sleeve',{fs:12,a:'start'})+T(xe+75,150,'thimble',{fs:12})+T(xe+170,140,'ratchet',{fs:12})+T(xe-10,58,'magnified below',{fs:12,c:RD});
+ return svg(880,200,g);
+}
+function angOver(R){
+ const cx=440,cy=105,r=70;
+ let g=`<rect x="170" y="${cy-10}" width="${cx-r-190}" height="20" fill="#7d8a93"/>`+T(200,cy+34,'collimator (fixed)',{fs:12,a:'start'});
+ g+=`<circle cx="${cx}" cy="${cy}" r="${r+14}" fill="#e6ecef" stroke="#8a979f"/><circle cx="${cx}" cy="${cy}" r="${r-14}" fill="#c9d3da" stroke="#8a979f"/>`;
+ for(let a=0;a<360;a+=10){const t=a*Math.PI/180,s=Math.sin(t),c=-Math.cos(t),l=a%30?5:10;g+=L(cx+(r+14-l)*s,cy+(r+14-l)*c,cx+(r+14)*s,cy+(r+14)*c,ink,1);if(a%90==0)g+=T(cx+(r+26)*s,cy+(r+26)*c+4,a,{fs:11})}
+ g+=`<g transform="rotate(${R.toFixed(2)} ${cx} ${cy})"><rect x="${cx-8}" y="${cy-r+2}" width="16" height="${r-2}" fill="#5d6c76"/><polygon points="${cx-9},${cy-r} ${cx+9},${cy-r} ${cx},${cy-r-14}" fill="${RD}"/></g><circle cx="${cx}" cy="${cy}" r="10" fill="#3b4a54"/>`;
+ g+=T(cx+r+60,cy-30,'turntable scale',{fs:12,a:'start'})+T(cx+r+60,cy-12,'telescope arm carries the vernier (red)',{fs:12,a:'start',c:RD});
+ return svg(880,210,g);
+}
+
+/* ---------- instruments ---------- */
+const DM=v=>{const tm=Math.round(v*60);return `${Math.floor(tm/60)}° ${mod(tm,60)}′`};
+const sgn=(v,f)=>(v>0?'+':v<0?'−':'')+f(Math.abs(v));
+
+function vParts(s){const c=s.cfg,D=c.mainDiv,N=c.N,k=mod(s.n,N),M=Math.floor(s.n/N)*D;return{c,D,N,k,M,V:k*c.lc,R:s.n*c.lc}}
+
+const INST={
+cal:{types:CALT,zero:1,u:'mm',
+ F:(v,c)=>v.toFixed(c.dp)+' mm',
+ gen(c){const zm=Math.round(c.N/4);let z=0;if(st.zero)do z=ri(-zm,zm);while(!z);
+  const nt=ri(Math.round(5/c.lc),Math.round(120/c.lc));
+  return{cfg:c,n:nt+z,z,jaw:st.jaw=='r'?(Math.random()<.5?'ext':'int'):st.jaw}},
+ over:s=>calOver(s.n*s.cfg.lc,s.jaw),
+ ovT:s=>s.jaw=='ext'?'Vernier callipers — measuring an outside length with the external jaws':'Vernier callipers — measuring an inside diameter with the internal jaws',
+ zoom(s,hl){const p=vParts(s);return vzoom(p.c,s.n,{min0:0,hl,dTxt:p.D+' mm',tMain:'main: '+this.F(p.M,p.c),tCoin:`vernier line ${p.k} lines up`})},
+ zz(s,hl){const p=vParts({cfg:s.cfg,n:s.z});return vzoom(p.c,s.z,{min0:0,hl,tMain:'main: 0',tCoin:`vernier line ${p.k} lines up`})},
+ zText(s){const c=s.cfg,F=v=>v.toFixed(c.dp)+' mm',z=s.z;
+  if(!z)return `<p><b>Zero check.</b> Close the jaws: the two zeros line up exactly, so the zero error is 0.</p>`;
+  if(z>0)return `<p><b>Zero check</b> (top panel). With the jaws closed, the vernier zero sits just to the <b>right</b> of the main zero, so the zero error is positive. Vernier line ${z} lines up: ${z} × ${c.lc} mm, so <b>zero error = +${F(z*c.lc)}</b>.</p>`;
+  const kz=c.N+z;return `<p><b>Zero check</b> (top panel). With the jaws closed, the vernier zero sits just to the <b>left</b> of the main zero, so the zero error is negative. Vernier line ${kz} lines up (${F(kz*c.lc)}), which means the vernier zero is short of a full division by ${c.mainDiv} − ${(kz*c.lc).toFixed(c.dp)} = ${F(-z*c.lc)}. So <b>zero error = −${F(-z*c.lc)}</b>.</p>`},
+ ans(s){return (s.n-s.z)*s.cfg.lc},
+ fmtAns(v,s){return v.toFixed(s.cfg.dp)+' mm'},
+ parse:str=>parseFloat(str.replace(',','.')),
+ prompt:s=>st.zero?'What is the corrected length? Read the scale, then allow for the zero error. Give your answer in mm to the least count.':'What is the reading? Give your answer in mm to the least count.',
+ placeholder:'e.g. 23.45'},
+ang:{types:ANGT,zero:0,u:'°',
+ F:(v,c)=>c.min?DM(v):v.toFixed(c.dp)+'°',
+ gen(c){return{cfg:c,n:ri(0,Math.round(360/c.lc)-1),z:0}},
+ over:s=>angOver(s.n*s.cfg.lc),
+ ovT:()=>'Spectrometer turntable — the vernier moves with the telescope',
+ zoom(s,hl){const p=vParts(s);return vzoom(p.c,s.n,{arc:1,lab:v=>mod(v,360),hl,dTxt:p.c.min?(p.D*60)+'′':p.D+'°',tMain:'main: '+this.F(p.M,p.c),tCoin:`vernier line ${p.k} lines up`})},
+ ans(s){return s.n*s.cfg.lc},
+ fmtAns(v,s){return this.F(v,s.cfg)},
+ parse(str){const c=S().cfg,m=str.replace(/,/g,'.').match(/\d+(\.\d+)?/g);if(!m)return NaN;return c.min&&m.length>1?+m[0]+m[1]/60:+m[0]},
+ prompt:s=>s.cfg.min?'What is the angle? Type degrees then minutes, e.g. 123 47 for 123° 47′.':'What is the angle? Give your answer in degrees to the least count.',
+ placeholder:'e.g. 123 47'},
+mic:{types:null,zero:1,u:'mm',
+ F:v=>v.toFixed(2)+' mm',
+ gen(){let z=0;if(st.zero){z=ri(2,5)*(Math.random()<.5?-1:1)}let n;do n=ri(50,2400)+z;while(mod(n,50)<3||mod(n,50)>47);return{n,z,cfg:{lc:.01}}},
+ over:s=>micOver(s.n/100),
+ ovT:()=>'Micrometer screw gauge — object held between anvil and spindle',
+ zoom(s,hl){const S0=Math.floor(s.n/50)*.5;return mzoom(s.n,{id:'m',hl,tMain:'sleeve: '+S0.toFixed(1)+' mm',tCoin:'thimble: '+mod(s.n,50)})},
+ zz(s,hl){return mzoom(s.z,{id:'z',px:160,hl,tMain:'0 mark just visible',tCoin:'thimble: '+mod(s.z,50)})},
+ zText(s){const z=s.z;if(!z)return `<p><b>Zero check.</b> Close the anvil and spindle gently with the ratchet: the 0 on the thimble sits on the datum line, so the zero error is 0.</p>`;
+  if(z>0)return `<p><b>Zero check</b> (top panel). Closed with the ratchet, the 0 mark on the sleeve is just visible and thimble line ${z} sits on the datum line: the gauge reads ${z} divisions too much. <b>Zero error = +${(z/100).toFixed(2)} mm</b>.</p>`;
+  return `<p><b>Zero check</b> (top panel). Closed with the ratchet, the 0 mark is hidden under the thimble and line ${50+z} sits on the datum line: the thimble stops ${-z} divisions short of zero. <b>Zero error = −${(-z/100).toFixed(2)} mm</b>.</p>`},
+ ans(s){return (s.n-s.z)/100},
+ fmtAns:v=>v.toFixed(2)+' mm',
+ parse:str=>parseFloat(str.replace(',','.')),
+ prompt:()=>st.zero?'What is the corrected reading? Read sleeve + thimble, then allow for the zero error. Give your answer in mm.':'What is the reading in mm?',
+ placeholder:'e.g. 7.38'}
+};
+
+/* ---------- step text ---------- */
+function steps(){
+ const s=S(),I=INST[st.inst];
+ if(st.inst=='mic'){
+  const S0=Math.floor(s.n/50)*.5,t=mod(s.n,50),R=s.n/100,whole=Math.floor(S0),half=S0%1!=0,zv=s.z/100;
+  return[
+   {p:'Scale & zero',t:'Step 0 — Check the scales and the zero',x:`<p>The <b>sleeve</b> has 1 mm marks above the datum line and 0.5 mm marks below it. The <b>thimble</b> has 50 divisions, and one full turn moves the spindle 0.5 mm (the pitch).</p><p>Value of one thimble division = pitch ÷ number of divisions = 0.5 mm ÷ 50 = <b>0.01 mm</b>. Read it as a definition: it is the distance the spindle moves per division turned.</p>`+(st.zero?I.zText(s):''),hl:{div:1},zhl:{main:1,coin:1}},
+   {p:'Sleeve',t:'Step 1 — Read the sleeve',x:`<p>Look along the sleeve to the edge of the thimble. The last whole-mm mark showing above the line is <b>${whole} mm</b>. ${half?`A half-mm mark <b>is</b> showing below the line after it, so add 0.5 mm.`:`No half-mm mark is showing after it below the line.`}</p><p><b>Sleeve reading = ${S0.toFixed(1)} mm</b> (blue).</p>`,hl:{main:1}},
+   {p:'Thimble',t:'Step 2 — Read the thimble',x:`<p>Find the thimble line that sits exactly on the datum line (green). It is line <b>${t}</b>.</p><p>${t} divisions × 0.01 mm = <b>${(t/100).toFixed(2)} mm</b>.</p>`,hl:{coin:1}},
+   {p:'Add up',t:'Step 3 — Put the two together',x:`<p>Reading = sleeve + thimble = ${S0.toFixed(1)} + ${(t/100).toFixed(2)} = <b>${R.toFixed(2)} mm</b>.</p>`+(st.zero?`<p>Corrected reading = reading − zero error = ${R.toFixed(2)} − (${sgn(zv,v=>v.toFixed(2))}) = <b>${(R-zv).toFixed(2)} mm</b>.</p>`:''),hl:{main:1,coin:1},zhl:{main:1,coin:1}}];
+ }
+ const p=vParts(s),c=p.c,F=v=>I.F(v,c),ang=st.inst=='ang';
+ const end=c.vl(c.N)+(c.min?'′':''),dT=c.min?(p.D*60)+'′':p.D+(ang?'°':' mm'),lcT=c.min?Math.round(c.lc*60)+'′':(+c.lc.toFixed(3))+(ang?'°':' mm');
+ const Vt=c.min?Math.round(p.V*60)+'′':p.V.toFixed(c.dp)+(ang?'°':' mm');
+ const zv=s.z*c.lc;
+ let s0=`<p>Look at the last number on the vernier: it reads <b>${end}</b>, so this is a <b>0–${end} vernier</b>. One main-scale division is <b>${dT}</b> and the vernier has <b>${p.N}</b> divisions.</p><p><b>Least count</b> = main-scale division ÷ number of vernier divisions = ${dT} ÷ ${p.N} = <b>${lcT}</b>. Read the equation as a definition: the least count is the main-scale division <i>per</i> vernier division, so each vernier line is worth ${lcT}.</p>`;
+ if(ang)s0+=`<p>On a spectrometer you take two angle readings and subtract, so any zero offset cancels out. Here you just read the scale.</p>`;
+ else s0+=(st.zero?I.zText(s):'')+`<p>The scale reads the gap between the jaw faces, so the method is the same for the external jaws (outside size) and the internal jaws (inside diameter).</p>`;
+ let s3=`<p>Reading = main scale + vernier = ${F(p.M)} + ${Vt} = <b>${F(p.R)}</b>.</p>`;
+ if(!ang&&st.zero)s3+=`<p>Corrected reading = reading − zero error = ${F(p.R)} − (${sgn(zv,v=>v.toFixed(c.dp)+' mm')}) = <b>${F(p.R-zv)}</b>.</p>`;
+ return[
+  {p:ang?'Check scale':'Scale & zero',t:'Step 0 — Check the scale'+(ang?'':' and the zero'),x:s0,hl:{div:1},zhl:{zero:1,coin:1,main:1}},
+  {p:'Vernier zero',t:'Step 1 — Where is the vernier zero?',x:`<p>Find the vernier zero (red). It sits between ${F(p.M)} and ${F(p.M+p.D)} on the main scale.</p><p>Always take the main-scale line <i>just before</i> the vernier zero: <b>main-scale reading = ${F(p.M)}</b> (blue). The shaded gap is the bit left over, which the vernier measures.</p>`,hl:{zero:1,main:1}},
+  {p:'Line that lines up',t:'Step 2 — Find the line that lines up',x:`<p>Run your eye along the vernier until one vernier line lines up perfectly with a main-scale line (green). Lines either side miss by one least count, in opposite directions.</p><p>Here it is vernier line <b>${p.k}</b>: ${p.k} × ${lcT} = <b>${Vt}</b>.</p>`,hl:{coin:1}},
+  {p:'Add up',t:'Step 3 — Put the two together',x:s3,hl:{main:1,coin:1,zero:1,noZB:1},zhl:{zero:1,coin:1,main:1}}];
+}
+
+/* ---------- state & render ---------- */
+const st={inst:'cal',type:{cal:'a',ang:'d'},zero:true,jaw:'r',mode:'learn',step:0,s:null,q:0,score:0,answered:false,mag:1};
+const S=()=>st.s;
+function cfgPick(){const I=INST[st.inst];if(!I.types)return null;const k=st.type[st.inst];if(k=='r'){const ks=Object.keys(I.types);return I.types[ks[ri(0,ks.length-1)]]}return I.types[k]}
+function fresh(){st.s=INST[st.inst].gen(cfgPick());st.step=0}
+
+function figs(hl,zhl){
+ const I=INST[st.inst],s=S();
+ $('#ov').innerHTML=I.over(s);$('#ovT').textContent=I.ovT(s);
+ const showZ=I.zero&&st.zero;$('#zfw').hidden=!showZ;
+ if(showZ){$('#zT').textContent=st.inst=='mic'?'Zero check — anvil and spindle closed':'Zero check — jaws closed';$('#zf').innerHTML=I.zz(s,zhl||{});$('#zf').firstChild.style.minWidth=(620*st.mag)+'px'}
+ $('#mf').innerHTML=I.zoom(s,hl||{});$('#mf').firstChild.style.minWidth=(620*st.mag)+'px';
+}
+function renderLearn(){
+ const sp=steps(),cur=sp[st.step];
+ $('#pills').innerHTML=sp.map((x,i)=>`<li><button data-s="${i}" aria-current="${i==st.step}">${i}. ${x.p}</button></li>`).join('');
+ $('#stT').textContent=cur.t;$('#stX').innerHTML=cur.x;
+ $('#prev').disabled=st.step==0;$('#next').textContent=st.step==3?'New reading':'Next step';
+ figs(cur.hl,st.step==0||st.step==3?cur.zhl:{});
+}
+function newQ(){fresh();st.answered=false;const I=INST[st.inst];
+ $('#qn').textContent=`Question ${st.q+1} of 10 · score ${st.score}`;
+ $('#qh').textContent=st.inst=='mic'?'Read the micrometer':st.inst=='ang'?'Read the angle':'Read the callipers';
+ $('#qp').textContent=I.prompt(S());$('#qa').value='';$('#qa').placeholder=I.placeholder;$('#qa').disabled=false;
+ $('#fb').innerHTML='';$('#qnext').hidden=true;figs({},{});}
+function renderTest(){if(st.q>=10){$('#qn').textContent='';$('#qh').textContent='Test complete';$('#qp').innerHTML=`<span class="score">${st.score} / 10</span>`;$('#qf').hidden=true;$('#fb').innerHTML='';$('#qnext').hidden=false;$('#qnext').textContent='Start again';return}
+ $('#qf').hidden=false;newQ()}
+function render(){
+ const I=INST[st.inst];
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==st.inst));
+ const ty=$('#type');ty.hidden=!I.types;
+ if(I.types)ty.innerHTML=Object.entries(I.types).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('')+'<option value="r">Random type</option>',ty.value=st.type[st.inst];
+ $('#jaw').hidden=st.inst!='cal';$('#zl').hidden=!I.zero;
+ $('#mLearn').setAttribute('aria-pressed',st.mode=='learn');$('#mTest').setAttribute('aria-pressed',st.mode=='test');
+ $('#learn').hidden=st.mode!='learn';$('#test').hidden=st.mode!='test';
+ $('#magB').innerHTML=[1,2,3].map(m=>`<button data-m="${m}" aria-pressed="${m==st.mag}">×${m}</button>`).join('');
+ if(st.mode=='learn'){fresh();renderLearn()}else{st.q=0;st.score=0;renderTest()}
+}
+
+/* ---------- events ---------- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.inst=b.dataset.i;render()}});
+$('#type').addEventListener('change',e=>{st.type[st.inst]=e.target.value;render()});
+$('#jaw').addEventListener('change',e=>{st.jaw=e.target.value;render()});
+$('#zero').addEventListener('change',e=>{st.zero=e.target.checked;render()});
+$('#mLearn').addEventListener('click',()=>{st.mode='learn';render()});
+$('#mTest').addEventListener('click',()=>{st.mode='test';render()});
+$('#new').addEventListener('click',()=>{if(st.mode=='learn'){fresh();renderLearn()}else if(st.q<10)newQ()});
+$('#prev').addEventListener('click',()=>{if(st.step>0){st.step--;renderLearn()}});
+$('#next').addEventListener('click',()=>{if(st.step<3)st.step++;else fresh();renderLearn()});
+$('#pills').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.step=+b.dataset.s;renderLearn()}});
+$('#magB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mag=+b.dataset.m;document.querySelectorAll('#magB button').forEach(x=>x.setAttribute('aria-pressed',x==b));document.querySelectorAll('#mf svg,#zf svg').forEach(v=>v.style.minWidth=(620*st.mag)+'px')});
+$('#qf').addEventListener('submit',e=>{e.preventDefault();if(st.answered)return;
+ const I=INST[st.inst],s=S(),u=I.parse($('#qa').value);
+ if(isNaN(u)){$('#fb').innerHTML='<p class="no">Type a number first.</p>';return}
+ const a=I.ans(s),ok=Math.abs(u-a)<=s.cfg.lc*.45;st.answered=true;$('#qa').disabled=true;if(ok)st.score++;
+ const sp=steps();
+ $('#fb').innerHTML=`<p class="${ok?'ok':'no'}">${ok?'Correct':'Not quite'} — the answer is ${I.fmtAns(a,s)}.</p><div class="res">${(st.inst=='mic'?'':'<p>'+sp[0].x.match(/<b>0–[^<]*<\/b>/)[0]+', least count '+(s.cfg.min?Math.round(s.cfg.lc*60)+'′':s.cfg.lc+(st.inst=='ang'?'°':' mm'))+'.</p>')+(st.zero&&I.zero?I.zText(s):'')+sp[3].x}</div>`;
+ $('#qn').textContent=`Question ${st.q+1} of 10 · score ${st.score}`;
+ figs(sp[3].hl,sp[3].zhl);$('#qnext').hidden=false;$('#qnext').textContent=st.q==9?'See score':'Next question';$('#qnext').focus();});
+$('#qnext').addEventListener('click',()=>{if(st.q>=10){st.q=0;st.score=0}else st.q++;renderTest()});
+
+render();
+}
+</script>
+</body>
+</html>
