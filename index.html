@@ -49,6 +49,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   <div class="eyebrow">PBC Science · Leaving Certificate Physics</div>
   <h1>Physics Applets</h1>
   <p class="lede">Interactive models and virtual experiments, in the order we cover them. They work on laptops, Chromebooks, tablets and phones.</p>
+  <h2 style="margin-top:8px">Fundamentals</h2>
   <section class="feature" id="fundamentals">
     <div class="eyebrow">Start here · The fundamentals</div>
     <h2>Physics by Log Tables</h2>
@@ -65,6 +66,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 </div>
 <script>
 const SITE=[
+ {year:"General",terms:[
+  {term:"Practical skills",chapters:[
+   ["Measuring Instruments",[
+    ["vernier-scales","Reading Vernier Scales","Vernier callipers, angular vernier and micrometer: step-by-step walkthroughs with zero error, then test yourself on random readings."]]]]}]},
  {year:"5th year",terms:[
   {term:"Term 1",chapters:[
    ["Exam Question Practice (all topics)",[
@@ -111,11 +116,7 @@ const SITE=[
     ["semiconductors","Semiconductors","From silicon lattice to the p–n junction: intrinsic and extrinsic conduction, thermistor, LDR and diode I–V experiments."],
     ["breadboard","Breadboard","Place resistors, LEDs, diodes and transistors; lift the cover to see the connections."]]],
    ["Domestic Electricity",[
-    ["domestic-electricity","Domestic Electricity","Transmission losses, house wiring, earthing, ring circuits, MCB, RCD, phase tester and bonding."]]]]}]},
- {year:"General",terms:[
-  {term:"Practical skills",chapters:[
-   ["Measuring Instruments",[
-    ["vernier-scales","Reading Vernier Scales","Vernier callipers, angular vernier and micrometer: step-by-step walkthroughs with zero error, then test yourself on random readings."]]]]}]}
+    ["domestic-electricity","Domestic Electricity","Transmission losses, house wiring, earthing, ring circuits, MCB (Miniature Circuit Breaker), RCD (Residual Current Device), phase tester and bonding."]]]]}]}
 ];
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 document.getElementById("list").innerHTML=SITE.map(y=>`<section><h2>${y.year}</h2>${y.terms.map(t=>`<h3>${t.term}</h3>${t.chapters.map(([ch,apps])=>`<div class="chapter">${esc(ch)}</div><div class="grid">${apps.map(([f,n,d])=>`<a class="card" href="${f}.html"><strong>${esc(n)}</strong><span>${esc(d)}</span><span class="go">Open →</span></a>`).join("")}</div>`).join("")}`).join("")}</section>`).join("");

@@ -43,7 +43,7 @@ nav a[aria-current=page]{background:#111;color:var(--y);border-color:#111}
 </style>
 <header><div class="wrap">
 <h1>Domestic electricity</h1>
-<p>From the power station to the plug: why we transmit at high voltage, how a house is wired, and how fuses, MCBs, RCDs and the earth wire keep people safe.</p>
+<p>From the power station to the plug: why we transmit at high voltage, how a house is wired, and how fuses, MCBs (Miniature Circuit Breakers), RCDs (Residual Current Devices) and the earth wire keep people safe.</p>
 </div></header>
 <nav aria-label="Scenes"><div class="wrap">
 <a href="#transmission">1 Transmission</a><a href="#house">2 House wiring</a><a href="#kettle">3 Earthing &amp; faults</a><a href="#ring">4 Ring circuit</a><a href="#mcb">5 MCB</a><a href="#rcd">6 RCD</a><a href="#tester">7 Phase tester</a><a href="#bonding">8 Bonding</a>
@@ -80,6 +80,10 @@ i{font-family:"Times New Roman",serif;font-size:1.08em}
 .calc p{margin:0 0 4px}.calc .ans{font-weight:800}
 .grid{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
 canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
+.rw{position:relative;display:block}
+.tip{position:absolute;top:-26px;transform:translateX(-50%);background:#111;color:#fff;padding:3px 9px;border-radius:6px;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap;display:none;z-index:2}
+.tip::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#111;border-bottom:0}
+.rw:hover .tip{display:block}
 .quiz{grid-column:1/-1;border-top:4px solid var(--y);padding-top:16px;margin-top:6px}
 .quiz h3{font-size:22px;margin:0 0 4px}.qq{margin:14px 0 18px}.qq p{margin:0 0 8px;font-weight:600}
 .opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
@@ -124,7 +128,7 @@ canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
 <p><i>P</i> = <i>VI</i>: the power is fixed, so <i>I</i> = <i>P</i>/<i>V</i>. <i>V</i> is below the line, so as <i>V</i> gets bigger, <i>I</i> gets smaller: <i>I</i> ∝ 1/<i>V</i>.</p>
 <p><i>P</i> = <i>I</i>²<i>R</i>: <i>I</i> is above the line and squared, so <i>P</i><sub>loss</sub> ∝ <i>I</i>². Cut <i>I</i> to 1/10 and the loss drops to 1/100. Cut it to 1/100 and the loss drops to 1/10,000.</p>
 <p>Units: V × A = J C⁻¹ × C s⁻¹ = J s⁻¹ = W. Power is energy per unit time.</p>
-<p class="note">Transformers only work with AC, which is why the grid is AC. A step-down transformer near the house brings the voltage back to 230 V.</p></div>
+<p class="note">Transformers only work with AC (alternating current), which is why the grid is AC. A step-down transformer near the house brings the voltage back to 230 V.</p></div>
 </div>
 </section>
 
@@ -181,7 +185,7 @@ canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
 <div class="bar" aria-hidden="true"><span id="b2" style="background:#111;width:0"></span></div>
 <div class="eq"><h3>Reading the diagram</h3>
 <p>Current leaves on the <b style="color:var(--L)">live</b> wire, goes through the appliance, and comes back on the <b style="color:var(--N)">neutral</b>. The <b style="color:var(--E)">earth</b> wire carries no current unless there is a fault.</p>
-<p>Every MCB sits on the live bar. All neutrals return to the neutral bar. All earth wires go to the earth bar, which is connected to the earth spike in the ground.</p>
+<p>Every MCB (Miniature Circuit Breaker) sits on the live bar. All neutrals return to the neutral bar. All earth wires go to the earth bar, which is connected to the earth spike in the ground.</p>
 <p><i>P</i> = <i>VI</i>, so <i>I</i> = <i>P</i>/<i>V</i>. With <i>V</i> fixed at 230 V, <i>I</i> ∝ <i>P</i>: a more powerful appliance draws a bigger current.</p>
 <p class="note">Ratings shown are typical. Many Irish ring circuits use a 20 A MCB. Older lighting circuits often have no earth wire; newer ones do. Where wires cross the bars, the hop means they are not connected.</p></div>
 </div>
@@ -255,7 +259,7 @@ canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
 </div>
 <div class="pan">
 <div class="ctl"><button id="cov" aria-pressed="false">Show inside plug</button><button id="k0">Normal use</button></div>
-<div class="ctl"><button class="warn" data-s="a">a) No earth: person touches</button><button class="warn" data-s="b">b) Earthed: fuse melts</button><button class="warn" data-s="c">c) Earthed: MCB trips</button></div>
+<div class="ctl"><button class="warn" data-s="a">a) No earth: person touches</button><button class="warn" data-s="b">b) Earthed: fuse melts</button><button class="warn" data-s="c">c) Earthed: MCB (Miniature Circuit Breaker) trips</button></div>
 <div class="eq" style="border-color:var(--L)"><h3>Wiring a plug: remember</h3>
 <p>Look at the plug from the back with the cover off and the cable at the bottom.</p>
 <p><b style="color:var(--L)">bRown → Right</b>: brown is the <b>live</b>. It goes to the right-hand terminal, which is connected through the <b>fuse</b>.</p>
@@ -310,7 +314,7 @@ canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
 
 <!-- 5 MCB -->
 <section class="scene" id="mcb">
-<h2>How an MCB trips</h2>
+<h2>How an MCB (Miniature Circuit Breaker) trips</h2>
 <div class="fig">
 <svg viewBox="0 0 900 440" role="img" aria-label="Inside an MCB: bimetal element, magnetic element with plunger, trip bar, latch and contacts">
 <path data-f="f5" d="M880 330 H700 L480 330 Q640 300 612 110 H472 V50 H120 L158 150 V322 V330 H24" fill="none" stroke="none"/>
@@ -352,7 +356,7 @@ canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
 
 <!-- 6 RCD -->
 <section class="scene" id="rcd">
-<h2>How an RCD compares live and neutral</h2>
+<h2>How an RCD (Residual Current Device) compares live and neutral</h2>
 <div class="fig">
 <svg viewBox="0 0 900 450" role="img" aria-label="RCD: live and neutral coils on a current transformer ring with a search coil, trip coil, main contacts, test button and load">
 <text x="24" y="250" transform="rotate(-90 24 250)" text-anchor="middle" font-weight="600" font-size="16">Main supply</text>
@@ -411,7 +415,7 @@ canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
 <div class="msg" id="m6" aria-live="polite"></div>
 <div class="eq"><h3>Reading the equation</h3>
 <p>The field made by a coil: <i>B</i> ∝ <i>I</i>. The live coil makes a clockwise <i>B</i> in the ring and the neutral coil makes an anticlockwise <i>B</i>. Equal currents give equal and opposite fields, so clockwise <i>B</i> + anticlockwise <i>B</i> = 0.</p>
-<p>If current leaks to earth, less comes back through the neutral coil. <i>I</i><sub>L</sub> > <i>I</i><sub>N</sub>, so a net <i>B</i> appears (yellow arrow). Mains is AC, so this field keeps changing and induces a current in the search coil. That energises the trip coil, which opens both main contacts once the difference reaches 30 mA.</p>
+<p>If current leaks to earth, less comes back through the neutral coil. <i>I</i><sub>L</sub> > <i>I</i><sub>N</sub>, so a net <i>B</i> appears (yellow arrow). Mains is AC (alternating current), so this field keeps changing and induces a current in the search coil. That energises the trip coil, which opens both main contacts once the difference reaches 30 mA.</p>
 <p class="note">The test button sends a small current around the neutral coil through the test resistor, making a deliberate imbalance.</p></div>
 </div>
 </section>
@@ -531,8 +535,8 @@ canvas{width:120px;height:120px;border-radius:4px;image-rendering:pixelated}
 <div class="msg" id="m8" aria-live="polite"></div>
 <div class="eq"><h3>Reading the equation</h3>
 <p>Current through a person depends on the potential difference across them: <i>I</i> = <i>V</i>/<i>R</i>. If <i>V</i> = 0, then <i>I</i> = 0.</p>
-<p>Bonding joins every metal pipe, tap and tank to the main earthing terminal with green/yellow conductors. Everything you can touch is held at the same potential, close to 0 V. There is no p.d. between them, so no current flows through you.</p>
-<p>Bonding also gives a fault a low-resistance path to earth, so the large current trips the MCB or RCD at once.</p>
+<p>Bonding joins every metal pipe, tap and tank to the main earthing terminal with green/yellow conductors. Everything you can touch is held at the same potential, close to 0 V. There is no p.d. (potential difference) between them, so no current flows through you.</p>
+<p>Bonding also gives a fault a low-resistance path to earth, so the large current trips the MCB (Miniature Circuit Breaker) or RCD (Residual Current Device) at once.</p>
 <p class="note">Hot water systems are often joined by plastic pipe, so without bonding the cylinder is not earthed at all. Many new houses have plastic mains pipes, but any exposed metal pipework is still bonded.</p></div>
 </div>
 </section>
@@ -603,7 +607,7 @@ if(s==='a'){$('brk').style.display='';m3('Scenario a: the earth wire has come lo
 else m3('The kettle is working normally and the earth wire is connected.');
 T3(1800,()=>{$('flt').style.display='';
 if(s==='a'){body(1);m3('Fault: the live wire touches the metal body. With no earth path, the body sits at 230 V. Nothing trips.',1);
-T3(2400,()=>{$('arm').setAttribute('d','M790 216 L708 236');F('fP',2.4,1);shock(true);m3('A person at 0 V touches the body: there is 230 V across them. I = V/R ≈ 230/4600 ≈ 50 mA flows through their body to ground. Muscles lock and they cannot let go. This can stop the heart. The 13 A fuse and 32 A MCB do not respond to 0.05 A. Only an RCD (30 mA) would.',1)})}
+T3(2400,()=>{$('arm').setAttribute('d','M790 216 L708 236');F('fP',2.4,1);shock(true);m3('A person at 0 V touches the body: there is 230 V across them. I = V/R ≈ 230/4600 ≈ 50 mA flows through their body to ground. Muscles lock and they cannot let go. This can stop the heart. The 13 A fuse and 32 A MCB do not respond to 0.05 A. Only an RCD (Residual Current Device), which trips at 30 mA, would.',1)})}
 else{F('fN',0);F('fL',6,1);F('fF',6,1);F('fE',6,1);$('Lg').setAttribute('opacity',.75);$('Lg').classList.add('flick');
 m3('Fault: the live wire touches the body. The earth wire gives a path of tiny resistance, so I = V/R is hundreds of amps. The live wire heats up fast. The body is held close to 0 V.',1);
 if(s==='b'){$('cover').style.opacity=0;press($('cov'),true);$('fzw').setAttribute('stroke','#ff6d00');
@@ -678,7 +682,7 @@ F('f7',lit?.7:0);
 $('r7V').textContent=V+' V';$('r7I').textContent=lit?'0.23 mA':'0';
 $('t7').textContent=lit?'Neon glows: this is live':'No glow';$('t7').style.fill=lit?'#ff5a1f':'';
 $('t7b').textContent=lit?'Complete path: tip → neon → finger → body → ground':term!=='L'?'No voltage to drive a current':'Finger off the cap: the circuit is broken';
-$('m7').textContent=term!=='L'?(fin?'Your finger is on the cap, but the terminal is at about 0 V, the same as the ground you stand on. No p.d., so no current and no glow.':'The terminal is at about 0 V and the circuit is broken anyway. No glow.'):fin?'Finger on cap: 230 V drives a tiny current through the resistor, the neon, your finger, your body and into the ground. The neon glows.':'Finger off cap: there is 230 V at the tip, but no complete path to ground, so no current flows and the neon stays dark. A live wire looks dead! Always keep your finger on the cap.';
+$('m7').textContent=term!=='L'?(fin?'Your finger is on the cap, but the terminal is at about 0 V, the same as the ground you stand on. No p.d. (potential difference), so no current and no glow.':'The terminal is at about 0 V and the circuit is broken anyway. No glow.'):fin?'Finger on cap: 230 V drives a tiny current through the resistor, the neon, your finger, your body and into the ground. The neon glows.':'Finger off cap: there is 230 V at the tip, but no complete path to ground, so no current flows and the neon stays dark. A live wire looks dead! Always keep your finger on the cap.';
 document.querySelectorAll('#c7 button').forEach(x=>press(x,x.dataset.t===term));document.querySelectorAll('#c7f button').forEach(x=>press(x,(x.dataset.f==='1')===fin))};
 document.querySelectorAll('#c7 button').forEach(x=>x.addEventListener('click',()=>{term=x.dataset.t;s7()}));
 document.querySelectorAll('#c7f button').forEach(x=>x.addEventListener('click',()=>{fin=x.dataset.f==='1';s7()}));s7();
@@ -705,6 +709,17 @@ if(live&&bd&&!tm8)tm8=setTimeout(()=>{tm8=0;if(fl8&&bd&&!tr8){tr8=true;s8()}},18
 $('b8').addEventListener('click',()=>{bd=!bd;tr8=false;s8()});
 $('f8').addEventListener('click',()=>{fl8=!fl8;tr8=false;clearTimeout(tm8);tm8=0;s8()});
 $('h8').addEventListener('click',()=>{tch=!tch;s8()});s8();
+/* slider hover readout: shows the value under the pointer; a click sets exactly that value */
+const FMT={s1:v=>{const n=NS[v];return `×${n}: ${N(4*n)} kV, I = ${A(250/n)}`},s4:v=>v+' A',s6:v=>v+' mA'};
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('span');w.className='rw';r.before(w);w.append(r);
+const t=document.createElement('span');t.className='tip';w.append(t);let hv=null;
+const at=e=>{const b=r.getBoundingClientRect(),th=10,mn=+r.min,mx=+r.max,st=+r.step||1;
+let f=(e.clientX-b.left-th)/(b.width-2*th);f=Math.max(0,Math.min(1,f));const v=Math.round((mn+f*(mx-mn))/st)*st;
+return{v:Math.max(mn,Math.min(mx,v)),x:th+(v-mn)/(mx-mn)*(b.width-2*th)}};
+r.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const {v,x}=at(e);hv=v;t.textContent=(FMT[r.id]||String)(v);t.style.left=x+'px'});
+r.addEventListener('pointerleave',()=>hv=null);
+r.addEventListener('click',e=>{if(hv===null||e.pointerType==='touch')return;const {v}=at(e);if(+r.value!==v){r.value=v;r.dispatchEvent(new Event('input'))}})});
+
 /* quizzes */
 const Q={
 transmission:[
@@ -719,7 +734,7 @@ kettle:[
 ["The earth wire of a kettle is connected to:",["The metal body","The heating element","The neutral pin","The fuse"],0,"It bonds the metal body to earth, so the body can never sit at a dangerous voltage."],
 ["The kettle is earthed and the live wire touches its body. Why does the fuse melt?",["A large current flows through the low-resistance earth path and heats the fuse","The voltage rises above 230 V","The earth wire pushes current back into the live","The water boils dry"],0,"I = V/R with R very small gives hundreds of amps. The fuse heats (P = I²R) and melts."],
 ["When wiring a plug, where does the brown wire go?",["To the right-hand terminal, through the fuse","To the left-hand terminal","To the top terminal","To the cord grip"],0,"bRown → Right. Brown is the live, and the live is the wire that passes through the fuse."],
-["With no earth, a person of resistance 4600 Ω touches a kettle body at 230 V. Why does the 13 A fuse not save them?",["The current is only about 0.05 A, far too small to melt a 13 A fuse","The fuse is in the neutral","The person's resistance is zero","Fuses only work on DC"],0,"I = V/R = 230/4600 = 0.05 A. That can kill, but it is nowhere near 13 A. Only an RCD (30 mA) responds."]],
+["With no earth, a person of resistance 4600 Ω touches a kettle body at 230 V. Why does the 13 A fuse not save them?",["The current is only about 0.05 A, far too small to melt a 13 A fuse","The fuse is in the neutral","The person's resistance is zero","Fuses only work on DC (direct current)"],0,"I = V/R = 230/4600 = 0.05 A. That can kill, but it is nowhere near 13 A. Only an RCD (Residual Current Device), which trips at 30 mA, responds."]],
 ring:[
 ["A heater draws 20 A from a socket halfway round a ring circuit. What current flows in each half of the live ring?",["5 A","10 A","20 A","40 A"],1,"The current splits equally between the two paths: 20/2 = 10 A each."],
 ["The current in a cable is halved. The heat produced in that cable is:",["Halved","A quarter","The same","Doubled"],1,"P = I²R, so heat ∝ I². (½)² = ¼."],
